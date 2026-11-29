@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AreaField, Btn, Field, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
@@ -40,26 +40,39 @@ function InquiryScreen() {
   });
   const [sent, setSent] = useState(false);
   const [newId, setNewId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
 
   const nameOk = form.name.trim().length > 1;
   const contactOk = isContact(form.contact);
   const qty = Math.min(Math.max(toAmount(form.qty, LIMITS.quantity), 1), 99999);
   const valid = nameOk && contactOk;
 
-  const send = () => {
-    if (!valid) return;
-    const created = addInquiry({
-      buyer: form.name.trim(),
-      buyerAvatar: profile.avatar,
-      buyerLocation: profile.location,
-      contact: form.contact.trim(),
-      productId: id,
-      quantity: String(qty),
-      message: form.message.trim(),
-      offerPrice: form.offer,
-    });
-    setNewId(created);
-    setSent(true);
+  const send = async () => {
+    if (!valid || submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const created = await addInquiry({
+        buyer: form.name.trim(),
+        buyerAvatar: profile.avatar,
+        buyerLocation: profile.location,
+        contact: form.contact.trim(),
+        productId: id,
+        quantity: String(qty),
+        message: form.message.trim(),
+        offerPrice: form.offer,
+      });
+      setNewId(created);
+      setSent(true);
+    } catch {
+      setError("Couldn’t send this inquiry. Try again.");
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
   };
 
   if (sent) {
@@ -154,8 +167,13 @@ function InquiryScreen() {
       </div>
 
       <div className="mt-auto px-5 pt-8 pb-8">
-        <Btn disabled={!valid} className={valid ? "" : "opacity-40"} onClick={send}>
-          Send Inquiry
+        {error ? (
+          <p role="alert" className="mb-2 text-sm text-terracotta-deep">
+            {error}
+          </p>
+        ) : null}
+        <Btn disabled={!valid || busy} aria-busy={busy} onClick={() => void send()}>
+          {busy ? "Sending…" : "Send Inquiry"}
         </Btn>
       </div>
     </Screen>

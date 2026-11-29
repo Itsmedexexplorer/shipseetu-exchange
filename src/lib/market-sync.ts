@@ -90,11 +90,7 @@ function inquiryToRow(i: Inquiry) {
     quantity: i.quantity,
     message: i.message,
     date: i.date,
-    status: i.status,
     offer_price: i.offerPrice,
-    agreed_price: i.agreedPrice,
-    offers: i.offers,
-    replies: i.replies ?? [],
     kind: i.kind,
     org_name: i.orgName,
     deadline: i.deadline,
@@ -159,41 +155,13 @@ export async function saveInquiry(inquiry: Inquiry) {
   const row = inquiryToRow(inquiry);
   row.buyer_avatar = await shrinkDataUrl(row.buyer_avatar, 256);
   row.product_image = await shrinkDataUrl(row.product_image);
-  await anyDb.rpc("save_inquiry", { i: row });
+  const { error } = await supabase.rpc("save_inquiry", { i: row });
+  if (error) throw new Error("Couldn’t send this inquiry. Try again.");
 }
 
-export async function patchInquiry(id: string, patch: Partial<Inquiry>) {
-  const full = inquiryToRow({ ...(patch as Inquiry), id });
-  const row: Record<string, unknown> = {};
-  const keyMap: Record<keyof Inquiry, string> = {
-    id: "id",
-    buyer: "buyer",
-    buyerAvatar: "buyer_avatar",
-    buyerLocation: "buyer_location",
-    contact: "contact",
-    productId: "product_id",
-    productTitle: "product_title",
-    productImage: "product_image",
-    productPrice: "product_price",
-    sellerName: "seller_name",
-    quantity: "quantity",
-    message: "message",
-    date: "date",
-    status: "status",
-    offerPrice: "offer_price",
-    agreedPrice: "agreed_price",
-    offers: "offers",
-    replies: "replies",
-    kind: "kind",
-    orgName: "org_name",
-    deadline: "deadline",
-    deliverTo: "deliver_to",
-  };
-  for (const key of Object.keys(patch) as (keyof Inquiry)[]) {
-    const column = keyMap[key];
-    row[column] = (full as Record<string, unknown>)[column];
-  }
-  await anyDb.rpc("patch_inquiry", { iid: id, p: row });
+export async function saveInquiryStatus(id: string, status: "contacted" | "completed") {
+  const { error } = await supabase.rpc("patch_inquiry", { iid: id, p: { status } });
+  if (error) throw new Error("Couldn’t update this inquiry. Try again.");
 }
 
 /** Flip a listing between available and out of stock. */
@@ -243,6 +211,23 @@ export async function sendExchangeOffer(
   if (error || !data)
     throw new Error("Couldn’t send this offer. Check the latest offer and try again.");
   return data as Offer;
+}
+
+export async function acceptExchangeOffer(
+  id: string,
+  side: Offer["by"],
+  expectedCount: number,
+  expectedPrice: string,
+) {
+  const { data, error } = await supabase.rpc("accept_exchange_offer", {
+    iid: id,
+    side,
+    expected_count: expectedCount,
+    expected_price: expectedPrice,
+  });
+  if (error || !data)
+    throw new Error("Couldn’t accept this offer. Check the latest offer and try again.");
+  return data;
 }
 
 /** Remove a listing everywhere. */

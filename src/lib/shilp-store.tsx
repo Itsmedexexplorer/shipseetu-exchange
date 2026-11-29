@@ -11,17 +11,19 @@ import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.functions";
 import { listingPhotoUrl } from "@/lib/listing-photos";
 import {
+  acceptExchangeOffer,
   deleteProductRemote,
   fetchMarket,
-  patchInquiry,
   patchProductStatus,
   saveInquiry,
   saveInquiryReply,
+  saveInquiryStatus,
   saveProduct,
   saveProductStock,
   sendExchangeOffer,
   subscribeMarket,
 } from "@/lib/market-sync";
+import { toAmount } from "@/lib/validate";
 
 export type LangCode = "hi" | "en" | "kn" | "ta" | "te" | "mr";
 export type Role = "artisan" | "buyer" | "org";
@@ -259,9 +261,9 @@ type Ctx = Session &
         deadline?: string;
         deliverTo?: string;
       },
-    ) => string;
+    ) => Promise<string>;
 
-    setInquiryStatus: (id: string, status: Inquiry["status"]) => void;
+    setInquiryStatus: (id: string, status: "contacted" | "completed") => Promise<void>;
     replyToInquiry: (id: string, requestId: string, text: string) => Promise<void>;
     /** Put a new price on the table from either side. */
     addOffer: (
@@ -270,7 +272,12 @@ type Ctx = Session &
       expectedCount: number,
     ) => Promise<void>;
     /** Both sides settle on a final price. */
-    acceptOffer: (id: string, price: string) => void;
+    acceptOffer: (
+      id: string,
+      side: Offer["by"],
+      expectedCount: number,
+      expectedPrice: string,
+    ) => Promise<void>;
     signOut: () => void;
     /** Every identity saved on this device. */
     accounts: Account[];
@@ -581,10 +588,11 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }));
         return product;
       },
-      addInquiry: (i) => {
-        const id = `i${Date.now()}`;
+      addInquiry: async (i) => {
+        const id = `i-${crypto.randomUUID()}`;
         const product = market.products.find((p) => p.id === i.productId);
-        const offerPrice = (i.offerPrice ?? "").replace(/[^\d]/g, "");
+        const amount = toAmount(i.offerPrice ?? "");
+        const offerPrice = amount ? String(amount) : "";
         const inquiry: Inquiry = {
           ...i,
           sellerName: product?.seller?.name ?? "",
@@ -609,14 +617,22 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
                 {
                   by: "buyer" as const,
                   price: offerPrice,
-                  note: i.message,
+                  note: i.message.slice(0, 400),
                   at: Date.now(),
                 },
               ]
             : [],
         };
-        setMarket((m) => ({ ...m, inquiries: [inquiry, ...m.inquiries] }));
-        if (signedIn && !guest) void saveInquiry(inquiry);
+        if (!guest) {
+          if (!signedIn) throw new Error("Sign in to send this inquiry.");
+          await saveInquiry(inquiry);
+        }
+        setMarket((m) => ({
+          ...m,
+          inquiries: m.inquiries.some((item) => item.id === id)
+            ? m.inquiries
+            : [inquiry, ...m.inquiries],
+        }));
         return id;
       },
       signOut: () => {
@@ -735,12 +751,15 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }));
         if (signedIn && !guest) void deleteProductRemote(id);
       },
-      setInquiryStatus: (id, status) => {
+      setInquiryStatus: async (id, status) => {
+        if (!guest) {
+          if (!signedIn) throw new Error("Sign in to update this inquiry.");
+          await saveInquiryStatus(id, status);
+        }
         setMarket((m) => ({
           ...m,
           inquiries: m.inquiries.map((x) => (x.id === id ? { ...x, status } : x)),
         }));
-        if (signedIn && !guest) void patchInquiry(id, { status });
       },
       replyToInquiry: async (id, requestId, text) => {
         if (!guest && !signedIn) throw new Error("Sign in to reply.");
@@ -783,19 +802,34 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           }),
         }));
       },
-      acceptOffer: (id, price) => {
+      acceptOffer: async (id, side, expectedCount, expectedPrice) => {
+        let price = expectedPrice;
+        if (guest) {
+          const inquiry = market.inquiries.find((item) => item.id === id);
+          const history = inquiry?.offers ?? [];
+          const latest = history.at(-1);
+          if (
+            !inquiry ||
+            inquiry.status === "completed" ||
+            !latest ||
+            latest.by === side ||
+            history.length !== expectedCount ||
+            latest.price !== expectedPrice
+          ) {
+            throw new Error("The offer changed. Review the latest price.");
+          }
+        } else {
+          if (!signedIn) throw new Error("Sign in to accept this offer.");
+          price = await acceptExchangeOffer(id, side, expectedCount, expectedPrice);
+        }
         setMarket((m) => ({
           ...m,
           inquiries: m.inquiries.map((x) =>
-            x.id === id ? { ...x, agreedPrice: price, offerPrice: price, status: "accepted" } : x,
+            x.id === id && x.status !== "completed"
+              ? { ...x, agreedPrice: price, offerPrice: price, status: "accepted" }
+              : x,
           ),
         }));
-        if (signedIn && !guest)
-          void patchInquiry(id, {
-            agreedPrice: price,
-            offerPrice: price,
-            status: "accepted",
-          });
       },
     };
   }, [session, market, accounts, ready, signedIn, marketStatus, guest]);

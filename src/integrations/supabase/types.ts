@@ -227,6 +227,10 @@ export type Database = {
       can_see_inquiry: { Args: { iid: string; pid: string }; Returns: boolean }
       delete_product: { Args: { pid: string }; Returns: undefined }
       patch_inquiry: { Args: { iid: string; p: Json }; Returns: undefined }
+      accept_exchange_offer: {
+        Args: { iid: string; side: string; expected_count: number; expected_price: string }
+        Returns: string
+      }
       save_inquiry: { Args: { i: Json }; Returns: undefined }
       save_product: { Args: { p: Json }; Returns: undefined }
       set_product_stock: {

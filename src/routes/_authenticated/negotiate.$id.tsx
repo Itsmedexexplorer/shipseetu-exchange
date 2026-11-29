@@ -72,6 +72,8 @@ function NegotiateScreen() {
   } | null>(null);
   const [sendBusy, setSendBusy] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [settleBusy, setSettleBusy] = useState(false);
+  const [settleError, setSettleError] = useState("");
   const sending = useRef(false);
   const hindi = language === "hi";
   const perPiece = hindi ? "प्रति पीस" : "per piece";
@@ -169,9 +171,20 @@ function NegotiateScreen() {
     }
   };
 
-  const settle = () => {
-    acceptOffer(inquiry.id, String(current));
-    navigate({ to: "/orders" });
+  const settle = async () => {
+    if (!lastOffer || sending.current) return;
+    sending.current = true;
+    setSettleBusy(true);
+    setSettleError("");
+    try {
+      await acceptOffer(inquiryId, mySide, offers.length, lastOffer.price);
+      await navigate({ to: "/orders" });
+    } catch {
+      setSettleError("Couldn’t accept this offer. Check the latest offer and try again.");
+    } finally {
+      sending.current = false;
+      setSettleBusy(false);
+    }
   };
 
   return (
@@ -379,7 +392,7 @@ function NegotiateScreen() {
                   expectedCount: offers.length,
                 });
               }}
-              disabled={!offerAmount || voicePending || busy}
+              disabled={!offerAmount || voicePending || busy || settleBusy}
               icon={<Handshake size={20} />}
             >
               {hindi ? "पेशकश जाँचें" : "Review offer"}
@@ -424,9 +437,20 @@ function NegotiateScreen() {
           ) : null}
         </VoiceConfirmation>
 
+        {settleError ? (
+          <p role="alert" className="text-sm text-terracotta-deep">
+            {settleError}
+          </p>
+        ) : null}
         {!closed && lastOffer && lastOffer.by !== mySide ? (
-          <Btn variant="outline" onClick={settle} icon={<Check size={20} />}>
-            {t("coach.accept")} {rupees(current)}
+          <Btn
+            variant="outline"
+            onClick={() => void settle()}
+            disabled={settleBusy}
+            aria-busy={settleBusy}
+            icon={<Check size={20} />}
+          >
+            {settleBusy ? "Accepting…" : `${t("coach.accept")} ${rupees(current)}`}
           </Btn>
         ) : inquiry.status === "accepted" ? (
           <p className="rounded-2xl bg-forest/10 p-4 text-center text-sm font-bold text-forest">
