@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Handshake, MessageCircle } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
@@ -35,6 +36,18 @@ function OrdersScreen() {
   const { view } = Route.useSearch();
   const isBuyer = view ? view === "sent" : role !== "artisan";
   const [tab, setTab] = useState<Inquiry["status"]>("new");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const updateStatus = async (id: string, status: Inquiry["status"]) => {
+    if (updatingId) return;
+    setUpdatingId(id);
+    try {
+      await setInquiryStatus(id, status);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn’t update this inquiry.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   const source = isBuyer ? sentInquiries : receivedInquiries;
   // Negotiations sit with new inquiries; settled deals sit with completed ones.
@@ -192,7 +205,8 @@ function OrdersScreen() {
                   <div className="mt-4 flex flex-wrap gap-2">
                     {i.status !== "contacted" ? (
                       <button
-                        onClick={() => setInquiryStatus(i.id, "contacted")}
+                        disabled={Boolean(updatingId)}
+                        onClick={() => void updateStatus(i.id, "contacted")}
                         className="press rounded-xl bg-forest px-4 py-2 text-sm font-bold text-ivory"
                       >
                         {t("orders.markContacted")}
@@ -200,7 +214,8 @@ function OrdersScreen() {
                     ) : null}
                     {i.status !== "completed" ? (
                       <button
-                        onClick={() => setInquiryStatus(i.id, "completed")}
+                        disabled={Boolean(updatingId)}
+                        onClick={() => void updateStatus(i.id, "completed")}
                         className="press rounded-xl border-2 border-charcoal/15 px-4 py-2 text-sm font-bold"
                       >
                         {t("orders.complete")}

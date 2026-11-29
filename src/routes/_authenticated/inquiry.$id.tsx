@@ -39,26 +39,36 @@ function InquiryScreen() {
   });
   const [sent, setSent] = useState(false);
   const [newId, setNewId] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const nameOk = form.name.trim().length > 1;
   const contactOk = isContact(form.contact);
   const qty = Math.min(Math.max(toAmount(form.qty, LIMITS.quantity), 1), 99999);
   const valid = nameOk && contactOk;
 
-  const send = () => {
-    if (!valid) return;
-    const created = addInquiry({
-      buyer: form.name.trim(),
-      buyerAvatar: profile.avatar,
-      buyerLocation: profile.location,
-      contact: form.contact.trim(),
-      productId: id,
-      quantity: String(qty),
-      message: form.message.trim(),
-      offerPrice: form.offer,
-    });
-    setNewId(created);
-    setSent(true);
+  const send = async () => {
+    if (!valid || sending) return;
+    setSending(true);
+    setSendError("");
+    try {
+      const created = await addInquiry({
+        buyer: form.name.trim(),
+        buyerAvatar: profile.avatar,
+        buyerLocation: profile.location,
+        contact: form.contact.trim(),
+        productId: id,
+        quantity: String(qty),
+        message: form.message.trim(),
+        offerPrice: form.offer,
+      });
+      setNewId(created);
+      setSent(true);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : "Couldn’t send your inquiry.");
+    } finally {
+      setSending(false);
+    }
   };
 
   if (sent) {
@@ -153,8 +163,13 @@ function InquiryScreen() {
       </div>
 
       <div className="mt-auto px-5 pt-8 pb-8">
-        <Btn disabled={!valid} className={valid ? "" : "opacity-40"} onClick={send}>
-          Send Inquiry
+        {sendError ? (
+          <p role="alert" className="mb-2 text-sm text-terracotta-deep">
+            {sendError}
+          </p>
+        ) : null}
+        <Btn disabled={!valid || sending} onClick={() => void send()}>
+          {sending ? "Sending…" : "Send Inquiry"}
         </Btn>
       </div>
     </Screen>

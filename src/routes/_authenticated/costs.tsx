@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Btn, Field, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { rupees, useShilp } from "@/lib/shilp-store";
 import { useState } from "react";
+import { digitsOnly, LIMITS } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/costs")({
   head: () => ({
@@ -27,7 +28,7 @@ function CostsScreen() {
 
   const setCost = (k: keyof typeof c, v: string) => {
     setWarn(false);
-    patchDraft({ costs: { ...c, [k]: v.replace(/[^0-9]/g, "") } });
+    patchDraft({ costs: { ...c, [k]: digitsOnly(v, LIMITS.price) } });
   };
 
   const go = () => {

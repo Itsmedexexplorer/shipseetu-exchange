@@ -10,6 +10,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.functions";
 import { listingPhotoUrl } from "@/lib/listing-photos";
+import { hasListingDetails, isListingPrice } from "@/lib/validate";
 import {
   deleteProductRemote,
   fetchMarket,
@@ -190,9 +191,9 @@ type Ctx = Omit<Session, "otherProfiles"> &
     resetDraft: () => void;
     publishDraft: (status?: Product["status"]) => Promise<Product>;
     /** Mark a listing available again or out of stock. */
-    setProductStatus: (id: string, status: Product["status"]) => void;
+    setProductStatus: (id: string, status: Product["status"]) => Promise<void>;
     /** Remove a listing for good. */
-    deleteProduct: (id: string) => void;
+    deleteProduct: (id: string) => Promise<void>;
     addInquiry: (
       i: Pick<
         Inquiry,
@@ -204,13 +205,13 @@ type Ctx = Omit<Session, "otherProfiles"> &
         deadline?: string;
         deliverTo?: string;
       },
-    ) => string;
+    ) => Promise<string>;
 
-    setInquiryStatus: (id: string, status: Inquiry["status"]) => void;
+    setInquiryStatus: (id: string, status: Inquiry["status"]) => Promise<void>;
     /** Put a new price on the table from either side. */
-    addOffer: (id: string, offer: Omit<Offer, "at">) => void;
+    addOffer: (id: string, offer: Omit<Offer, "at">) => Promise<void>;
     /** Both sides settle on a final price. */
-    acceptOffer: (id: string, price: string) => void;
+    acceptOffer: (id: string, price: string) => Promise<void>;
     signOut: () => void;
     profiles: SavedProfile[];
     selectProfile: (id: string) => void;
@@ -236,8 +237,10 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
   const [market, setMarket] = useState<Market>(initialMarket);
   const [guest, setGuest] = useState<boolean | null>(guestPreviewEnabled ? null : false);
   const [auth, setAuth] = useState<{ id: string | null; restoreLegacy: boolean }>();
+  const currentAccount = useRef<string | null>(null);
   const [loadedSessionKey, setLoadedSessionKey] = useState<string | null>(null);
-  const signedIn = guest === false && Boolean(auth?.id);
+  const accountId = auth?.id;
+  const signedIn = guest === false && Boolean(accountId);
   const sessionKey =
     guest === null || (!guest && !auth)
       ? null
@@ -369,6 +372,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
             return;
           }
           userId = nextUserId;
+          currentAccount.current = nextUserId;
           setAuth({ id: nextUserId, restoreLegacy: event === "INITIAL_SESSION" });
           ++request;
           setMarket((previous) => ({
@@ -444,6 +448,15 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       (product) => (guest || signedIn) && owned.has(product.id),
     );
     const visibleInquiries = guest || (signedIn && market.ownedProductIds) ? market.inquiries : [];
+    const saveMarket = async (write: () => Promise<void>) => {
+      if (guest) return;
+      if (!accountId || currentAccount.current !== accountId) {
+        throw new Error("Sign in to save this change.");
+      }
+      await write();
+      if (currentAccount.current !== accountId)
+        throw new Error("Your session changed. Reload the page to continue.");
+    };
 
     return {
       ...(ready ? session : initialSession),
@@ -467,6 +480,12 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       resetDraft: () => setSession((s) => ({ ...s, draft: emptyDraft })),
       publishDraft: async (status = "published") => {
         const d = session.draft;
+        if (
+          status !== "draft" &&
+          (!hasListingDetails(d.title, d.description) || !isListingPrice(d.price))
+        ) {
+          throw new Error("Add a title, description, and a valid price to publish.");
+        }
         const id =
           d.listingId ?? (guest ? `preview-${crypto.randomUUID()}` : `p-${crypto.randomUUID()}`);
         if (!d.listingId) {
@@ -477,14 +496,14 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }
         const product: Product = {
           id,
-          title: d.title || "Untitled craft",
-          description: d.description,
+          title: d.title.trim(),
+          description: d.description.trim(),
           image: guest
             ? (d.photo ?? "")
             : d.photoId
               ? listingPhotoUrl(d.photoId, d.enhanced ? "studio" : "original")
               : "",
-          price: d.price || "0",
+          price: d.price.trim() || "0",
           status,
           category: d.category,
           material: d.material,
@@ -493,10 +512,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           createdAt: Date.now(),
           seller: { ...session.profile },
         };
-        if (!guest) {
-          if (!signedIn) throw new Error("Sign in to publish this listing.");
-          await saveProduct(product);
-        }
+        await saveMarket(() => saveProduct(product));
         setMarket((m) => ({
           ...m,
           products: [product, ...m.products.filter((item) => item.id !== product.id)],
@@ -506,7 +522,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }));
         return product;
       },
-      addInquiry: (i) => {
+      addInquiry: async (i) => {
         const id = `i${Date.now()}`;
         const product = market.products.find((p) => p.id === i.productId);
         const offerPrice = (i.offerPrice ?? "").replace(/[^\d]/g, "");
@@ -539,8 +555,13 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
               ]
             : [],
         };
-        setMarket((m) => ({ ...m, inquiries: [inquiry, ...m.inquiries] }));
-        if (signedIn && !guest) void saveInquiry(inquiry);
+        await saveMarket(() => saveInquiry(inquiry));
+        setMarket((m) => ({
+          ...m,
+          inquiries: m.inquiries.some((entry) => entry.id === id)
+            ? m.inquiries
+            : [inquiry, ...m.inquiries],
+        }));
         return id;
       },
       signOut: () => {
@@ -585,56 +606,57 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           otherProfiles: [activeProfile(current), ...current.otherProfiles],
         }));
       },
-      setProductStatus: (id, status) => {
+      setProductStatus: async (id, status) => {
+        await saveMarket(() => patchProductStatus(id, status));
         setMarket((m) => ({
           ...m,
           products: m.products.map((p) => (p.id === id ? { ...p, status } : p)),
         }));
-        if (signedIn && !guest) void patchProductStatus(id, status);
       },
-      deleteProduct: (id) => {
+      deleteProduct: async (id) => {
+        await saveMarket(() => deleteProductRemote(id));
         setMarket((m) => ({
           ...m,
           products: m.products.filter((p) => p.id !== id),
         }));
-        if (signedIn && !guest) void deleteProductRemote(id);
       },
-      setInquiryStatus: (id, status) => {
+      setInquiryStatus: async (id, status) => {
+        await saveMarket(() => patchInquiry(id, { status }));
         setMarket((m) => ({
           ...m,
           inquiries: m.inquiries.map((x) => (x.id === id ? { ...x, status } : x)),
         }));
-        if (signedIn && !guest) void patchInquiry(id, { status });
       },
-      addOffer: (id, offer) => {
+      addOffer: async (id, offer) => {
         const current = market.inquiries.find((x) => x.id === id);
         const offers = [...(current?.offers ?? []), { ...offer, at: Date.now() }];
         const status: Inquiry["status"] =
           current?.status === "accepted" ? "accepted" : "negotiating";
+        await saveMarket(() => patchInquiry(id, { offerPrice: offer.price, status, offers }));
         setMarket((m) => ({
           ...m,
           inquiries: m.inquiries.map((x) =>
             x.id === id ? { ...x, offerPrice: offer.price, status, offers } : x,
           ),
         }));
-        if (signedIn && !guest) void patchInquiry(id, { offerPrice: offer.price, status, offers });
       },
-      acceptOffer: (id, price) => {
+      acceptOffer: async (id, price) => {
+        await saveMarket(() =>
+          patchInquiry(id, {
+            agreedPrice: price,
+            offerPrice: price,
+            status: "accepted",
+          }),
+        );
         setMarket((m) => ({
           ...m,
           inquiries: m.inquiries.map((x) =>
             x.id === id ? { ...x, agreedPrice: price, offerPrice: price, status: "accepted" } : x,
           ),
         }));
-        if (signedIn && !guest)
-          void patchInquiry(id, {
-            agreedPrice: price,
-            offerPrice: price,
-            status: "accepted",
-          });
       },
     };
-  }, [session, market, ready, signedIn, marketStatus, guest]);
+  }, [session, market, ready, signedIn, marketStatus, guest, accountId]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
