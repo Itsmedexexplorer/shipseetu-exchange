@@ -1,10 +1,10 @@
 services:
   shilpsetu:
-    build:
-      context: .
-      target: development
+    build: .
     ports:
-      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:${SHILPSETU_HOST_PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
     env_file:
       - path: .env.local
         required: false

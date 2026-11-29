@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { cleanText, digitsOnly, LIMITS } from "@/lib/validate";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export function Screen({
   children,
@@ -35,10 +36,11 @@ export function TopBar({
   dark?: boolean;
 }) {
   const router = useRouter();
+  const t = useT();
   return (
     <div className="flex items-center gap-3 px-5 pt-5 pb-2">
       <button
-        aria-label="Go back"
+        aria-label={t("common.back")}
         onClick={() => (onBack ? onBack() : router.history.back())}
         className={cn(
           "press grid h-11 w-11 shrink-0 place-items-center rounded-full border",
@@ -241,6 +243,7 @@ export function ErrorNote({
 }
 
 export function StatusChip({ status }: { status: "published" | "draft" | "soldout" }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -252,7 +255,7 @@ export function StatusChip({ status }: { status: "published" | "draft" | "soldou
             : "bg-sand text-charcoal/70 ring-1 ring-charcoal/10",
       )}
     >
-      {status === "soldout" ? "Out of stock" : status}
+      {t(status === "draft" ? "catalog.drafts" : `catalog.${status}`)}
     </span>
   );
 }

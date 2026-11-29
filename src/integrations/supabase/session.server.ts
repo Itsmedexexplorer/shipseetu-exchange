@@ -1,10 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { getCookies, getRequest, setCookie, setResponseHeaders } from "@tanstack/react-start/server";
 import type { Database } from "./types";
+import { readPublicConfig } from "./public-config";
 
 export function getSupabaseServerClient() {
-  const url = process.env["SUPABASE_URL"] || import.meta.env["VITE_SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  const { supabaseUrl: url, supabaseKey: key } = readPublicConfig();
   if (!url || !key) throw new Error("Set the Supabase project URL and publishable key.");
 
   const request = getRequest();

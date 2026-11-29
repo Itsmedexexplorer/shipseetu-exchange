@@ -18,6 +18,7 @@ import { Route as MarketRouteImport } from './routes/market'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as RoleRouteImport } from './routes/role'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
+import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedCaptureRouteImport } from './routes/_authenticated/capture'
 import { Route as AuthenticatedCatalogRouteImport } from './routes/_authenticated/catalog'
 import { Route as AuthenticatedCostsRouteImport } from './routes/_authenticated/costs'
@@ -34,6 +35,7 @@ import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated/voice'
 import { Route as ApiEnhancePhotoRouteImport } from './routes/api/enhance-photo'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiListingPhotosRouteImport } from './routes/api/listing-photos'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as AuthenticatedBulkIdRouteImport } from './routes/_authenticated/bulk.$id'
@@ -83,6 +85,11 @@ const RoleRoute = RoleRouteImport.update({
 const AuthenticatedAccountsRoute = AuthenticatedAccountsRouteImport.update({
   id: '/accounts',
   path: '/accounts',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCaptureRoute = AuthenticatedCaptureRouteImport.update({
@@ -165,6 +172,11 @@ const ApiEnhancePhotoRoute = ApiEnhancePhotoRouteImport.update({
   path: '/api/enhance-photo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiListingPhotosRoute = ApiListingPhotosRouteImport.update({
   id: '/api/listing-photos',
   path: '/api/listing-photos',
@@ -207,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/role': typeof RoleRoute
   '/accounts': typeof AuthenticatedAccountsRoute
+  '/assistant': typeof AuthenticatedAssistantRoute
   '/capture': typeof AuthenticatedCaptureRoute
   '/catalog': typeof AuthenticatedCatalogRoute
   '/costs': typeof AuthenticatedCostsRoute
@@ -223,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof AuthenticatedStudioRoute
   '/voice': typeof AuthenticatedVoiceRoute
   '/api/enhance-photo': typeof ApiEnhancePhotoRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/listing-photos': typeof ApiListingPhotosRoute
   '/product/$id': typeof ProductIdRoute
   '/bulk/$id': typeof AuthenticatedBulkIdRoute
@@ -239,6 +253,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/role': typeof RoleRoute
   '/accounts': typeof AuthenticatedAccountsRoute
+  '/assistant': typeof AuthenticatedAssistantRoute
   '/capture': typeof AuthenticatedCaptureRoute
   '/catalog': typeof AuthenticatedCatalogRoute
   '/costs': typeof AuthenticatedCostsRoute
@@ -255,6 +270,7 @@ export interface FileRoutesByTo {
   '/studio': typeof AuthenticatedStudioRoute
   '/voice': typeof AuthenticatedVoiceRoute
   '/api/enhance-photo': typeof ApiEnhancePhotoRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/listing-photos': typeof ApiListingPhotosRoute
   '/product/$id': typeof ProductIdRoute
   '/bulk/$id': typeof AuthenticatedBulkIdRoute
@@ -273,6 +289,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/role': typeof RoleRoute
   '/_authenticated/accounts': typeof AuthenticatedAccountsRoute
+  '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/capture': typeof AuthenticatedCaptureRoute
   '/_authenticated/catalog': typeof AuthenticatedCatalogRoute
   '/_authenticated/costs': typeof AuthenticatedCostsRoute
@@ -289,6 +306,7 @@ export interface FileRoutesById {
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/_authenticated/voice': typeof AuthenticatedVoiceRoute
   '/api/enhance-photo': typeof ApiEnhancePhotoRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/listing-photos': typeof ApiListingPhotosRoute
   '/product/$id': typeof ProductIdRoute
   '/_authenticated/bulk/$id': typeof AuthenticatedBulkIdRoute
@@ -307,6 +325,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/role'
     | '/accounts'
+    | '/assistant'
     | '/capture'
     | '/catalog'
     | '/costs'
@@ -323,6 +342,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/voice'
     | '/api/enhance-photo'
+    | '/api/health'
     | '/api/listing-photos'
     | '/product/$id'
     | '/bulk/$id'
@@ -339,6 +359,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/role'
     | '/accounts'
+    | '/assistant'
     | '/capture'
     | '/catalog'
     | '/costs'
@@ -355,6 +376,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/voice'
     | '/api/enhance-photo'
+    | '/api/health'
     | '/api/listing-photos'
     | '/product/$id'
     | '/bulk/$id'
@@ -372,6 +394,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/role'
     | '/_authenticated/accounts'
+    | '/_authenticated/assistant'
     | '/_authenticated/capture'
     | '/_authenticated/catalog'
     | '/_authenticated/costs'
@@ -388,6 +411,7 @@ export interface FileRouteTypes {
     | '/_authenticated/studio'
     | '/_authenticated/voice'
     | '/api/enhance-photo'
+    | '/api/health'
     | '/api/listing-photos'
     | '/product/$id'
     | '/_authenticated/bulk/$id'
@@ -406,6 +430,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   RoleRoute: typeof RoleRoute
   ApiEnhancePhotoRoute: typeof ApiEnhancePhotoRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiListingPhotosRoute: typeof ApiListingPhotosRoute
   ProductIdRoute: typeof ProductIdRoute
   ApiListingPhotoIdVariantRoute: typeof ApiListingPhotoIdVariantRoute
@@ -474,6 +499,13 @@ declare module '@tanstack/react-router' {
       path: '/accounts'
       fullPath: '/accounts'
       preLoaderRoute: typeof AuthenticatedAccountsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assistant': {
+      id: '/_authenticated/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AuthenticatedAssistantRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/capture': {
@@ -588,6 +620,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEnhancePhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/listing-photos': {
       id: '/api/listing-photos'
       path: '/api/listing-photos'
@@ -635,6 +674,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountsRoute: typeof AuthenticatedAccountsRoute
+  AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedCaptureRoute: typeof AuthenticatedCaptureRoute
   AuthenticatedCatalogRoute: typeof AuthenticatedCatalogRoute
   AuthenticatedCostsRoute: typeof AuthenticatedCostsRoute
@@ -657,6 +697,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountsRoute: AuthenticatedAccountsRoute,
+  AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedCaptureRoute: AuthenticatedCaptureRoute,
   AuthenticatedCatalogRoute: AuthenticatedCatalogRoute,
   AuthenticatedCostsRoute: AuthenticatedCostsRoute,
@@ -690,6 +731,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   RoleRoute: RoleRoute,
   ApiEnhancePhotoRoute: ApiEnhancePhotoRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiListingPhotosRoute: ApiListingPhotosRoute,
   ProductIdRoute: ProductIdRoute,
   ApiListingPhotoIdVariantRoute: ApiListingPhotoIdVariantRoute,

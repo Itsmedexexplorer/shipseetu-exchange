@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Btn, Screen, TopBar } from "@/components/shilp/ui";
+import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 import { listingPhotoRequest } from "@/lib/listing-photos";
 import { shrinkDataUrl } from "@/lib/market-sync";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/studio")({
 });
 
 function StudioScreen() {
+  const t = useT();
   const { draft, patchDraft, guestPreview } = useShilp();
   const navigate = useNavigate();
   const [cleaned, setCleaned] = useState(draft.enhanced ? draft.photo : null);
@@ -37,11 +39,11 @@ function StudioScreen() {
   async function enhancePhoto() {
     if (!photo || pending.current) return;
     if (guestPreview) {
-      setError("Sign in with email or Google to clean photos. You can use the original here.");
+      setError(t("photoStudio.signIn"));
       return;
     }
     if (!draft.photoId) {
-      setError("Upload this photo again to use the studio.");
+      setError(t("photoStudio.reupload"));
       return;
     }
     const controller = new AbortController();
@@ -61,11 +63,7 @@ function StudioScreen() {
       }
     } catch (err) {
       if (!controller.signal.aborted) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Couldn’t clean the photo. You can use the original.",
-        );
+        setError(err instanceof Error ? err.message : t("photoStudio.error"));
       }
     } finally {
       pending.current = null;
@@ -81,15 +79,15 @@ function StudioScreen() {
 
   return (
     <Screen>
-      <TopBar title="Photo" />
+      <TopBar title={t("capture.photo")} />
       <div className="flex flex-1 flex-col gap-4 px-6 pt-6 pb-9">
-        <h1 className="text-4xl leading-tight font-bold text-forest">Review your photo</h1>
+        <h1 className="text-4xl leading-tight font-bold text-forest">{t("photoStudio.review")}</h1>
         {selected ? (
           <>
             <img
               className="aspect-[4/3] w-full rounded-3xl bg-sand object-contain"
               src={selected}
-              alt={showCleaned ? "Cleaned product photo" : "Original product photo"}
+              alt={showCleaned ? t("photoStudio.cleaned") : t("photoStudio.original")}
             />
             {error ? (
               <p role="alert" className="text-sm text-terracotta-deep">
@@ -98,7 +96,7 @@ function StudioScreen() {
             ) : null}
             {cleaned || guestPreview ? (
               <Btn onClick={continueWithPhoto} disabled={busy}>
-                Use this photo
+                {t("photoStudio.use")}
               </Btn>
             ) : null}
             <Btn
@@ -121,21 +119,21 @@ function StudioScreen() {
               }
             >
               {busy
-                ? "Cleaning…"
+                ? t("photoStudio.cleaning")
                 : cleaned
                   ? showCleaned
-                    ? "See original"
-                    : "See cleaned photo"
-                  : "Clean photo"}
+                    ? t("photoStudio.seeOriginal")
+                    : t("photoStudio.seeCleaned")
+                  : t("photoStudio.clean")}
             </Btn>
             {!cleaned && !guestPreview ? (
               <Btn variant="ghost" onClick={continueWithPhoto} disabled={busy}>
-                Use original
+                {t("photoStudio.useOriginal")}
               </Btn>
             ) : null}
           </>
         ) : (
-          <Btn onClick={() => void navigate({ to: "/capture" })}>Add a photo</Btn>
+          <Btn onClick={() => void navigate({ to: "/capture" })}>{t("photoStudio.add")}</Btn>
         )}
       </div>
     </Screen>

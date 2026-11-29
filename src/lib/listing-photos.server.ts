@@ -154,9 +154,12 @@ export async function listingPhotoInputs(userId: string, id: string, useStudio: 
 }
 
 const studioPrompt =
-  "Change only the background and its lighting to a soft neutral studio setup with a natural " +
-  "contact shadow. Keep the exact photographed product fully in frame without changing its shape, " +
-  "colour, surface, wear, marks, writing, stitch count, or proportions. Do not add props or text.";
+  "Edit this exact photo for a product marketplace. Replace only the background with a seamless " +
+  "warm off-white matte surface, soft directional studio light, and a faint natural contact shadow. " +
+  "Keep the original camera angle and the entire product visible with breathing room. Preserve its " +
+  "silhouette, proportions, colour, surface texture, hand-painted marks, writing, wear, and every " +
+  "visible detail. Keep the item tack-sharp. Do not redraw, smooth, retouch, or recolour the product. " +
+  "Do not add props, text, watermarks, or reflections.";
 
 export async function cleanListingPhoto(userId: string, id: string) {
   const { cleaned } = await photoRecord(userId, id);

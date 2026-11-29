@@ -1,5 +1,7 @@
 /** Optional public origin for canonical links and links copied from local previews. */
-export const SITE_URL = (import.meta.env["VITE_PUBLIC_SITE_URL"] ?? "").replace(/\/+$/, "");
+import { readPublicConfig } from "@/integrations/supabase/public-config";
+
+export const SITE_URL = readPublicConfig().siteUrl.replace(/\/+$/, "");
 
 export function shareOrigin() {
   if (SITE_URL) return SITE_URL;

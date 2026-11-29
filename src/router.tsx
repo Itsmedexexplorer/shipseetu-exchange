@@ -10,6 +10,9 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    defaultViewTransition:
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: no-preference)").matches,
   });
 
   return router;

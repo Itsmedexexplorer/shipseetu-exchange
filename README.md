@@ -73,22 +73,12 @@ bun run dev
 
 Open http://localhost:5173. For a production build, run `bun run build` and `bun run start`.
 
-### Docker
-
-With Docker and Compose 2.24+, run `docker compose up --build` from the checkout and open
-`http://localhost:5173`. The development container supports the guest preview without an env file.
-If you add `.env.local` later, rerun `docker compose up --build --force-recreate` to load it.
-
-The `production` Dockerfile target runs the Nitro Node server on port 3000. Pass
-`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_PUBLIC_SITE_URL` as build arguments.
-Pass server secrets as runtime environment variables. The Docker build excludes local dotenv files.
-
 ### Google sign-in
 
 Create a Google OAuth **Web application** client with `http://localhost:5174` under
 **Authorized JavaScript origins** and
 `https://mabtrkwtmndnttannaxp.supabase.co/auth/v1/callback` under **Authorized redirect URIs**
-for the Exchange Supabase project. For another Supabase project, use the callback shown in its
+for the ShilpSetu Supabase project. For another Supabase project, use the callback shown in its
 Google provider settings.
 
 The project owner enables Google in Supabase Auth, enters the Client ID and Secret there, and
@@ -98,6 +88,29 @@ and publishable key from `.env.local`. Keep the Google secret in Supabase.
 Run `bun run dev --host localhost --port 5174 --strictPort`, open
 `http://localhost:5174/auth`, and select **Continue with Google**. A login started from a
 protected page returns to that page after Google sign-in.
+
+## Run with Docker
+
+With Docker and Compose 2.24 or later, run the following from the repository root.
+
+```sh
+docker compose up --build
+```
+
+Open [ShilpSetu](http://localhost:3000) or check [service health](http://localhost:3000/api/health). Compose binds to localhost and runs the production build. Copy `.env.example` to `.env.local` and configure the services below to enable sign-in and AI. Without an environment file, you can open the public screens.
+
+If port 3000 is in use, set `SHILPSETU_HOST_PORT=3001` in the shell before starting Compose. In PowerShell, run `$env:SHILPSETU_HOST_PORT = '3001'`. Then open `http://localhost:3001`.
+
+To run the image directly with a configured `.env.local` file, use these commands.
+
+```sh
+docker build -t shilpsetu .
+docker run --rm --env-file .env.local -p 127.0.0.1:3000:3000 shilpsetu
+```
+
+The image uses port 3000 by default. If you override `PORT`, use the same container port in the `-p` mapping. For Google sign-in in the container, allow `http://localhost:3000/auth` in Supabase Auth’s redirect URLs.
+
+For Docker, the Supabase URL, publishable key, and optional `VITE_PUBLIC_SITE_URL` are provided at runtime. Gemini, BHASHINI and the Supabase server key stay in runtime environment variables. The image build excludes local environment files.
 
 ## Connect services you control
 

@@ -7,6 +7,8 @@ import { useVoiceNote } from "@/lib/use-voice-note";
 import { DEMO_TRANSCRIPT } from "@/lib/ai-demo";
 import { useShilp } from "@/lib/shilp-store";
 import { LIMITS } from "@/lib/validate";
+import { useT } from "@/lib/i18n";
+import { haptic } from "@/lib/haptics";
 
 export const Route = createFileRoute("/_authenticated/voice")({
   head: () => ({
@@ -36,26 +38,16 @@ function VoiceScreen() {
     setShowEditor(true);
   });
   const { recording, busy, starting, error, audioUrl, start, stop, retry } = voice;
-  const hindi = language === "hi";
+  const t = useT();
   const transcript = text.trim();
   const canContinue = ready && !busy && !recording && !starting && !dictating;
-  const manualLabel = hindi ? "लिस्टिंग खुद लिखें" : "Write listing manually";
+  const manualLabel = t("voiceFlow.manual");
   const nextLabel = draft.photo
     ? transcript
-      ? hindi
-        ? "ड्राफ़्ट बनाएँ"
-        : "Create draft"
+      ? t("voiceFlow.create")
       : manualLabel
-    : hindi
-      ? "फ़ोटो जोड़ें"
-      : "Add a photo";
-  const label = recording
-    ? hindi
-      ? "रिकॉर्डिंग रोकें"
-      : "Stop recording"
-    : hindi
-      ? "रिकॉर्ड करें"
-      : "Record your story";
+    : t("voiceFlow.addPhoto");
+  const label = recording ? t("voiceFlow.stop") : t("voiceFlow.record");
 
   const continueManually = () => {
     patchDraft({
@@ -73,10 +65,8 @@ function VoiceScreen() {
 
   return (
     <Screen>
-      <TopBar title={hindi ? "नई लिस्टिंग" : "New listing"} />
-      <Title sub={hindi ? "क्या बनाया, किससे और कैसे?" : "What did you make, and how?"}>
-        {hindi ? "अपनी कहानी सुनाएँ" : "Tell your craft story"}
-      </Title>
+      <TopBar title={t("voiceFlow.new")} />
+      <Title sub={t("voiceFlow.question")}>{t("voiceFlow.title")}</Title>
 
       <div className="mx-5">
         <LiveDictation
@@ -91,12 +81,16 @@ function VoiceScreen() {
       </div>
       <details className="mx-5 mt-3 rounded-xl border border-forest/15 px-3">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
-          {hindi ? "रिकॉर्ड करें या लिखें" : "Record a voice note or type"}
+          {t("voiceFlow.type")}
         </summary>
         <div className="flex flex-col items-center pb-4">
           <button
             type="button"
-            onClick={recording ? stop : start}
+            onClick={() => {
+              haptic();
+              if (recording) stop();
+              else void start();
+            }}
             disabled={busy || starting || dictating}
             aria-label={label}
             aria-pressed={recording}
@@ -112,17 +106,11 @@ function VoiceScreen() {
           </button>
           <p className="mt-3 text-lg font-bold" aria-live="polite">
             {starting
-              ? hindi
-                ? "माइक्रोफ़ोन खुल रहा है…"
-                : "Opening your microphone…"
+              ? t("voiceFlow.opening")
               : busy
-                ? hindi
-                  ? "आपकी बात लिख रहे हैं…"
-                  : "Writing down your words…"
+                ? t("voiceFlow.transcribing")
                 : recording
-                  ? hindi
-                    ? "रिकॉर्डिंग जारी है"
-                    : "Recording… Tap to stop"
+                  ? t("voiceFlow.recording")
                   : label}
           </p>
           {!showEditor && !text && !recording && !busy && !starting ? (
@@ -131,8 +119,7 @@ function VoiceScreen() {
               className="press mt-2 inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
               onClick={() => setShowEditor(true)}
             >
-              <Keyboard size={18} aria-hidden="true" />{" "}
-              {hindi ? "बोलकर या टाइप करके लिखें" : "Dictate or type"}
+              <Keyboard size={18} aria-hidden="true" /> {t("voiceFlow.type")}
             </button>
           ) : null}
         </div>
@@ -154,24 +141,20 @@ function VoiceScreen() {
             className="press min-h-11 font-bold underline underline-offset-4"
             onClick={() => void retry()}
           >
-            {hindi ? "फिर से लिखें" : "Retry transcription"}
+            {t("voiceFlow.retry")}
           </button>
         ) : null}
         {showEditor || text || error ? (
           <div>
             <AreaField
-              label={hindi ? "अपनी बात जाँचें" : "Your words"}
+              label={t("voiceFlow.words")}
               value={text}
               onChange={setText}
               rows={4}
               maxLength={2000}
             />
             {!text ? (
-              <p className="mt-1 text-sm text-forest/75">
-                {hindi
-                  ? "कीबोर्ड के माइक से बोलें या अपनी कहानी पेस्ट करें।"
-                  : "Use your keyboard mic or paste your story."}
-              </p>
+              <p className="mt-1 text-sm text-forest/75">{t("voiceFlow.keyboard")}</p>
             ) : null}
           </div>
         ) : null}
@@ -184,7 +167,7 @@ function VoiceScreen() {
               setShowEditor(true);
             }}
           >
-            {hindi ? "उदाहरण इस्तेमाल करें" : "Use a sample story"}
+            {t("voiceFlow.sample")}
           </button>
         ) : null}
       </div>
