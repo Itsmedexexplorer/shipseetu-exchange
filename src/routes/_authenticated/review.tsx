@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { rupees, useShilp } from "@/lib/shilp-store";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
+import { useT } from "@/lib/i18n";
 import { haptic } from "@/lib/haptics";
 
 export const Route = createFileRoute("/_authenticated/review")({
@@ -12,19 +13,24 @@ export const Route = createFileRoute("/_authenticated/review")({
 });
 
 function ReviewScreen() {
+  const t = useT();
   const { draft, publishDraft, guestPreview, ready } = useShilp();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const active = useRef(false);
   const rows = [
-    { label: "Title", value: draft.title, to: "/edit" },
-    { label: "Description", value: draft.description, to: "/edit" },
-    { label: "Price", value: draft.price ? rupees(draft.price) : "", to: "/price" },
-    { label: "Category", value: draft.category, to: "/edit" },
-    { label: "Material", value: draft.material, to: "/edit" },
-    { label: "Craft type", value: draft.craft, to: "/edit" },
-    { label: "Keywords", value: draft.keywords.join(", "), to: "/edit" },
+    { label: t("publishReview.title"), value: draft.title, to: "/edit" },
+    { label: t("publishReview.description"), value: draft.description, to: "/edit" },
+    {
+      label: t("publishReview.price"),
+      value: draft.price ? rupees(draft.price) : "",
+      to: "/price",
+    },
+    { label: t("publishReview.category"), value: draft.category, to: "/edit" },
+    { label: t("publishReview.material"), value: draft.material, to: "/edit" },
+    { label: t("publishReview.craft"), value: draft.craft, to: "/edit" },
+    { label: t("publishReview.keywords"), value: draft.keywords.join(", "), to: "/edit" },
   ] as const;
   const needsPhotoUpload = !guestPreview && Boolean(draft.photo && !draft.photoId);
   const canPublish =
@@ -43,11 +49,7 @@ function ReviewScreen() {
       haptic("success");
       await navigate({ to: "/published", search: { id: product.id } });
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Couldn’t publish. Your draft is saved here. Try again.",
-      );
+      setError(err instanceof Error ? err.message : t("publishReview.error"));
     } finally {
       active.current = false;
       setBusy(false);
@@ -56,8 +58,8 @@ function ReviewScreen() {
 
   return (
     <Screen>
-      <TopBar title="Listing" />
-      <Title>Review your listing</Title>
+      <TopBar title={t("draft.listing")} />
+      <Title>{t("publishReview.heading")}</Title>
       <div className="px-5">
         {draft.photo ? (
           <img
@@ -70,7 +72,7 @@ function ReviewScreen() {
             to="/capture"
             className="press flex min-h-14 items-center justify-center rounded-2xl border border-forest/22 font-semibold underline underline-offset-4"
           >
-            Add a photo
+            {t("photoStudio.add")}
           </Link>
         )}
         <dl className="mt-5 divide-y divide-forest/13 border-y border-forest/13">
@@ -84,7 +86,7 @@ function ReviewScreen() {
               </div>
               <Link
                 to={to}
-                aria-label={`Edit ${label.toLowerCase()}`}
+                aria-label={t("publishReview.editField").replace("{field}", label)}
                 className="press grid size-11 shrink-0 place-items-center rounded-full bg-patina text-forest"
               >
                 <PencilLine size={17} strokeWidth={1.75} aria-hidden="true" />
@@ -104,12 +106,10 @@ function ReviewScreen() {
             to="/capture"
             className="press flex min-h-11 items-center justify-center font-semibold underline"
           >
-            Re-upload this draft’s photo to publish
+            {t("publishReview.reupload")}
           </Link>
         ) : canPublish ? null : (
-          <p className="text-sm text-forest/75">
-            Add a title, description, and a valid price to publish.
-          </p>
+          <p className="text-sm text-forest/75">{t("publishReview.required")}</p>
         )}
         {error ? (
           <p role="alert" className="text-sm text-terracotta-deep">
@@ -122,7 +122,11 @@ function ReviewScreen() {
           disabled={!canPublish || busy}
           aria-busy={busy}
         >
-          {busy ? "Saving…" : guestPreview ? "Save preview" : "Publish listing"}{" "}
+          {busy
+            ? t("publishReview.saving")
+            : guestPreview
+              ? t("publishReview.savePreview")
+              : t("publishReview.publish")}{" "}
           <ArrowRight size={18} aria-hidden="true" />
         </Btn>
       </div>

@@ -3,6 +3,7 @@ import { Camera, Images, SwitchCamera } from "lucide-react";
 import { Btn, Screen, TopBar } from "@/components/shilp/ui";
 import { useEffect, useRef, useState } from "react";
 import demoPhoto from "@/assets/vase-before.jpg";
+import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 import { listingPhotoFromFile, listingPhotoJpeg } from "@/lib/image";
 import { listingPhotoRequest } from "@/lib/listing-photos";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/capture")({
 });
 
 function CaptureScreen() {
+  const t = useT();
   const { draft, patchDraft, guestPreview } = useShilp();
   const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -139,7 +141,7 @@ function CaptureScreen() {
       use(photo.image, result.id);
     } catch (err) {
       if (!controller.signal.aborted) {
-        setError(err instanceof Error ? err.message : "Couldn’t upload your photo. Try again.");
+        setError(err instanceof Error ? err.message : t("capture.uploadError"));
       }
     } finally {
       active.current = null;
@@ -159,7 +161,7 @@ function CaptureScreen() {
       });
       haptic("capture");
     } catch {
-      setError("Couldn’t take the photo. Try again.");
+      setError(t("capture.takeError"));
     }
   };
 
@@ -171,7 +173,7 @@ function CaptureScreen() {
       const image = await listingPhotoFromFile(file);
       setReview({ id: crypto.randomUUID(), image, source: "gallery" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn’t open that photo.");
+      setError(err instanceof Error ? err.message : t("capture.openError"));
     } finally {
       setPreparing(false);
     }
@@ -220,7 +222,7 @@ function CaptureScreen() {
   return (
     <Screen tone={camera ? "black" : "ivory"} className="min-h-[100dvh]">
       <TopBar
-        title={camera ? "Camera" : "Photo"}
+        title={camera ? t("capture.camera") : t("capture.photo")}
         dark={camera}
         onBack={() => {
           if (!busy && !preparing) goBack();
@@ -229,15 +231,15 @@ function CaptureScreen() {
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
         {review ? (
           <>
-            <h1 className="text-center text-3xl font-bold">Review photo</h1>
+            <h1 className="text-center text-3xl font-bold">{t("capture.review")}</h1>
             <img
               src={review.image}
-              alt="Your product photo"
+              alt={t("capture.productPhoto")}
               className="photo-review-enter mx-auto min-h-0 w-full max-h-[58dvh] rounded-3xl object-contain"
             />
             <div className="mt-auto grid grid-cols-2 gap-3 pt-2">
               <Btn variant="outline" onClick={retake} disabled={busy || preparing}>
-                {review.source === "camera" ? "Retake" : "Choose another"}
+                {review.source === "camera" ? t("capture.retake") : t("capture.another")}
               </Btn>
               <Btn
                 onClick={() => {
@@ -246,7 +248,11 @@ function CaptureScreen() {
                 }}
                 disabled={busy || preparing || atLimit}
               >
-                {busy ? "Uploading…" : error ? "Retry upload" : "Use photo"}
+                {busy
+                  ? t("capture.uploading")
+                  : error
+                    ? t("capture.retryUpload")
+                    : t("capture.use")}
               </Btn>
             </div>
           </>
@@ -269,7 +275,7 @@ function CaptureScreen() {
                       role="status"
                       className="absolute inset-0 grid place-items-center text-sm text-white/80"
                     >
-                      Opening camera…
+                      {t("capture.openingCamera")}
                     </p>
                   ) : (
                     <div aria-hidden="true" className="pointer-events-none absolute inset-6">
@@ -283,20 +289,20 @@ function CaptureScreen() {
               ) : (
                 <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 px-5 text-center">
                   <Camera size={28} aria-hidden="true" />
-                  {camError ? <p role="status">Camera unavailable. You can use Gallery.</p> : null}
+                  {camError ? <p role="status">{t("capture.unavailable")}</p> : null}
                   <button
                     type="button"
                     disabled={preparing || atLimit}
                     className="press min-h-11 rounded-full bg-[#faf4ea] px-5 font-semibold text-neutral-900 disabled:opacity-45"
                     onClick={openCamera}
                   >
-                    {camError ? "Try camera again" : "Use camera"}
+                    {camError ? t("capture.retryCamera") : t("capture.openCamera")}
                   </button>
                 </div>
               )}
               {showVideo ? (
                 <fieldset
-                  aria-label="Camera zoom"
+                  aria-label={t("capture.zoom")}
                   disabled={!cameraReady || preparing}
                   className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-black/80 p-1"
                 >
@@ -325,11 +331,11 @@ function CaptureScreen() {
                 onClick={() => fileRef.current?.click()}
               >
                 <Images size={23} aria-hidden="true" />
-                {preparing ? "Opening…" : "Gallery"}
+                {preparing ? t("capture.openingPhoto") : t("capture.gallery")}
               </button>
               <button
                 type="button"
-                aria-label="Take photo"
+                aria-label={t("capture.take")}
                 disabled={!showVideo || !cameraReady || preparing || atLimit}
                 onClick={shoot}
                 className="press grid size-[4.5rem] place-items-center rounded-full border-2 border-white disabled:opacity-40"
@@ -339,7 +345,7 @@ function CaptureScreen() {
               {showVideo && cameras.length > 1 ? (
                 <button
                   type="button"
-                  aria-label="Switch camera"
+                  aria-label={t("capture.switch")}
                   disabled={!cameraReady || preparing}
                   onClick={switchCamera}
                   className="press grid size-12 place-items-center rounded-full"
@@ -352,7 +358,7 @@ function CaptureScreen() {
         )}
         {atLimit ? (
           <p role="status" className="text-center text-sm">
-            Daily limit reached. Resets at midnight IST.
+            {t("capture.limit")}
           </p>
         ) : review && remaining !== null ? (
           <p className="text-center text-sm opacity-75">{remaining} of 3 photos left today</p>
@@ -368,7 +374,7 @@ function CaptureScreen() {
             className="press min-h-11 text-sm underline underline-offset-4"
             onClick={() => use(demoPhoto)}
           >
-            Use sample
+            {t("capture.sample")}
           </button>
         ) : null}
       </div>

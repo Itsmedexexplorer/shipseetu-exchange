@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Btn, Screen, TopBar } from "@/components/shilp/ui";
 import { analyzeProduct, type ListingResult } from "@/lib/ai.functions";
 import { DEMO_TRANSCRIPT, generateListing } from "@/lib/ai-demo";
+import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 import "./processing.css";
 
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/processing")({
 });
 
 function ProcessingScreen() {
+  const t = useT();
   const { draft, patchDraft, language, guestPreview, ready } = useShilp();
   const navigate = useNavigate();
   const analyze = useServerFn(analyzeProduct);
@@ -38,11 +40,7 @@ function ProcessingScreen() {
       return;
     }
     if (guestPreview || !draft.photoId || !draft.transcript.trim()) {
-      setError(
-        guestPreview
-          ? "Write your draft here."
-          : "Add a photo and a craft story to generate a draft.",
-      );
+      setError(guestPreview ? t("draft.writeHere") : t("draft.needInputs"));
       return;
     }
     let cancelled = false;
@@ -71,7 +69,7 @@ function ProcessingScreen() {
         setError(
           err instanceof Error && err.message && err.message !== "Server Error"
             ? err.message
-            : "Couldn’t draft your listing. Your photo and story are saved.",
+            : t("draft.error"),
         );
       });
     return () => {
@@ -90,13 +88,13 @@ function ProcessingScreen() {
 
   return (
     <Screen className="min-h-[100dvh]">
-      <TopBar title="Listing" />
+      <TopBar title={t("draft.listing")} />
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
-        <h1 className="text-center text-3xl font-bold">Your draft</h1>
+        <h1 className="text-center text-3xl font-bold">{t("draft.title")}</h1>
         {photo ? (
           <img
             src={photo}
-            alt="Your product photo"
+            alt={t("capture.productPhoto")}
             className="mx-auto w-full max-h-[49dvh] rounded-3xl object-contain"
           />
         ) : null}
@@ -106,7 +104,7 @@ function ProcessingScreen() {
           ) : (
             <>
               <p className="text-xl font-semibold">
-                {ready ? "Writing your draft…" : "Opening your draft…"}
+                {ready ? t("draft.writing") : t("draft.opening")}
               </p>
               <div aria-hidden="true" className="draft-progress mx-auto">
                 <span />
@@ -122,11 +120,11 @@ function ProcessingScreen() {
                 setAttempt((value) => value + 1);
               }}
             >
-              Try again
+              {t("draft.retry")}
             </Btn>
           ) : null}
           <Btn variant="outline" disabled={!ready} onClick={editManually}>
-            Edit manually
+            {t("draft.manual")}
           </Btn>
         </div>
       </div>
