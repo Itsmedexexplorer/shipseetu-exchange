@@ -132,6 +132,7 @@ function VoiceScreen() {
             className="press min-h-11 font-bold text-forest underline underline-offset-4"
             onClick={() => {
               setText(DEMO_TRANSCRIPT);
+              patchDraft({ transcript: DEMO_TRANSCRIPT });
               setShowEditor(true);
             }}
           >

@@ -1,0 +1,17 @@
+#!/bin/sh
+mode=$1
+if ! command -v bun >/dev/null 2>&1; then
+  echo "Install Bun before running the ShilpSetu checks." >&2
+  exit 1
+fi
+
+if bun install --frozen-lockfile && bun run verify; then
+  exit 0
+fi
+
+if [ "$mode" = "push" ]; then
+  echo "Push blocked. Fix the failing check, run 'bun run verify', and push again." >&2
+else
+  echo "Checks failed after updating this checkout. Fix the failure and run 'bun run verify' again." >&2
+fi
+exit 1

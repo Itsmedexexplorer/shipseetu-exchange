@@ -5,6 +5,7 @@ import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ command, mode }) => {
+  const verifyBuild = process.env["SHILPSETU_VERIFY_BUILD"] === "true";
   if (command === "serve") {
     const env = loadEnv(mode, process.cwd(), "");
     for (const name of [
@@ -23,10 +24,15 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     resolve: { tsconfigPaths: true },
-    server: { watch: { ignored: ["**/.output/**", "**/.nitro/**"] } },
+    server: { watch: { ignored: ["**/.output/**", "**/.output-verify/**", "**/.nitro/**"] } },
     plugins: [
       tanstackStart({ server: { entry: "server" } }),
-      ...(command === "build" ? nitro({ preset: "node-server" }) : []),
+      ...(command === "build"
+        ? nitro({
+            preset: "node-server",
+            ...(verifyBuild ? { output: { dir: ".output-verify" } } : {}),
+          })
+        : []),
       react(),
       tailwindcss(),
     ],
