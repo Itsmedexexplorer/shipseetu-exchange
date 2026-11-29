@@ -11,12 +11,28 @@ import { useShilp } from "@/lib/shilp-store";
 import "./auth-screen.css";
 
 const redirectBase = "https://shilpsetu.invalid";
+const googleReturnKey = "shilpsetu.google-return";
+const googleReturnLifetime = 15 * 60_000;
 
 function localReturnPath(value: unknown) {
   if (typeof value !== "string" || !value.startsWith("/")) return undefined;
+  if (!URL.canParse(value, redirectBase)) return undefined;
   const url = new URL(value, redirectBase);
   if (url.origin !== redirectBase || url.pathname.replace(/\/+$/, "") === "/auth") return undefined;
   return url.pathname + url.search + url.hash;
+}
+
+function googleReturnPath() {
+  try {
+    const pending = JSON.parse(sessionStorage.getItem(googleReturnKey) ?? "null");
+    if (pending && typeof pending.expires === "number" && pending.expires > Date.now()) {
+      return localReturnPath(pending.path);
+    }
+    sessionStorage.removeItem(googleReturnKey);
+  } catch {
+    // Sign-in still works if browser storage is unavailable.
+  }
+  return undefined;
 }
 
 export const Route = createFileRoute("/auth")({
@@ -78,6 +94,7 @@ const copy = {
     emailError: "Check your email address and password, then try again.",
     signupError: "We couldn’t create your account. Check your details and try again.",
     googleError: "Google sign-in couldn’t start. Try again or use another sign-in method.",
+    googleReturnError: "Google sign-in couldn’t finish. Try again or sign in with email.",
     networkError: "We couldn’t connect. Check your internet connection and try again.",
     authUnavailable: "Account sign-in requires Supabase configuration.",
     waiting: "Please wait…",
@@ -102,6 +119,7 @@ const copy = {
     emailError: "अपना ईमेल और पासवर्ड जाँचें, फिर से कोशिश करें।",
     signupError: "खाता नहीं बन सका। अपनी जानकारी जाँचें और दोबारा कोशिश करें।",
     googleError: "Google से साइन इन शुरू नहीं हुआ। फिर कोशिश करें या दूसरा तरीका चुनें।",
+    googleReturnError: "Google साइन इन पूरा नहीं हुआ। फिर कोशिश करें या ईमेल से साइन इन करें।",
     networkError: "कनेक्शन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
     authUnavailable: "खाते में साइन इन करने के लिए Supabase कॉन्फ़िगरेशन ज़रूरी है।",
     waiting: "कृपया रुकें…",
@@ -187,17 +205,34 @@ function AuthScreen() {
 
   useEffect(() => {
     if (!authAvailable) return;
+    const url = new URL(window.location.href);
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    const googleReturn = googleReturnPath();
+    const hasError = url.searchParams.has("error") || fragment.has("error");
+    const returnedFromGoogle = Boolean(googleReturn && (url.searchParams.has("code") || hasError));
     let active = true;
     void supabase.auth
       .getUser()
       .then(({ data }) => {
-        if (active && data.user) void navigate({ href: destination, replace: true });
+        if (!active) return;
+        if (!data.user) {
+          if (returnedFromGoogle) setError(t.googleReturnError);
+          return;
+        }
+        try {
+          sessionStorage.removeItem(googleReturnKey);
+        } catch {
+          // There is no saved destination to clear when storage is blocked.
+        }
+        void navigate({ href: next ?? googleReturn ?? "/role", replace: true });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active && returnedFromGoogle) setError(t.googleReturnError);
+      });
     return () => {
       active = false;
     };
-  }, [authAvailable, destination, navigate]);
+  }, [authAvailable, navigate, next, t.googleReturnError]);
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordValid =
@@ -253,11 +288,29 @@ function AuthScreen() {
     if (!authAvailable) return;
     void run(async () => {
       if (guestPreview) await endGuestPreview();
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: redirectTo() },
+        options: {
+          redirectTo: new URL("/auth", window.location.origin).href,
+          skipBrowserRedirect: true,
+        },
       });
-      if (error) setError(t.googleError);
+      if (error || !data.url) {
+        setError(t.googleError);
+        return;
+      }
+      try {
+        sessionStorage.setItem(
+          googleReturnKey,
+          JSON.stringify({
+            path: next ?? googleReturnPath() ?? "/role",
+            expires: Date.now() + googleReturnLifetime,
+          }),
+        );
+      } catch {
+        // The callback can still fall back to role selection.
+      }
+      window.location.assign(data.url);
     });
   }
 
@@ -428,10 +481,8 @@ function AuthScreen() {
                   className="press shilp-auth__option shilp-auth__google"
                   disabled={!hydrated || !authAvailable || busy}
                   onClick={signInWithGoogle}
-                  aria-label={t.google}
-                  title={t.google}
                 >
-                  {googleIcon}
+                  {googleIcon} {t.google}
                 </button>
               </div>
               {guestPreviewEnabled ? (
