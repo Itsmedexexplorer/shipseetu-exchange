@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   AudioLines,
@@ -7,7 +7,6 @@ import {
   IndianRupee,
   PackageOpen,
 } from "lucide-react";
-import { useEffect } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { Empty, StatusChip } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
@@ -30,11 +29,8 @@ function HomeScreen() {
   const t = useT();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (ready && (role === "buyer" || role === "org")) {
-      void navigate({ to: "/market", replace: true });
-    }
-  }, [ready, role, navigate]);
+  if (!ready) return null;
+  if (role !== "artisan") return <Navigate to="/market" replace />;
 
   const record = () => {
     resetDraft();

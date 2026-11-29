@@ -54,6 +54,18 @@ function BuyerView() {
   const t = useT();
   const navigate = useNavigate();
   const [qr, setQr] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const updateListing = async (write: () => Promise<void>) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await write();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn’t update this listing.");
+    } finally {
+      setSaving(false);
+    }
+  };
   const product =
     marketProducts.find((item) => item.id === id) ?? myProducts.find((item) => item.id === id);
   const isMine = myProducts.some((item) => item.id === id);
@@ -283,17 +295,25 @@ function BuyerView() {
                       <PackageX size={19} aria-hidden="true" />
                     )
                   }
-                  onClick={() => setProductStatus(id, soldOut ? "published" : "soldout")}
+                  disabled={saving}
+                  onClick={() =>
+                    void updateListing(() =>
+                      setProductStatus(id, soldOut ? "published" : "soldout"),
+                    )
+                  }
                 >
                   {t(soldOut ? "detail.backInStock" : "detail.markSoldOut")}
                 </Btn>
                 <button
                   type="button"
+                  disabled={saving}
                   className="press mx-auto flex min-h-11 items-center gap-2 font-semibold text-terracotta-deep"
                   onClick={() => {
                     if (!window.confirm(t("detail.confirmDelete"))) return;
-                    deleteProduct(id);
-                    void navigate({ to: "/catalog" });
+                    void updateListing(async () => {
+                      await deleteProduct(id);
+                      await navigate({ to: "/catalog" });
+                    });
                   }}
                 >
                   <Trash2 size={17} aria-hidden="true" /> {t("detail.delete")}

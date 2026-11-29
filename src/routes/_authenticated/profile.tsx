@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ChevronRight,
   CircleHelp,
@@ -22,9 +22,8 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfileScreen() {
-  const { profile, setProfile, myProducts, sentInquiries, role, switchRole } = useShilp();
+  const { profile, setProfile, myProducts, sentInquiries, role } = useShilp();
   const t = useT();
-  const navigate = useNavigate();
   const isBuyer = role === "buyer" || role === "org";
   const rows = [
     { Icon: UsersRound, key: "accounts.switch", to: "/accounts" },
@@ -38,8 +37,9 @@ function ProfileScreen() {
   ] as const;
 
   const subtitle = [
+    t(`role.${role}`),
     profile.location,
-    profile.craft || (role ? t(`role.${role}`) : ""),
+    profile.craft,
     profile.age ? `${profile.age} ${t("profile.years")}` : "",
     isBuyer
       ? `${sentInquiries.length} ${t("profile.sent")}`
@@ -81,26 +81,6 @@ function ProfileScreen() {
           />
         </div>
       </div>
-
-      <fieldset className="mt-5">
-        <legend className="mb-2 font-semibold">{t("accounts.roleTitle")}</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-[1.15rem] border border-forest/15 bg-surface/65 p-1">
-          {(["artisan", "buyer", "org"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={role === item}
-              onClick={() => {
-                switchRole(item);
-                void navigate({ to: item === "artisan" ? "/home" : "/market" });
-              }}
-              className={`press min-h-11 rounded-xl px-1.5 text-sm font-semibold ${role === item ? "bg-forest text-ivory" : "text-forest"}`}
-            >
-              {t(`role.${item}`)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
 
       <AppearanceControl className="mt-5" />
 

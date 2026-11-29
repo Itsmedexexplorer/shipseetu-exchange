@@ -38,21 +38,31 @@ export const Route = createFileRoute("/_authenticated/negotiate/$id")({
 
 function NegotiateScreen() {
   const { id } = Route.useParams();
-  const { inquiries, products, role, language, draft, addOffer, acceptOffer, guestPreview } =
-    useShilp();
+  const {
+    receivedInquiries,
+    sentInquiries,
+    products,
+    language,
+    draft,
+    addOffer,
+    acceptOffer,
+    guestPreview,
+  } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const runCoach = useServerFn(negotiate);
 
-  const inquiry = inquiries.find((i) => i.id === id);
+  const received = receivedInquiries.find((i) => i.id === id);
+  const inquiry = received ?? sentInquiries.find((i) => i.id === id);
   const product = products.find((p) => p.id === inquiry?.productId);
-  const isArtisan = role === "artisan";
+  const isArtisan = Boolean(received);
 
   const [note, setNote] = useState("");
   const [price, setPrice] = useState("");
   const [coach, setCoach] = useState<CoachResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const voice = useVoiceNote(language, (text) => setNote((n) => (n ? `${n} ${text}` : text)));
 
@@ -119,22 +129,39 @@ function NegotiateScreen() {
     }
   };
 
+  const saveOfferChange = async (change: () => Promise<void>) => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await change();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn’t update this offer.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const sendOffer = () => {
     const clean = price.replace(/[^\d]/g, "");
     if (!clean) return;
-    addOffer(inquiry.id, {
-      by: isArtisan ? "artisan" : "buyer",
-      price: clean,
-      note: note.trim(),
+    void saveOfferChange(async () => {
+      await addOffer(inquiry.id, {
+        by: isArtisan ? "artisan" : "buyer",
+        price: clean,
+        note: note.trim(),
+      });
+      setPrice("");
+      setNote("");
+      setCoach(null);
     });
-    setPrice("");
-    setNote("");
-    setCoach(null);
   };
 
   const settle = () => {
-    acceptOffer(inquiry.id, String(current));
-    navigate({ to: "/orders" });
+    void saveOfferChange(async () => {
+      await acceptOffer(inquiry.id, String(current));
+      await navigate({ to: "/orders" });
+    });
   };
 
   return (
@@ -302,7 +329,7 @@ function NegotiateScreen() {
 
         <Btn
           onClick={sendOffer}
-          disabled={!price.replace(/[^\d]/g, "")}
+          disabled={saving || !price.replace(/[^\d]/g, "")}
           className={price.replace(/[^\d]/g, "") ? "" : "opacity-40"}
           icon={<Handshake size={20} />}
         >
@@ -310,7 +337,7 @@ function NegotiateScreen() {
         </Btn>
 
         {inquiry.status !== "accepted" ? (
-          <Btn variant="outline" onClick={settle} icon={<Check size={20} />}>
+          <Btn variant="outline" disabled={saving} onClick={settle} icon={<Check size={20} />}>
             {t("coach.accept")} {rupees(current)}
           </Btn>
         ) : (

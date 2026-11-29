@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AiBadge, Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { useShilp } from "@/lib/shilp-store";
+import { hasListingDetails } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/listing")({
   head: () => ({
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/_authenticated/listing")({
 });
 
 function ListingScreen() {
-  const { draft, guestPreview } = useShilp();
+  const { draft, guestPreview, ready } = useShilp();
+  const canSetPrice = ready && hasListingDetails(draft.title, draft.description);
   const navigate = useNavigate();
   return (
     <Screen>
@@ -81,7 +83,12 @@ function ListingScreen() {
       </div>
 
       <div className="mt-auto space-y-2 px-5 pt-8 pb-8">
-        <Btn variant="forest" onClick={() => navigate({ to: "/costs" })}>
+        {!canSetPrice && ready ? (
+          <p className="text-sm text-forest/75">
+            Add a title and description before setting a price.
+          </p>
+        ) : null}
+        <Btn variant="forest" disabled={!canSetPrice} onClick={() => navigate({ to: "/costs" })}>
           Set a price
         </Btn>
         <Btn variant="ghost" onClick={() => navigate({ to: "/edit" })}>

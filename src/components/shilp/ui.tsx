@@ -166,12 +166,14 @@ export function AreaField({
   onChange,
   rows = 5,
   maxLength = LIMITS.message,
+  required,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   rows?: number;
   maxLength?: number;
+  required?: boolean;
 }) {
   return (
     <label className="block">
@@ -183,6 +185,7 @@ export function AreaField({
       </span>
       <textarea
         rows={rows}
+        required={required}
         value={value}
         maxLength={maxLength}
         onChange={(e) => onChange(cleanText(e.target.value, maxLength))}
