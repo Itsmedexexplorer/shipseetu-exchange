@@ -4,6 +4,7 @@ import { photoIdPattern } from "@/lib/listing-photos";
 import { takeRequestSlot } from "@/lib/exchange-usage.server";
 import {
   photoErrorResponse,
+  listingPhotoInputs,
   remainingPhotos,
   uploadListingPhoto,
 } from "@/lib/listing-photos.server";
@@ -19,6 +20,23 @@ export const Route = createFileRoute("/api/listing-photos")({
         if (!auth) return signInRequired();
         try {
           await takeRequestSlot(auth.userId, "photo-status");
+          const photoQuery = new URL(request.url).searchParams;
+          const id = photoQuery.get("id");
+          if (id !== null) {
+            if (!photoIdPattern.test(id))
+              return Response.json({ error: "Invalid photo." }, { status: 400 });
+            const { original, studio } = await listingPhotoInputs(
+              auth.userId,
+              id,
+              photoQuery.get("variant") === "studio",
+            );
+            const toDataUrl = (image: { mimeType: string; data: string }) =>
+              `data:${image.mimeType};base64,${image.data}`;
+            return Response.json(
+              { image: toDataUrl(studio ?? original), original: toDataUrl(original) },
+              { headers: { "Cache-Control": "private, no-store" } },
+            );
+          }
           return Response.json(
             { remaining: await remainingPhotos(auth.userId) },
             {

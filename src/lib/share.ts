@@ -16,7 +16,3 @@ export function productUrl(id: string) {
 export function prettyUrl(url: string) {
   return url.replace(/^https?:\/\//, "");
 }
-
-export function qrUrl(url: string, size = 220) {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(url)}`;
-}

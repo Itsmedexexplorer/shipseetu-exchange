@@ -99,6 +99,8 @@ docker compose up --build
 
 Open [ShilpSetu](http://localhost:3000) or check [service health](http://localhost:3000/api/health). Compose binds to localhost and runs the production build. Copy `.env.example` to `.env.local` and configure the services below to enable sign-in and AI. Without an environment file, you can open the public screens.
 
+If port 3000 is in use, set `SHILPSETU_HOST_PORT=3001` in the shell before starting Compose. In PowerShell, run `$env:SHILPSETU_HOST_PORT = '3001'`. Then open `http://localhost:3001`.
+
 To run the image directly with a configured `.env.local` file, use these commands.
 
 ```sh
@@ -108,7 +110,7 @@ docker run --rm --env-file .env.local -p 127.0.0.1:3000:3000 shilpsetu
 
 The image uses port 3000 by default. If you override `PORT`, use the same container port in the `-p` mapping. For Google sign-in in the container, allow `http://localhost:3000/auth` in Supabase Auth’s redirect URLs.
 
-For Docker, the Supabase URL, publishable key, and optional `VITE_PUBLIC_SITE_URL` are provided at runtime. Gemini and the Supabase server key stay in runtime environment variables. The image build excludes local environment files.
+For Docker, the Supabase URL, publishable key, and optional `VITE_PUBLIC_SITE_URL` are provided at runtime. Gemini, BHASHINI and the Supabase server key stay in runtime environment variables. The image build excludes local environment files.
 
 ## Connect services you control
 
@@ -118,6 +120,20 @@ For Docker, the Supabase URL, publishable key, and optional `VITE_PUBLIC_SITE_UR
 4. On the host, set the same server variables and set `VITE_PUBLIC_SITE_URL` to the public origin before building. Build and run the Node output. `GEMINI_TEXT_MODEL` and `GEMINI_IMAGE_MODEL` can override the model defaults.
 
 Supabase hashes email passwords. The app does not store passwords. Private app routes verify sessions on the server and in the browser. Database policies and ownership RPCs control access to private records independently of the UI.
+
+### Speech and AI setup
+
+- Set `BHASHINI_INFERENCE_KEY` and the `BHASHINI_ASR_*` service IDs your project is approved to use. Follow the [BHASHINI streaming ASR guide](https://bhashini-developer-portal.bhashini.co.in/docs/api/websocket-asr-api) to select models for each enabled language. Run the streaming service on one Node instance or use sticky routing so each audio chunk reaches the instance that opened its provider socket.
+- Use localhost or HTTPS and allow microphone access. Languages without configured BHASHINI service IDs can use the browser’s speech recognition when available. Typing and the original voice-note flow remain available. Some browsers send speech to their own recognition service.
+- Gemini powers listing extraction, photo cleanup, assistant intent parsing, story drafts and chat translation. The assistant, story and translation share the coach request budget. Provider availability and API quotas depend on your account.
+- Apply all Supabase migrations, including `20261129180000_artisan_draft_sync.sql`, to enable signed-in draft backup and restore. An open studio tab keeps draft edits locally during a connection loss and retries synchronization when connectivity returns. Open the app while connected first.
+
+### Try the upgraded flows
+
+1. Take or upload a photo, then dictate in your chosen language on the voice screen. Review the editable title, category, craft, materials, description, price and quantity. The price step can compare cost and margin with matching marketplace asking prices when comparable listings exist. Review and confirm before publishing.
+2. In Studio, open **Artisan assistant**. Ask about inventory, orders and the value of accepted orders. Confirm a proposed stock change to save it. The app tracks agreed order values and does not track payments.
+3. On the marketplace, use **Search by photo** to rank available listing photos by visual similarity. The query photo is processed in the browser. A published product’s craft passport link and QR open its details, including the recorded origin and maker information.
+4. In Profile, open **Artisan story** to draft or edit a story, then save it. Inquiry messages can be translated on demand and read aloud. Save a signed-in listing draft, disconnect, edit it, then reconnect to see its backup status.
 
 ## How publishing works
 

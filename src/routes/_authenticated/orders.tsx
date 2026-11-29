@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Handshake, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { MessageTranslation } from "@/components/shilp/MessageTranslation";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { InquiryVoiceReply } from "@/components/shilp/InquiryVoiceReply";
 import { ReadAloud, voiceButtonClass, voiceSummary } from "@/components/shilp/VoiceAssist";
@@ -185,12 +186,16 @@ function OrdersScreen() {
                 </span>
               </div>
 
-              {i.message ? <p className="mt-3 text-sm opacity-75">{i.message}</p> : null}
+              {i.message ? (
+                <div className="mt-3">
+                  <MessageTranslation text={i.message} />
+                </div>
+              ) : null}
               {i.replies?.length ? (
                 <div className="mt-3 space-y-2 rounded-xl bg-patina p-3 text-sm wrap-anywhere">
                   <p className="font-bold">{hindi ? "कारीगर के जवाब" : "Artisan replies"}</p>
                   {i.replies.map((reply) => (
-                    <p key={reply.id}>{reply.text}</p>
+                    <MessageTranslation key={reply.id} text={reply.text} />
                   ))}
                 </div>
               ) : null}

@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AudioLines, Camera, Keyboard, Loader2, Square } from "lucide-react";
 import { useState } from "react";
 import { AreaField, Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
+import { LiveDictation } from "@/components/shilp/LiveDictation";
 import { useVoiceNote } from "@/lib/use-voice-note";
 import { DEMO_TRANSCRIPT } from "@/lib/ai-demo";
 import { useShilp } from "@/lib/shilp-store";
@@ -29,6 +30,7 @@ function VoiceScreen() {
   const navigate = useNavigate();
   const [editedText, setText] = useState<string | null>(null);
   const [showEditor, setShowEditor] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const text = editedText ?? draft.transcript;
   const voice = useVoiceNote(language, (result) => {
     setText(result);
@@ -38,7 +40,7 @@ function VoiceScreen() {
   const { recording, busy, starting, error, audioUrl, start, stop, retry } = voice;
   const t = useT();
   const transcript = text.trim();
-  const canContinue = ready && !busy && !recording && !starting;
+  const canContinue = ready && !busy && !recording && !starting && !dictating;
   const manualLabel = t("voiceFlow.manual");
   const nextLabel = draft.photo
     ? transcript
@@ -66,46 +68,62 @@ function VoiceScreen() {
       <TopBar title={t("voiceFlow.new")} />
       <Title sub={t("voiceFlow.question")}>{t("voiceFlow.title")}</Title>
 
-      <div className="mx-5 flex flex-col items-center rounded-[1.45rem] bg-patina px-4 py-5">
-        <button
-          type="button"
-          onClick={() => {
-            haptic();
-            if (recording) stop();
-            else void start();
+      <div className="mx-5">
+        <LiveDictation
+          disabled={busy || recording || starting}
+          onActive={setDictating}
+          onText={(result, spokenLanguage) => {
+            setText(result);
+            patchDraft({ transcript: result, spokenLanguage });
+            setShowEditor(true);
           }}
-          disabled={busy || starting}
-          aria-label={label}
-          aria-pressed={recording}
-          className="press grid size-28 place-items-center rounded-full bg-forest text-ivory outline-offset-4 aria-pressed:bg-terracotta-deep disabled:bg-forest-soft"
-        >
-          {busy || starting ? (
-            <Loader2 size={33} className="animate-spin" aria-hidden="true" />
-          ) : recording ? (
-            <Square size={30} fill="currentColor" aria-hidden="true" />
-          ) : (
-            <AudioLines size={39} strokeWidth={1.75} aria-hidden="true" />
-          )}
-        </button>
-        <p className="mt-3 text-lg font-bold" aria-live="polite">
-          {starting
-            ? t("voiceFlow.opening")
-            : busy
-              ? t("voiceFlow.transcribing")
-              : recording
-                ? t("voiceFlow.recording")
-                : label}
-        </p>
-        {!showEditor && !text && !recording && !busy && !starting ? (
+        />
+      </div>
+      <details className="mx-5 mt-3 rounded-xl border border-forest/15 px-3">
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
+          {t("voiceFlow.type")}
+        </summary>
+        <div className="flex flex-col items-center pb-4">
           <button
             type="button"
-            className="press mt-2 inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
-            onClick={() => setShowEditor(true)}
+            onClick={() => {
+              haptic();
+              if (recording) stop();
+              else void start();
+            }}
+            disabled={busy || starting || dictating}
+            aria-label={label}
+            aria-pressed={recording}
+            className="press grid size-16 place-items-center rounded-full bg-forest text-ivory outline-offset-4 aria-pressed:bg-terracotta-deep disabled:bg-forest-soft"
           >
-            <Keyboard size={18} aria-hidden="true" /> {t("voiceFlow.type")}
+            {busy || starting ? (
+              <Loader2 size={33} className="animate-spin" aria-hidden="true" />
+            ) : recording ? (
+              <Square size={30} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <AudioLines size={39} strokeWidth={1.75} aria-hidden="true" />
+            )}
           </button>
-        ) : null}
-      </div>
+          <p className="mt-3 text-lg font-bold" aria-live="polite">
+            {starting
+              ? t("voiceFlow.opening")
+              : busy
+                ? t("voiceFlow.transcribing")
+                : recording
+                  ? t("voiceFlow.recording")
+                  : label}
+          </p>
+          {!showEditor && !text && !recording && !busy && !starting ? (
+            <button
+              type="button"
+              className="press mt-2 inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
+              onClick={() => setShowEditor(true)}
+            >
+              <Keyboard size={18} aria-hidden="true" /> {t("voiceFlow.type")}
+            </button>
+          ) : null}
+        </div>
+      </details>
 
       <div className="mx-auto mt-4 w-full max-w-lg space-y-3 px-5">
         {error ? (

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AvatarPicker } from "@/components/shilp/AvatarPicker";
 import { AppearanceControl } from "@/components/shilp/AppearanceControl";
+import { ArtisanStory } from "@/components/shilp/ArtisanStory";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
@@ -83,6 +84,7 @@ function ProfileScreen() {
       </div>
 
       <AppearanceControl className="mt-5" />
+      {!isBuyer ? <ArtisanStory /> : null}
 
       <nav
         aria-label={t("profile.title")}

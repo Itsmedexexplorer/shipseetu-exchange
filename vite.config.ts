@@ -16,6 +16,13 @@ export default defineConfig(({ command, mode }) => {
       "GEMINI_API_KEY",
       "GEMINI_TEXT_MODEL",
       "GEMINI_IMAGE_MODEL",
+      "BHASHINI_INFERENCE_KEY",
+      "BHASHINI_ASR_EN",
+      "BHASHINI_ASR_HI",
+      "BHASHINI_ASR_MR",
+      "BHASHINI_ASR_TA",
+      "BHASHINI_ASR_TE",
+      "BHASHINI_ASR_KN",
     ]) {
       if (env[name] !== undefined) process.env[name] ??= env[name];
     }

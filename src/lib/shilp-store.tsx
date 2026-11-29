@@ -10,6 +10,7 @@ import {
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { readPublicConfig } from "@/integrations/supabase/public-config";
 import { guestWorkspaceSample } from "@/lib/guest-sample";
+import { useDraftSync } from "@/lib/use-draft-sync";
 import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.functions";
 import { listingPhotoUrl } from "@/lib/listing-photos";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
@@ -39,6 +40,8 @@ export type Costs = {
 };
 
 export type Draft = {
+  origin?: string;
+  spokenLanguage?: LangCode;
   stockCount?: number | null;
   listingId: string | null;
   photoId: string | null;
@@ -58,6 +61,8 @@ export type Draft = {
 };
 
 export type Profile = {
+  story?: string;
+  productOrigin?: string;
   name: string;
   age: string;
   location: string;
@@ -204,6 +209,7 @@ type Ctx = Omit<Session, "otherProfiles"> &
     patchDraft: (patch: Partial<Draft>) => void;
     resetDraft: () => void;
     loadGuestWorkspace: () => void;
+    draftSync: ReturnType<typeof useDraftSync>;
     publishDraft: (status?: Product["status"]) => Promise<Product>;
     /** Mark a listing available again or out of stock. */
     setProductStatus: (id: string, status: Product["status"]) => Promise<void>;
@@ -280,6 +286,14 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           ? `${SESSION_KEY}:${auth.id}`
           : SESSION_KEY;
   const ready = sessionKey !== null && loadedSessionKey === sessionKey;
+  const draftSync = useDraftSync(
+    ready && signedIn ? (accountId ?? null) : null,
+    session.activeProfileId,
+    session.draft,
+    (patch) => {
+      setSession((current) => ({ ...current, draft: { ...current.draft, ...patch } }));
+    },
+  );
   const [marketStatus, setMarketStatus] = useState<Ctx["marketStatus"]>("loading");
   const refreshMarket = useRef<(() => void) | null>(null);
 
@@ -500,6 +514,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       ...(ready ? session : initialSession),
       ...market,
       ready,
+      draftSync,
       signedIn: signedIn || guest === true,
       profiles: ready ? [activeProfile(session), ...session.otherProfiles] : [],
       guestPreview: guest === true,
@@ -563,7 +578,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           craft: d.craft,
           keywords: d.keywords,
           createdAt: Date.now(),
-          seller: { ...session.profile },
+          seller: { ...session.profile, productOrigin: d.origin?.trim() ?? "" },
         };
         await saveMarket(() => saveProduct(product));
         setMarket((m) => ({
@@ -787,7 +802,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }));
       },
     };
-  }, [session, market, ready, signedIn, marketStatus, guest, accountId]);
+  }, [session, market, ready, signedIn, marketStatus, guest, accountId, draftSync]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

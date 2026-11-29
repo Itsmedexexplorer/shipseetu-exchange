@@ -4,6 +4,7 @@ import {
   AudioLines,
   Camera,
   CircleUserRound,
+  MessageCircle,
   IndianRupee,
   PackageOpen,
 } from "lucide-react";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/home")({
 });
 
 const shortcuts = [
+  { to: "/assistant", label: "studio.assistant", Icon: MessageCircle },
   { to: "/catalog", label: "studio.inventory", Icon: PackageOpen },
   { to: "/price", label: "home.price", Icon: IndianRupee },
   { to: "/capture", label: "studio.quickPhoto", Icon: Camera },
@@ -35,6 +37,7 @@ function HomeScreen() {
     guestPreview,
     loadGuestWorkspace,
     draft,
+    draftSync,
     patchDraft,
     profile,
   } = useShilp();
@@ -101,6 +104,22 @@ function HomeScreen() {
           </p>
         ) : null}
       </header>
+      {draftSync !== "idle" ? (
+        <p
+          role="status"
+          className="rounded-xl border border-forest/15 bg-patina/60 px-3 py-2 text-sm"
+        >
+          {draftSync === "synced"
+            ? "Draft backed up privately."
+            : draftSync === "offline"
+              ? "Offline. This draft will sync when you reconnect."
+              : draftSync === "syncing"
+                ? "Backing up your draft…"
+                : draftSync === "conflict"
+                  ? "A newer cloud draft exists. Your local changes are still on this device."
+                  : "Cloud backup unavailable. Your draft is still on this device."}
+        </p>
+      ) : null}
 
       <button
         type="button"

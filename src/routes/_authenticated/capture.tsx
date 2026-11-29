@@ -132,11 +132,12 @@ function CaptureScreen() {
   };
 
   const upload = async () => {
-    if (!review || active.current || remaining === 0) return;
-    if (guestPreview) {
+    if (!review || active.current) return;
+    if (guestPreview || !navigator.onLine) {
       use(review.image);
       return;
     }
+    if (remaining === 0) return;
     const photo = review;
     const controller = new AbortController();
     active.current = controller;
@@ -153,6 +154,10 @@ function CaptureScreen() {
       use(photo.image, result.id);
     } catch (err) {
       if (!controller.signal.aborted) {
+        if (!navigator.onLine) {
+          use(photo.image);
+          return;
+        }
         setError(err instanceof Error ? err.message : t("capture.uploadError"));
       }
     } finally {

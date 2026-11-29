@@ -51,6 +51,13 @@ function EditScreen() {
 
       <div className="space-y-5 px-5">
         <Field
+          label="Product origin"
+          hint="Where was this piece made?"
+          maxLength={LIMITS.location}
+          value={draft.origin ?? ""}
+          onChange={(event) => patchDraft({ origin: event.target.value })}
+        />
+        <Field
           label={t("publishReview.title")}
           required
           maxLength={LIMITS.title}

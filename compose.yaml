@@ -2,7 +2,7 @@ services:
   shilpsetu:
     build: .
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${SHILPSETU_HOST_PORT:-3000}:3000"
     environment:
       PORT: "3000"
     env_file:
