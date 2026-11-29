@@ -9,6 +9,27 @@ import type { VoiceMode, VoiceRecording } from "@/lib/voice-assistance";
 export const voiceButtonClass =
   "press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-forest/25 bg-ivory px-3 text-sm font-semibold text-forest hover:bg-patina disabled:opacity-60";
 
+const sampleCommands: Record<"en" | "hi", Record<VoiceMode | "message", VoiceRecording>> = {
+  en: {
+    listing: {
+      text: "Set the price to 850 rupees per piece and set stock to 12.",
+      fields: { price: "850", stock: "12" },
+    },
+    stock: { text: "Set the stock quantity to five.", fields: { stock: "5" } },
+    offer: { text: "450 rupees per piece. I can make them by Friday.", fields: { price: "450" } },
+    message: { text: "I can make twelve vases by Friday." },
+  },
+  hi: {
+    listing: {
+      text: "क़ीमत 850 रुपये प्रति पीस और स्टॉक 12 करें।",
+      fields: { price: "850", stock: "12" },
+    },
+    stock: { text: "स्टॉक पाँच करें।", fields: { stock: "5" } },
+    offer: { text: "450 रुपये प्रति पीस। मैं शुक्रवार तक बना सकता हूँ।", fields: { price: "450" } },
+    message: { text: "मैं शुक्रवार तक बारह फूलदान बना सकता हूँ।" },
+  },
+};
+
 const speechLabels = {
   en: [
     "rupees per piece",
@@ -202,7 +223,7 @@ export function VoiceCapture({
   onRecording: (recording: VoiceRecording) => void;
   onPending?: (pending: boolean) => void;
 }) {
-  const { language } = useShilp();
+  const { language, guestPreview } = useShilp();
   const [transcript, setTranscript] = useState("");
   const hindi = language === "hi";
   const voice = useVoiceNote(language, setTranscript, { ...(mode ? { mode } : {}), onRecording });
@@ -236,6 +257,20 @@ export function VoiceCapture({
         )}
         {voice.recording ? (hindi ? "रिकॉर्डिंग रोकें" : "Stop recording") : label}
       </button>
+      {guestPreview ? (
+        <button
+          type="button"
+          disabled={pending}
+          className="ml-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 disabled:opacity-60"
+          onClick={() => {
+            const example = sampleCommands[hindi ? "hi" : "en"][mode ?? "message"];
+            setTranscript(example.text);
+            onRecording(example);
+          }}
+        >
+          {hindi ? "उदाहरण वाक्य आज़माएँ" : "Try a sample phrase"}
+        </button>
+      ) : null}
       {pending ? (
         <p role="status" className="text-sm text-forest/80">
           {voice.recording

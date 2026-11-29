@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { guestWorkspaceSample } from "@/lib/guest-sample";
 import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.functions";
 import { listingPhotoUrl } from "@/lib/listing-photos";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
@@ -201,6 +202,7 @@ type Ctx = Omit<Session, "otherProfiles"> &
     setProfile: (patch: Partial<Profile>) => void;
     patchDraft: (patch: Partial<Draft>) => void;
     resetDraft: () => void;
+    loadGuestWorkspace: () => void;
     publishDraft: (status?: Product["status"]) => Promise<Product>;
     /** Mark a listing available again or out of stock. */
     setProductStatus: (id: string, status: Product["status"]) => Promise<void>;
@@ -362,6 +364,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (guest === null) return;
     if (!isSupabaseConfigured()) {
+      setAuth((current) => current ?? { id: null, restoreLegacy: false });
       setMarketStatus("unavailable");
       return;
     }
@@ -512,6 +515,20 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       setProfile: (patch) => setSession((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
       patchDraft: (patch) => setSession((s) => ({ ...s, draft: { ...s.draft, ...patch } })),
       resetDraft: () => setSession((s) => ({ ...s, draft: emptyDraft })),
+      loadGuestWorkspace: () => {
+        if (!guest || !ready) return;
+        const { listing, inquiry } = guestWorkspaceSample(session.profile);
+        setMarket((current) => ({
+          ...current,
+          products: current.products.some((item) => item.id === listing.id)
+            ? current.products
+            : [listing, ...current.products],
+          inquiries: current.inquiries.some((item) => item.id === inquiry.id)
+            ? current.inquiries
+            : [inquiry, ...current.inquiries],
+          ownedProductIds: [...new Set([...(current.ownedProductIds ?? []), listing.id])],
+        }));
+      },
       publishDraft: async (status = "published") => {
         const d = session.draft;
         if (

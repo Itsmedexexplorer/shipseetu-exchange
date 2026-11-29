@@ -19,6 +19,8 @@ import { BottomNav } from "@/components/shilp/BottomNav";
 import { MarketplaceVoice } from "@/components/shilp/MarketplaceVoice";
 import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { Empty } from "@/components/shilp/ui";
+import { isSupabaseConfigured } from "@/integrations/supabase/client";
+import { guestPreviewEnabled } from "@/lib/guest-preview.functions";
 import { useT } from "@/lib/i18n";
 import { priceSteps, validateMarketSearch, type MarketSearch } from "@/lib/listing-search";
 import { rupees, useShilp } from "@/lib/shilp-store";
@@ -98,6 +100,7 @@ function MarketScreen() {
   const studioReady = signedIn && role === "artisan";
   const isLoading = marketStatus === "loading" && marketProducts.length === 0;
   const isUnavailable = marketStatus === "unavailable" && marketProducts.length === 0;
+  const configured = isSupabaseConfigured();
 
   return (
     <main
@@ -121,14 +124,14 @@ function MarketScreen() {
               >
                 <AudioLines size={17} strokeWidth={1.8} aria-hidden="true" /> {t("studio.heading")}
               </Link>
-            ) : !signedIn ? (
+            ) : (
               <Link
-                to="/home"
+                to={signedIn ? "/accounts" : "/onboarding"}
                 className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/35 px-3.5 text-sm font-bold"
               >
                 <AudioLines size={17} strokeWidth={1.8} aria-hidden="true" /> {t("market.sell")}
               </Link>
-            ) : null}
+            )}
             <Link
               to="/language"
               search={{ from: "market" }}
@@ -329,7 +332,7 @@ function MarketScreen() {
                       : "market.emptyBody",
                 )}
               />
-              {isUnavailable ? (
+              {isUnavailable && configured ? (
                 <button
                   type="button"
                   onClick={retryMarket}
@@ -337,6 +340,14 @@ function MarketScreen() {
                 >
                   {t("market.retry")}
                 </button>
+              ) : isUnavailable && guestPreviewEnabled ? (
+                <Link
+                  to={studioReady ? "/home" : "/auth"}
+                  search={studioReady ? {} : { next: "/home" }}
+                  className="press mx-auto flex min-h-11 w-fit items-center px-3 font-bold underline underline-offset-4"
+                >
+                  {t(studioReady ? "guest.sampleTitle" : "guest.tryStudio")}
+                </Link>
               ) : null}
             </div>
           ) : (

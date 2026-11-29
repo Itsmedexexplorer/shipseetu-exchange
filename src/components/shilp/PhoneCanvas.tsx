@@ -26,7 +26,15 @@ export function PhoneCanvas({ children }: { children: ReactNode }) {
     <div
       className="shilp-shell min-h-dvh bg-ivory"
       data-layout={wide ? "workspace" : "task"}
-      data-surface={detail ? "listing" : marketplace ? "market" : undefined}
+      data-surface={
+        detail
+          ? "listing"
+          : marketplace
+            ? "market"
+            : pathname === "/onboarding"
+              ? "onboarding"
+              : undefined
+      }
     >
       {marketplace || inventory ? (
         <a href="#workspace-content" className="workspace-skip-link">

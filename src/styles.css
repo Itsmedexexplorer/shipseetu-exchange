@@ -410,6 +410,10 @@
     margin-inline: auto;
   }
 
+  .shilp-shell[data-surface="onboarding"] > [data-phone-frame] {
+    max-width: 76rem;
+  }
+
   .shilp-shell[data-layout="workspace"] > [data-phone-frame] {
     max-width: 76rem;
     margin-inline: auto;

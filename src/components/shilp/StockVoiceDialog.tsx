@@ -117,7 +117,7 @@ export function StockVoiceDialog({
           <label className="block text-sm font-semibold">
             {hindi ? "उपलब्धता" : "Availability"}
             <select
-              className="mt-1 block min-h-12 w-full rounded-xl border border-forest/25 bg-white px-3"
+              className="mt-1 block min-h-12 w-full rounded-xl border border-forest/25 bg-surface px-3"
               value={status}
               disabled={busy}
               onChange={(event) =>
