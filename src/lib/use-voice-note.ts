@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShilp } from "@/lib/shilp-store";
 import { transcribeAudio } from "@/lib/ai.functions";
+import type { VoiceMode, VoiceRecording } from "@/lib/voice-assistance";
 
 const blobToBase64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -15,6 +16,7 @@ const blobToBase64 = (blob: Blob) =>
 export function useVoiceNote(
   language: string | null | undefined,
   onResult: (text: string) => void,
+  options?: { mode?: VoiceMode; onRecording?: (recording: VoiceRecording) => void },
 ) {
   const transcribe = useServerFn(transcribeAudio);
   const { guestPreview } = useShilp();
@@ -31,6 +33,9 @@ export function useVoiceNote(
   const inProgress = useRef(false);
   const result = useRef(onResult);
   result.current = onResult;
+  const onRecording = useRef(options?.onRecording);
+  onRecording.current = options?.onRecording;
+  const mode = options?.mode;
   const hindi = language === "hi";
 
   useEffect(() => {
@@ -62,16 +67,18 @@ export function useVoiceNote(
     try {
       const audio = await blobToBase64(blob);
       if (!mounted.current) return;
-      const { text } = await transcribe({
-        data: { audio, mime: blob.type, language: language ?? "auto" },
+      const recording = await transcribe({
+        data: { audio, mime: blob.type, language: language ?? "auto", ...(mode ? { mode } : {}) },
       });
       if (!mounted.current) return;
-      if (text) result.current(text);
-      else
+      if (recording.text) {
+        result.current(recording.text);
+        onRecording.current?.(recording);
+      } else
         setError(
           hindi
             ? "शब्द सुनाई नहीं दिए। फिर कोशिश करें।"
-            : "We couldn’t hear any words. Record again or type your story.",
+            : "We couldn’t hear any words. Record again or type instead.",
         );
     } catch (err) {
       if (mounted.current) {
@@ -81,14 +88,14 @@ export function useVoiceNote(
             ? "आवाज़ लिखी नहीं जा सकी। फिर कोशिश करें या लिखें।"
             : reason && (reason.includes("limit") || reason.includes("configured"))
               ? reason
-              : "Couldn’t transcribe your recording. Retry or type your story.",
+              : "Couldn’t transcribe your recording. Retry or type instead.",
         );
       }
     } finally {
       inProgress.current = false;
       if (mounted.current) setBusy(false);
     }
-  }, [guestPreview, hindi, language, transcribe]);
+  }, [guestPreview, hindi, language, mode, transcribe]);
 
   const start = useCallback(async () => {
     if (inProgress.current) return;
@@ -168,5 +175,15 @@ export function useVoiceNote(
     }
   }, [guestPreview, hindi, retry, stop]);
 
-  return { recording, starting, busy, audioUrl, error, start, stop, retry };
+  return {
+    recording,
+    starting,
+    busy,
+    audioUrl,
+    error,
+    canRetry: Boolean(audioUrl) && !guestPreview,
+    start,
+    stop,
+    retry,
+  };
 }

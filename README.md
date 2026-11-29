@@ -25,7 +25,10 @@
 - AI writes the full listing: title, story, materials, keywords
 - AI price advisor suggests a fair range based on materials, time, and effort
 - Publish once — the listing appears instantly on every buyer's phone
+- Listen to a draft and dictate corrections to its title, price per piece, or stock quantity
 - Manage catalog: edit, mark out of stock, or unlist products
+- Say the new stock quantity from an inventory row, then confirm the change
+- Hear buyer inquiries and dictate editable replies that buyers can read in the app
 
 **For buyers & organisations**
 
@@ -39,6 +42,7 @@
 - The artisan's AI coach then suggests a fair counter-offer with three plain-language reasons and a ready-to-send reply
 - Once the artisan responds, the buyer's coach unlocks to help them close the deal
 - Full offer history, accept / counter / decline flow
+- Hear the current offer and coach suggestion, then dictate and confirm a per-piece counter with the order total shown separately
 
 **Accounts & languages**
 

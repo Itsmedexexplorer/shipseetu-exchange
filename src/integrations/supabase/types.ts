@@ -60,6 +60,7 @@ export type Database = {
           product_price: string
           product_title: string
           quantity: string
+          replies: Json | null
           seller_name: string
           status: string
         }
@@ -84,6 +85,7 @@ export type Database = {
           product_price?: string
           product_title?: string
           quantity?: string
+          replies?: Json | null
           seller_name?: string
           status?: string
         }
@@ -108,6 +110,7 @@ export type Database = {
           product_price?: string
           product_title?: string
           quantity?: string
+          replies?: Json | null
           seller_name?: string
           status?: string
         }
@@ -163,6 +166,7 @@ export type Database = {
           price: string
           seller: Json
           status: string
+          stock_count: number | null
           title: string
         }
         Insert: {
@@ -178,6 +182,7 @@ export type Database = {
           price?: string
           seller?: Json
           status?: string
+          stock_count?: number | null
           title?: string
         }
         Update: {
@@ -193,6 +198,7 @@ export type Database = {
           price?: string
           seller?: Json
           status?: string
+          stock_count?: number | null
           title?: string
         }
         Relationships: []
@@ -221,8 +227,24 @@ export type Database = {
       can_see_inquiry: { Args: { iid: string; pid: string }; Returns: boolean }
       delete_product: { Args: { pid: string }; Returns: undefined }
       patch_inquiry: { Args: { iid: string; p: Json }; Returns: undefined }
+      accept_exchange_offer: {
+        Args: { iid: string; side: string; expected_count: number; expected_price: string }
+        Returns: string
+      }
       save_inquiry: { Args: { i: Json }; Returns: undefined }
       save_product: { Args: { p: Json }; Returns: undefined }
+      set_product_stock: {
+        Args: { pid: string; expected_status: string; expected_count: number | null; next_status: string; next_count: number | null }
+        Returns: undefined
+      }
+      reply_to_inquiry: {
+        Args: { iid: string; request_id: string; message: string }
+        Returns: Json
+      }
+      send_exchange_offer: {
+        Args: { iid: string; request_id: string; side: string; amount: string; message: string; expected_count: number }
+        Returns: Json
+      }
       set_product_status: {
         Args: { pid: string; s: string }
         Returns: undefined

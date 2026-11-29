@@ -111,13 +111,13 @@ function BuyerView() {
     { key: "market.byCraft", value: product.craft },
     {
       key: "detail.available",
-      value: t(
-        soldOut
-          ? "catalog.soldout"
-          : product.status === "draft"
-            ? "catalog.drafts"
-            : "detail.inStock",
-      ),
+      value: soldOut
+        ? t("catalog.soldout")
+        : product.status === "draft"
+          ? t("catalog.drafts")
+          : product.stockCount == null
+            ? t("detail.inStock")
+            : `${t("detail.inStock")} · ${product.stockCount}`,
     },
   ].filter(({ value }) => value);
 

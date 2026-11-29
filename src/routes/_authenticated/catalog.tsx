@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, AudioLines, ImageOff, PackageCheck, PackageX, Search } from "lucide-react";
+import { ArrowUpRight, AudioLines, ImageOff, Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
+import { StockVoiceDialog } from "@/components/shilp/StockVoiceDialog";
 import { Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import {
@@ -9,8 +10,7 @@ import {
   validateInventorySearch,
   type InventorySearch,
 } from "@/lib/listing-search";
-import { rupees, useShilp, type Product } from "@/lib/shilp-store";
-import { useStockStatus } from "@/lib/use-stock-status";
+import { rupees, useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/catalog")({
   validateSearch: validateInventorySearch,
@@ -136,114 +136,71 @@ function CatalogScreen() {
           />
         ) : (
           <ul role="list" className="inventory-list">
-            {list.map((product) => {
-              return (
-                <li
-                  key={product.id}
-                  className="inventory-row rounded-2xl border border-forest/15 bg-white/60 p-3 desktop:px-4"
+            {list.map((product) => (
+              <li
+                key={product.id}
+                className="inventory-row rounded-2xl border border-forest/15 bg-white/60 p-3 desktop:px-4"
+              >
+                <Link
+                  to="/product/$id"
+                  params={{ id: product.id }}
+                  search={{ from: "catalog", filters }}
+                  className="press flex min-w-0 items-center gap-3 rounded-xl desktop:gap-4"
                 >
-                  <Link
-                    to="/product/$id"
-                    params={{ id: product.id }}
-                    search={{ from: "catalog", filters }}
-                    className="press flex min-w-0 items-center gap-3 rounded-xl desktop:gap-4"
-                  >
-                    <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand desktop:size-20">
-                      {product.image ? (
-                        <img
-                          src={product.image}
-                          alt=""
-                          loading="lazy"
-                          className="size-full object-contain"
-                        />
-                      ) : (
-                        <ImageOff size={20} strokeWidth={1.5} aria-hidden="true" />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-base leading-tight font-bold [overflow-wrap:anywhere] desktop:text-lg">
-                        {product.title}
-                      </span>
-                      <span className="mt-1 block font-semibold text-terracotta-deep tabular-nums">
-                        {rupees(product.price)}
-                      </span>
-                    </span>
-                    <ArrowUpRight
-                      size={18}
-                      aria-hidden="true"
-                      className="shrink-0 text-forest/75"
-                    />
-                  </Link>
-                  <div className="inventory-stock">
-                    <div className="min-w-0 leading-tight">
-                      <p
-                        className={`font-bold ${product.status === "soldout" ? "text-terracotta-deep" : "text-forest"}`}
-                      >
-                        {t(filterKey[product.status])}
-                      </p>
-                      <p className="mt-1 text-xs text-forest/75">
-                        {t(stockDetail[product.status])}
-                      </p>
-                    </div>
-                    {product.status !== "draft" ? (
-                      <StockStatusButton
-                        product={product}
-                        onSaved={(nextStatus) => {
-                          if (status !== "all") activeFilter.current?.focus();
-                          setAnnouncement(`${product.title}: ${t(filterKey[nextStatus])}`);
-                        }}
+                  <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand desktop:size-20">
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt=""
+                        loading="lazy"
+                        className="size-full object-contain"
                       />
-                    ) : null}
+                    ) : (
+                      <ImageOff size={20} strokeWidth={1.5} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base leading-tight font-bold [overflow-wrap:anywhere] desktop:text-lg">
+                      {product.title}
+                    </span>
+                    <span className="mt-1 block font-semibold text-terracotta-deep tabular-nums">
+                      {rupees(product.price)}
+                    </span>
+                  </span>
+                  <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-forest/75" />
+                </Link>
+                <div className="inventory-stock">
+                  <div className="min-w-0 leading-tight">
+                    <p
+                      className={`font-bold ${product.status === "soldout" ? "text-terracotta-deep" : "text-forest"}`}
+                    >
+                      {t(filterKey[product.status])}
+                    </p>
+                    <p className="mt-1 text-xs text-forest/75">
+                      {product.status === "published" && product.stockCount != null
+                        ? `${language === "hi" ? "स्टॉक में" : "In stock"}: ${product.stockCount}`
+                        : t(stockDetail[product.status])}
+                    </p>
                   </div>
-                </li>
-              );
-            })}
+                  {product.status !== "draft" ? (
+                    <StockVoiceDialog
+                      product={product}
+                      onSaved={(nextStatus) => {
+                        if (status !== "all" && status !== nextStatus) {
+                          requestAnimationFrame(() => activeFilter.current?.focus());
+                        }
+                        setAnnouncement(`${product.title}: ${t(filterKey[nextStatus])}`);
+                      }}
+                    />
+                  ) : null}
+                </div>
+              </li>
+            ))}
           </ul>
         )}
       </div>
 
       <BottomNav />
     </main>
-  );
-}
-
-function StockStatusButton({
-  product,
-  onSaved,
-}: {
-  product: Product;
-  onSaved: (status: "published" | "soldout") => void;
-}) {
-  const t = useT();
-  const stock = useStockStatus();
-  const nextStatus = product.status === "soldout" ? "published" : "soldout";
-  const Icon = nextStatus === "published" ? PackageCheck : PackageX;
-
-  return (
-    <div className="space-y-1">
-      <button
-        type="button"
-        disabled={stock.saving}
-        aria-busy={stock.saving}
-        onClick={async () => {
-          if (await stock.save(product.id, nextStatus)) onSaved(nextStatus);
-        }}
-        className="press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-forest/25 bg-ivory px-2.5 text-center text-sm font-semibold hover:bg-patina disabled:opacity-65 desktop:px-3"
-      >
-        <Icon size={16} className="shrink-0" aria-hidden="true" />
-        {t(
-          stock.saving
-            ? "detail.stockSaving"
-            : nextStatus === "published"
-              ? "detail.backInStock"
-              : "detail.markSoldOut",
-        )}
-      </button>
-      {stock.failed ? (
-        <p role="alert" className="text-sm font-semibold text-terracotta-deep">
-          {t("detail.stockSaveFailed")}
-        </p>
-      ) : null}
-    </div>
   );
 }

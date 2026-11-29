@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Handshake, MessageCircle } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { BottomNav } from "@/components/shilp/BottomNav";
+import { InquiryVoiceReply } from "@/components/shilp/InquiryVoiceReply";
+import { ReadAloud, voiceButtonClass, voiceSummary } from "@/components/shilp/VoiceAssist";
 import { Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { rupees, useShilp, type Inquiry } from "@/lib/shilp-store";
@@ -28,16 +31,23 @@ const tabs: { key: Inquiry["status"]; label: string }[] = [
 ];
 
 function OrdersScreen() {
-  const { receivedInquiries, sentInquiries, setInquiryStatus, role } = useShilp();
+  const { receivedInquiries, sentInquiries, setInquiryStatus, role, language } = useShilp();
   const t = useT();
   const isBuyer = role === "buyer" || role === "org";
   const [tab, setTab] = useState<Inquiry["status"]>("new");
+  const [replyId, setReplyId] = useState<string | null>(null);
+  const hindi = language === "hi";
 
   const source = isBuyer ? sentInquiries : receivedInquiries;
   // Negotiations sit with new inquiries; settled deals sit with completed ones.
   const group = (s: Inquiry["status"]) =>
     s === "negotiating" ? "new" : s === "accepted" ? "completed" : s;
   const list = isBuyer ? source : source.filter((i) => group(i.status) === tab);
+  const updateStatus = (id: string, status: "contacted" | "completed") => {
+    void setInquiryStatus(id, status).catch(() =>
+      toast.error("Couldn’t update this inquiry. Try again."),
+    );
+  };
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-ivory">
@@ -148,6 +158,14 @@ function OrdersScreen() {
               </div>
 
               {i.message ? <p className="mt-3 text-sm opacity-75">{i.message}</p> : null}
+              {i.replies?.length ? (
+                <div className="mt-3 space-y-2 rounded-xl bg-patina p-3 text-sm wrap-anywhere">
+                  <p className="font-bold">{hindi ? "कारीगर के जवाब" : "Artisan replies"}</p>
+                  {i.replies.map((reply) => (
+                    <p key={reply.id}>{reply.text}</p>
+                  ))}
+                </div>
+              ) : null}
               {i.offerPrice ? (
                 <Link
                   to="/negotiate/$id"
@@ -168,10 +186,35 @@ function OrdersScreen() {
                 </Link>
               ) : (
                 <>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <ReadAloud
+                      label={hindi ? "पूछताछ सुनें" : "Read inquiry aloud"}
+                      text={voiceSummary(language, {
+                        title: [i.orgName || i.buyer, i.productTitle].filter(Boolean).join(". "),
+                        quantity: i.quantity,
+                        deadline: i.deadline,
+                        current: i.offerPrice,
+                        notes: [i.message],
+                      })}
+                    />
+                    <button
+                      type="button"
+                      className={voiceButtonClass}
+                      aria-expanded={replyId === i.id}
+                      onClick={() => setReplyId(replyId === i.id ? null : i.id)}
+                    >
+                      <MessageCircle size={16} aria-hidden="true" /> {hindi ? "जवाब दें" : "Reply"}
+                    </button>
+                  </div>
+                  {replyId === i.id ? (
+                    <InquiryVoiceReply key={i.id} id={i.id} productTitle={i.productTitle} />
+                  ) : null}
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {i.status !== "contacted" ? (
+                    {i.status !== "contacted" &&
+                    i.status !== "accepted" &&
+                    i.status !== "completed" ? (
                       <button
-                        onClick={() => setInquiryStatus(i.id, "contacted")}
+                        onClick={() => updateStatus(i.id, "contacted")}
                         className="press rounded-xl bg-forest px-4 py-2 text-sm font-bold text-ivory"
                       >
                         {t("orders.markContacted")}
@@ -179,7 +222,7 @@ function OrdersScreen() {
                     ) : null}
                     {i.status !== "completed" ? (
                       <button
-                        onClick={() => setInquiryStatus(i.id, "completed")}
+                        onClick={() => updateStatus(i.id, "completed")}
                         className="press rounded-xl border-2 border-charcoal/15 px-4 py-2 text-sm font-bold"
                       >
                         {t("orders.complete")}
