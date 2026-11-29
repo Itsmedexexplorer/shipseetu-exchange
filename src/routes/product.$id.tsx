@@ -21,6 +21,7 @@ import { useT } from "@/lib/i18n";
 import { validateListingSearch } from "@/lib/listing-search";
 import { prettyUrl, productUrl, qrUrl } from "@/lib/share";
 import { rupees, useShilp } from "@/lib/shilp-store";
+import { useStockStatus } from "@/lib/use-stock-status";
 
 export const Route = createFileRoute("/product/$id")({
   validateSearch: validateListingSearch,
@@ -50,13 +51,13 @@ function BuyerView() {
     retryMarket,
     role,
     myProducts,
-    setProductStatus,
     deleteProduct,
     guestPreview,
   } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const [qr, setQr] = useState(false);
+  const stock = useStockStatus();
   const product =
     marketProducts.find((item) => item.id === id) ?? myProducts.find((item) => item.id === id);
   const isMine = myProducts.some((item) => item.id === id);
@@ -298,10 +299,23 @@ function BuyerView() {
                       <PackageX size={19} aria-hidden="true" />
                     )
                   }
-                  onClick={() => setProductStatus(id, soldOut ? "published" : "soldout")}
+                  onClick={() => void stock.save(id, soldOut ? "published" : "soldout")}
+                  disabled={stock.saving}
+                  aria-busy={stock.saving}
                 >
-                  {t(soldOut ? "detail.backInStock" : "detail.markSoldOut")}
+                  {t(
+                    stock.saving
+                      ? "detail.stockSaving"
+                      : soldOut
+                        ? "detail.backInStock"
+                        : "detail.markSoldOut",
+                  )}
                 </Btn>
+                {stock.failed ? (
+                  <p role="alert" className="text-sm font-semibold text-terracotta-deep">
+                    {t("detail.stockSaveFailed")}
+                  </p>
+                ) : null}
                 <button
                   type="button"
                   className="press mx-auto flex min-h-11 items-center gap-2 font-semibold text-terracotta-deep"

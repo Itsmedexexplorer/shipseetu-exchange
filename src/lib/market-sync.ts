@@ -198,7 +198,8 @@ export async function patchInquiry(id: string, patch: Partial<Inquiry>) {
 
 /** Flip a listing between available and out of stock. */
 export async function patchProductStatus(id: string, status: Product["status"]) {
-  await anyDb.rpc("set_product_status", { pid: id, s: status });
+  const { error } = await supabase.rpc("set_product_status", { pid: id, s: status });
+  if (error) throw new Error("Stock update failed.");
 }
 
 export async function saveProductStock(
