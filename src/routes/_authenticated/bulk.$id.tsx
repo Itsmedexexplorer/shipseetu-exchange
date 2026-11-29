@@ -75,8 +75,8 @@ function BulkScreen() {
         deliverTo: form.deliverTo.trim(),
       });
       setNewId(created);
-    } catch {
-      setError("Couldn’t send this inquiry. Try again.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Couldn’t send this inquiry. Try again.");
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -107,7 +107,7 @@ function BulkScreen() {
             ) : null}
             <Btn
               variant={form.unit.replace(/[^\d]/g, "") ? "outline" : "primary"}
-              onClick={() => navigate({ to: "/orders" })}
+              onClick={() => navigate({ to: "/orders", search: { view: "sent" } })}
             >
               {t("bulk.seeOrders")}
             </Btn>
@@ -242,7 +242,7 @@ function BulkScreen() {
           </p>
         ) : null}
         <Btn disabled={!valid || busy} aria-busy={busy} onClick={() => void send()}>
-          {t("bulk.send")}
+          {busy ? "Sending…" : t("bulk.send")}
         </Btn>
       </div>
     </Screen>

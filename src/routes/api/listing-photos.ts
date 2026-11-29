@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { readSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { photoIdPattern } from "@/lib/listing-photos";
+import { takeRequestSlot } from "@/lib/exchange-usage.server";
 import {
   photoErrorResponse,
   remainingPhotos,
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/api/listing-photos")({
         const auth = await readSupabaseAuth(request);
         if (!auth) return signInRequired();
         try {
+          await takeRequestSlot(auth.userId, "photo-status");
           return Response.json(
             { remaining: await remainingPhotos(auth.userId) },
             {
@@ -35,6 +37,7 @@ export const Route = createFileRoute("/api/listing-photos")({
           return Response.json({ error: "Choose your photo again." }, { status: 400 });
         }
         try {
+          await takeRequestSlot(auth.userId, "photo-upload");
           return Response.json(await uploadListingPhoto(request, auth.userId, id));
         } catch (error) {
           return photoErrorResponse(error);

@@ -208,6 +208,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      exchange_take_request_slot: {
+        Args: { account_id: string; feature: string }
+        Returns: boolean
+      }
       exchange_reserve_photo: {
         Args: { account_id: string; photo_id: string; image_hash: string }
         Returns: number

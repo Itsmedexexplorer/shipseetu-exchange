@@ -26,11 +26,10 @@ export const Route = createFileRoute("/_authenticated/inquiry/$id")({
 function InquiryScreen() {
   const { id } = Route.useParams();
   const { intent } = Route.useSearch();
-  const { products, addInquiry, profile, role, guestPreview } = useShilp();
+  const { products, addInquiry, profile, guestPreview } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const product = products.find((p) => p.id === id);
-  const isArtisan = role === "artisan";
   const [form, setForm] = useState({
     name: profile.name,
     contact: "",
@@ -67,8 +66,8 @@ function InquiryScreen() {
       });
       setNewId(created);
       setSent(true);
-    } catch {
-      setError("Couldn’t send this inquiry. Try again.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Couldn’t send this inquiry. Try again.");
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -92,14 +91,14 @@ function InquiryScreen() {
                 {t("inquiry.coachAfterReply")}
               </p>
             ) : null}
-            <Btn variant="primary" onClick={() => navigate({ to: "/orders" })}>
+            <Btn
+              variant="primary"
+              onClick={() => navigate({ to: "/orders", search: { view: "sent" } })}
+            >
               See inquiries
             </Btn>
-            <Link
-              to={isArtisan ? "/catalog" : "/market"}
-              className="block py-2 text-sm text-forest/75 underline"
-            >
-              {isArtisan ? "Back to catalog" : "Keep exploring crafts"}
+            <Link to="/market" className="block py-2 text-sm text-forest/75 underline">
+              Keep exploring crafts
             </Link>
           </div>
         </div>

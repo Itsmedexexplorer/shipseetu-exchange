@@ -129,6 +129,18 @@ export async function fetchMarket(includeInquiries: boolean) {
   return updates;
 }
 
+function checkMarketWrite(error: { code: string; message: string } | null, fallback: string) {
+  if (!error) return;
+  if (error.code === "PT429") throw new Error("Too many updates. Wait a minute and try again.");
+  if (
+    error.code === "23514" &&
+    error.message === "Add a title, description, and a valid price to publish."
+  ) {
+    throw new Error(error.message);
+  }
+  throw new Error(fallback);
+}
+
 export async function saveProduct(product: Product) {
   const avatar = await shrinkDataUrl(product.seller?.avatar ?? "", 256);
   const { error } = await supabase.rpc("save_product", {
@@ -148,7 +160,7 @@ export async function saveProduct(product: Product) {
       created_at_ms: product.createdAt,
     },
   });
-  if (error) throw new Error("Couldn’t publish this listing.");
+  checkMarketWrite(error, "Couldn’t publish this listing.");
 }
 
 export async function saveInquiry(inquiry: Inquiry) {
@@ -156,18 +168,18 @@ export async function saveInquiry(inquiry: Inquiry) {
   row.buyer_avatar = await shrinkDataUrl(row.buyer_avatar, 256);
   row.product_image = await shrinkDataUrl(row.product_image);
   const { error } = await supabase.rpc("save_inquiry", { i: row });
-  if (error) throw new Error("Couldn’t send this inquiry. Try again.");
+  checkMarketWrite(error, "Couldn’t send this inquiry. Try again.");
 }
 
 export async function saveInquiryStatus(id: string, status: "contacted" | "completed") {
   const { error } = await supabase.rpc("patch_inquiry", { iid: id, p: { status } });
-  if (error) throw new Error("Couldn’t update this inquiry. Try again.");
+  checkMarketWrite(error, "Couldn’t update this inquiry. Try again.");
 }
 
 /** Flip a listing between available and out of stock. */
 export async function patchProductStatus(id: string, status: Product["status"]) {
   const { error } = await supabase.rpc("set_product_status", { pid: id, s: status });
-  if (error) throw new Error("Stock update failed.");
+  checkMarketWrite(error, "Couldn’t save stock. Try again.");
 }
 
 export async function saveProductStock(
@@ -182,7 +194,7 @@ export async function saveProductStock(
     next_status: status,
     next_count: count,
   });
-  if (error) throw new Error("Couldn’t save stock. Refresh the listing and try again.");
+  checkMarketWrite(error, "Couldn’t save stock. Refresh the listing and try again.");
 }
 
 export async function saveInquiryReply(id: string, requestId: string, text: string) {
@@ -191,7 +203,8 @@ export async function saveInquiryReply(id: string, requestId: string, text: stri
     request_id: requestId,
     message: text,
   });
-  if (error || !data) throw new Error("Couldn’t send this reply. Try again.");
+  checkMarketWrite(error, "Couldn’t send this reply. Try again.");
+  if (!data) throw new Error("Couldn’t send this reply. Try again.");
   return data as InquiryReply;
 }
 
@@ -208,8 +221,9 @@ export async function sendExchangeOffer(
     message: offer.note,
     expected_count: expectedCount,
   });
-  if (error || !data)
-    throw new Error("Couldn’t send this offer. Check the latest offer and try again.");
+  const failure = "Couldn’t send this offer. Check the latest offer and try again.";
+  checkMarketWrite(error, failure);
+  if (!data) throw new Error(failure);
   return data as Offer;
 }
 
@@ -225,14 +239,16 @@ export async function acceptExchangeOffer(
     expected_count: expectedCount,
     expected_price: expectedPrice,
   });
-  if (error || !data)
-    throw new Error("Couldn’t accept this offer. Check the latest offer and try again.");
+  const failure = "Couldn’t accept this offer. Check the latest offer and try again.";
+  checkMarketWrite(error, failure);
+  if (!data) throw new Error(failure);
   return data;
 }
 
 /** Remove a listing everywhere. */
 export async function deleteProductRemote(id: string) {
-  await anyDb.rpc("delete_product", { pid: id });
+  const { error } = await anyDb.rpc("delete_product", { pid: id });
+  checkMarketWrite(error, "Couldn’t remove this listing.");
 }
 
 /** Call `onChange` whenever any phone adds or edits a listing or inquiry. */

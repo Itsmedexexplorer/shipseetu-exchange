@@ -18,7 +18,7 @@ import {
   voiceSummary,
 } from "@/components/shilp/VoiceAssist";
 import { rupees, useShilp, type Draft } from "@/lib/shilp-store";
-import { LIMITS } from "@/lib/validate";
+import { hasListingDetails, isListingPrice, LIMITS } from "@/lib/validate";
 import { confirmedVoiceFields, wholeNumber } from "@/lib/voice-assistance";
 
 export const Route = createFileRoute("/_authenticated/review")({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/review")({
 });
 
 function ReviewScreen() {
-  const { draft, patchDraft, publishDraft, guestPreview, language } = useShilp();
+  const { draft, patchDraft, publishDraft, guestPreview, language, ready } = useShilp();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -56,9 +56,11 @@ function ReviewScreen() {
     { label: "Keywords", value: draft.keywords.join(", "), to: "/edit" },
   ] as const;
   const needsPhotoUpload = !guestPreview && Boolean(draft.photo && !draft.photoId);
-  const canPublish = Boolean(
-    draft.title.trim() && (wholeNumber(draft.price, LIMITS.price) ?? 0) > 0 && !needsPhotoUpload,
-  );
+  const canPublish =
+    ready &&
+    hasListingDetails(draft.title, draft.description) &&
+    isListingPrice(draft.price) &&
+    !needsPhotoUpload;
 
   const publish = async () => {
     if (!canPublish || active.current) return;
@@ -143,7 +145,9 @@ function ReviewScreen() {
             Re-upload this draft’s photo to publish
           </Link>
         ) : canPublish ? null : (
-          <p className="text-sm text-forest/75">Add a title and price to continue.</p>
+          <p className="text-sm text-forest/75">
+            Add a title, description, and a valid price to publish.
+          </p>
         )}
         <Btn
           variant="forest"

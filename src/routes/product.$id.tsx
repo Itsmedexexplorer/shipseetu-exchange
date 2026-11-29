@@ -58,6 +58,19 @@ function BuyerView() {
   const navigate = useNavigate();
   const [qr, setQr] = useState(false);
   const stock = useStockStatus();
+  const [deleting, setDeleting] = useState(false);
+  const removeListing = async () => {
+    if (deleting || stock.saving || !window.confirm(t("detail.confirmDelete"))) return;
+    setDeleting(true);
+    try {
+      await deleteProduct(id);
+      await navigate({ to: "/catalog" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn’t remove this listing.");
+    } finally {
+      setDeleting(false);
+    }
+  };
   const product =
     marketProducts.find((item) => item.id === id) ?? myProducts.find((item) => item.id === id);
   const isMine = myProducts.some((item) => item.id === id);
@@ -300,7 +313,7 @@ function BuyerView() {
                     )
                   }
                   onClick={() => void stock.save(id, soldOut ? "published" : "soldout")}
-                  disabled={stock.saving}
+                  disabled={stock.saving || deleting}
                   aria-busy={stock.saving}
                 >
                   {t(
@@ -318,12 +331,9 @@ function BuyerView() {
                 ) : null}
                 <button
                   type="button"
+                  disabled={deleting || stock.saving}
                   className="press mx-auto flex min-h-11 items-center gap-2 font-semibold text-terracotta-deep"
-                  onClick={() => {
-                    if (!window.confirm(t("detail.confirmDelete"))) return;
-                    deleteProduct(id);
-                    void navigate({ to: "/catalog" });
-                  }}
+                  onClick={() => void removeListing()}
                 >
                   <Trash2 size={17} aria-hidden="true" /> {t("detail.delete")}
                 </button>

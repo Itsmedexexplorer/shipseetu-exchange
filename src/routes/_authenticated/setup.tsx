@@ -11,14 +11,11 @@ import { isAge, LIMITS } from "@/lib/validate";
 export const Route = createFileRoute("/_authenticated/setup")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { as?: Role; add?: true; from?: "market" | "profile" } => {
-    const role = search["as"];
-    const as = role === "artisan" || role === "buyer" || role === "org" ? role : undefined;
+  ): { from?: "market" | "profile"; add?: true } => {
     const from = search["from"];
     return {
-      ...(as ? { as } : {}),
-      ...(search["add"] === true ? { add: true } : {}),
       ...(from === "market" || from === "profile" ? { from } : {}),
+      ...(search["add"] === true ? { add: true } : {}),
     };
   },
   head: () => ({ meta: [{ title: "Your profile · ShipSeetu Exchange" }] }),
@@ -26,46 +23,53 @@ export const Route = createFileRoute("/_authenticated/setup")({
 });
 
 function SetupScreen() {
-  const { as, add, from } = Route.useSearch();
-  const { profile, setProfile, role, accountId, createAccount, ready } = useShilp();
+  const { from, add } = Route.useSearch();
+  return <ProfileForm key={add ? "add" : "edit"} from={from} add={add} />;
+}
+
+function ProfileForm({
+  from,
+  add,
+}: {
+  from: "market" | "profile" | undefined;
+  add: true | undefined;
+}) {
+  const { profile, setProfile, addProfile, ready } = useShilp();
   const hydrated = useHydrated();
   const [changes, setChanges] = useState<Partial<Profile>>({});
+  const [role, setRole] = useState<Role | "">("");
   const t = useT();
   const navigate = useNavigate();
-  const selected = as ?? role ?? "artisan";
-  const creating = add || !accountId || role !== selected;
-  const details = {
-    ...(creating && (add || role !== selected) ? emptyProfile : profile),
-    ...changes,
-  };
+  const details = { ...(add ? emptyProfile : profile), ...changes };
   const update = (patch: Partial<Profile>) => setChanges((previous) => ({ ...previous, ...patch }));
   const ageOk = isAge(details.age);
   const formReady = ready && hydrated;
-  const valid = details.name.trim().length > 1 && ageOk;
+  const valid = details.name.trim().length > 1 && ageOk && (!add || Boolean(role));
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!formReady || !valid) return;
-    const next = { ...details, name: details.name.trim() };
-    if (creating) createAccount(selected, next);
-    else setProfile(next);
+    const updated = { ...details, name: details.name.trim() };
+    if (add) {
+      if (!role) return;
+      addProfile(role, updated);
+      void navigate({ to: "/profile", replace: true });
+      return;
+    }
+    setProfile(updated);
     void navigate({
-      to: from === "profile" ? "/profile" : selected === "artisan" ? "/home" : "/market",
+      to: from === "market" ? "/market" : from === "profile" ? "/profile" : "/home",
       replace: true,
     });
   };
 
   return (
     <JourneyScreen
-      back={from === "market" ? "/market" : from === "profile" ? "/profile" : "/role"}
-      title={t("journey.profileTitle")}
+      back={add ? "/accounts" : from === "market" ? "/market" : "/profile"}
+      title={t(add ? "accounts.add" : "journey.profileTitle")}
       footer={
         <Btn type="submit" form="new-profile" disabled={!formReady || !valid} variant="forest">
-          {from === "profile"
-            ? t("journey.saveProfile")
-            : selected === "artisan"
-              ? t("journey.openStudio")
-              : t("journey.browse")}
+          {t(add || from ? "journey.saveProfile" : "journey.openStudio")}
           <ArrowRight size={18} aria-hidden="true" />
         </Btn>
       }
@@ -81,6 +85,27 @@ function SetupScreen() {
             value={details.name}
             onChange={(event) => update({ name: event.target.value })}
           />
+          {add ? (
+            <label className="block space-y-2 font-semibold">
+              <span>{t("accounts.type")}</span>
+              <select
+                value={role}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setRole(value === "artisan" || value === "buyer" || value === "org" ? value : "");
+                }}
+                required
+                className="block min-h-12 w-full rounded-xl border border-forest/25 bg-ivory px-3"
+              >
+                <option value="" disabled>
+                  {t("accounts.chooseType")}
+                </option>
+                <option value="artisan">{t("role.artisan")}</option>
+                <option value="buyer">{t("role.buyer")}</option>
+                <option value="org">{t("role.org")}</option>
+              </select>
+            </label>
+          ) : null}
           <Field
             label={t("setup.location")}
             placeholder={t("setup.locationPh")}
@@ -88,15 +113,13 @@ function SetupScreen() {
             value={details.location}
             onChange={(event) => update({ location: event.target.value })}
           />
-          {selected !== "buyer" ? (
-            <Field
-              label={t("setup.craft")}
-              placeholder={t("setup.craftPh")}
-              maxLength={LIMITS.craft}
-              value={details.craft}
-              onChange={(event) => update({ craft: event.target.value })}
-            />
-          ) : null}
+          <Field
+            label={t("setup.craft")}
+            placeholder={t("setup.craftPh")}
+            maxLength={LIMITS.craft}
+            value={details.craft}
+            onChange={(event) => update({ craft: event.target.value })}
+          />
           <details className="rounded-2xl border border-forest/15 bg-white/45 px-4">
             <summary className="list-item min-h-12 cursor-pointer py-3 font-semibold marker:text-forest/75">
               {t("journey.optionalDetails")}

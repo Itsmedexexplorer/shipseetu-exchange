@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { LIMITS } from "./validate";
 import { photoIdPattern } from "./listing-photos";
-import { takeAiSlot } from "./exchange-usage.server";
+import { takeAiSlot, takeRequestSlot } from "./exchange-usage.server";
 import { generateText, getGeminiKey } from "./gemini.server";
 import { listingPhotoInputs } from "./listing-photos.server";
 import { voiceModes, voiceRecordingSchema, type VoiceMode } from "./voice-assistance";
@@ -55,6 +55,7 @@ export const transcribeAudio = createServerFn({ method: "POST" })
       throw new Error("Invalid audio recording.");
     }
     getGeminiKey();
+    await takeRequestSlot(context.userId, "transcription");
     await takeAiSlot(context.userId, "transcription");
 
     const hint = languageName[data.language ?? ""];
@@ -126,6 +127,7 @@ export const analyzeProduct = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }): Promise<ListingResult> => {
     getGeminiKey();
+    await takeRequestSlot(context.userId, "listing");
     const { original, studio } = await listingPhotoInputs(
       context.userId,
       data.photoId,
@@ -220,6 +222,7 @@ export const negotiate = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }): Promise<CoachResult> => {
     getGeminiKey();
+    await takeRequestSlot(context.userId, "coach");
     await takeAiSlot(context.userId, "coach");
     const language = languageName[data.language ?? "en"] ?? "English";
     const listed = rupeeNumber(data.listedPrice);

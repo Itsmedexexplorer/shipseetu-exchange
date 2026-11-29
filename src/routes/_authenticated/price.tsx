@@ -3,6 +3,7 @@ import { ArrowRight, IndianRupee } from "lucide-react";
 import { Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { advisePrice } from "@/lib/ai-demo";
 import { rupees, useShilp } from "@/lib/shilp-store";
+import { hasListingDetails, isListingPrice } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/price")({
   head: () => ({
@@ -20,11 +21,13 @@ export const Route = createFileRoute("/_authenticated/price")({
 });
 
 function PriceScreen() {
-  const { draft, patchDraft } = useShilp();
+  const { draft, patchDraft, ready } = useShilp();
   const navigate = useNavigate();
   const c = draft.costs;
   const total = (Number(c.material) || 0) + (Number(c.labour) || 0) + (Number(c.other) || 0);
   const advice = advisePrice(total);
+  const price = String(advice.target);
+  const hasDetails = ready && hasListingDetails(draft.title, draft.description);
 
   return (
     <Screen>
@@ -56,12 +59,19 @@ function PriceScreen() {
       <div className="mt-auto px-5 pt-6 pb-7">
         <Btn
           variant="forest"
+          disabled={!ready || (hasDetails && (total <= 0 || !isListingPrice(price)))}
           onClick={() => {
-            patchDraft({ price: String(advice.target) });
+            if (!hasDetails) {
+              void navigate({ to: "/edit" });
+              return;
+            }
+            if (total <= 0 || !isListingPrice(price)) return;
+            patchDraft({ price });
             void navigate({ to: "/review" });
           }}
         >
-          Use {rupees(advice.target)} <ArrowRight size={18} aria-hidden="true" />
+          {hasDetails ? `Use ${rupees(advice.target)}` : "Add listing details"}{" "}
+          <ArrowRight size={18} aria-hidden="true" />
         </Btn>
       </div>
     </Screen>

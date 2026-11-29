@@ -13,7 +13,15 @@ export const photoLimitMessage = "You’ve used all 3 photos today. Uploads rese
 
 export function photoErrorResponse(error: unknown) {
   if (error instanceof ExchangeApiError || error instanceof GeminiError) {
-    return Response.json({ error: error.message }, { status: error.status });
+    return Response.json(
+      { error: error.message },
+      {
+        status: error.status,
+        ...(error instanceof ExchangeApiError && error.retryAfter
+          ? { headers: { "Retry-After": String(error.retryAfter) } }
+          : {}),
+      },
+    );
   }
   return Response.json({ error: "The photo service is temporarily unavailable." }, { status: 503 });
 }
@@ -159,6 +167,12 @@ export async function cleanListingPhoto(userId: string, id: string) {
     account_id: userId,
     photo_id: id,
   });
+  if (error?.code === "PT429") {
+    throw new ExchangeApiError(
+      "You’ve reached today’s photo cleanup limit. Try again after midnight IST.",
+      429,
+    );
+  }
   if (error) throw new ExchangeApiError("Couldn’t start the photo studio.", 503);
   if (!claim)
     throw new ExchangeApiError(

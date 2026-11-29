@@ -86,7 +86,7 @@ export function useVoiceNote(
         setError(
           hindi
             ? "आवाज़ लिखी नहीं जा सकी। फिर कोशिश करें या लिखें।"
-            : reason && (reason.includes("limit") || reason.includes("configured"))
+            : /limit|configured|too many/i.test(reason)
               ? reason
               : "Couldn’t transcribe your recording. Retry or type instead.",
         );
