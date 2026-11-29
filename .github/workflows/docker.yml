@@ -22,7 +22,6 @@ jobs:
         run: docker build --tag shilpsetu:ci .
       - name: Verify runtime configuration and health
         run: |
-          trap 'docker logs shilpsetu-ci' ERR
           docker run --detach --name shilpsetu-ci \
             --publish 127.0.0.1:18080:8080 \
             --env PORT=8080 \
@@ -31,12 +30,13 @@ jobs:
             --env SUPABASE_SERVICE_ROLE_KEY=server-only-test-fixture \
             --env GEMINI_API_KEY=gemini-only-test-fixture \
             shilpsetu:ci
-          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused \
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors \
+            --max-time 3 --retry-max-time 20 \
             http://127.0.0.1:18080/api/health
           curl --fail --silent --show-error http://127.0.0.1:18080/auth -o /tmp/shilpsetu-auth.html
-          rg --fixed-strings --quiet 'https://shilpsetu.invalid' /tmp/shilpsetu-auth.html
-          rg --fixed-strings --quiet 'sb_publishable_ci_fixture' /tmp/shilpsetu-auth.html
-          if rg --quiet 'server-only-test-fixture|gemini-only-test-fixture' /tmp/shilpsetu-auth.html; then
+          grep -Fq 'https://shilpsetu.invalid' /tmp/shilpsetu-auth.html
+          grep -Fq 'sb_publishable_ci_fixture' /tmp/shilpsetu-auth.html
+          if grep -Eq 'server-only-test-fixture|gemini-only-test-fixture' /tmp/shilpsetu-auth.html; then
             echo "A server-only credential appeared in the page."
             exit 1
           fi
@@ -45,6 +45,9 @@ jobs:
             const secretFiles = [".env", ".env.local", "local.env"];
             if (process.getuid() === 0 || secretFiles.some(path => fs.existsSync(path))) process.exit(1);
           '
+      - name: Print container logs on failure
+        if: failure()
+        run: docker logs shilpsetu-ci || true
       - name: Clean up container
         if: always()
         run: docker rm --force shilpsetu-ci || true
