@@ -48,6 +48,7 @@ function RoleScreen() {
   return (
     <JourneyScreen
       back={add ? "/accounts" : "/language"}
+      showSignIn
       title={t("journey.roleTitle")}
       footer={
         <Btn variant="forest" disabled={!hydrated || !selected} onClick={proceed}>

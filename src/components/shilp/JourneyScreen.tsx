@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Check } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { useT } from "@/lib/i18n";
+import { useShilp } from "@/lib/shilp-store";
 
 type BackRoute = "/" | "/onboarding" | "/language" | "/role" | "/market" | "/profile" | "/accounts";
 
@@ -12,17 +13,20 @@ export function JourneyScreen({
   description,
   children,
   footer,
+  showSignIn,
 }: {
   back: BackRoute;
   title: string;
   description?: string;
   children: ReactNode;
   footer: ReactNode;
+  showSignIn?: boolean;
 }) {
   const t = useT();
+  const { signedIn } = useShilp();
   return (
     <main className="flex min-h-dvh flex-col bg-ivory text-forest">
-      <header className="mx-auto grid w-full max-w-[32rem] grid-cols-[44px_1fr_44px] items-center px-5 pt-[max(1rem,env(safe-area-inset-top))]">
+      <header className="mx-auto grid w-full max-w-[32rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-5 pt-[max(1rem,env(safe-area-inset-top))]">
         <Link
           to={back}
           aria-label={t("common.back")}
@@ -36,6 +40,14 @@ export function JourneyScreen({
         >
           <img src="/favicon.png" alt="" width={27} height={27} /> ShipSeetu Exchange
         </Link>
+        {showSignIn && !signedIn ? (
+          <Link
+            to="/auth"
+            className="press flex min-h-11 items-center justify-self-end text-right text-sm font-bold underline underline-offset-4"
+          >
+            {t("market.signIn")}
+          </Link>
+        ) : null}
       </header>
       <div className="mx-auto flex w-full max-w-[32rem] flex-1 flex-col px-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7">
         <div className="mb-6">

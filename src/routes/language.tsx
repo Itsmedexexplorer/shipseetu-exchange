@@ -25,6 +25,7 @@ function LanguageScreen() {
   return (
     <JourneyScreen
       back={from === "market" ? "/market" : from === "profile" ? "/profile" : "/onboarding"}
+      showSignIn
       title={t("lang.title")}
       footer={
         <Btn

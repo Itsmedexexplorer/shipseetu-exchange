@@ -28,7 +28,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Splash() {
-  const { ready, language, role } = useShilp();
+  const { ready, language, role, signedIn } = useShilp();
   const t = useT();
   const returning = ready && !!language && !!role;
 
@@ -36,7 +36,15 @@ function Splash() {
   const destination = returning ? (role === "artisan" ? "/home" : "/market") : "/onboarding";
 
   return (
-    <main className="shilp-splash grid min-h-dvh grid-rows-[1fr_auto] bg-forest-deep text-ivory">
+    <main className="shilp-splash relative grid min-h-dvh grid-rows-[1fr_auto] bg-forest-deep text-ivory">
+      {!signedIn ? (
+        <Link
+          to="/auth"
+          className="press absolute top-[max(1rem,env(safe-area-inset-top))] right-5 flex min-h-11 items-center rounded-full border border-current/40 px-4 font-semibold sm:right-8"
+        >
+          {t("market.signIn")}
+        </Link>
+      ) : null}
       <div className="grid place-content-center place-items-center px-6 pt-9 text-center">
         <img
           src={markImg}
