@@ -2,9 +2,8 @@ name: Verify
 
 on:
   pull_request:
-    branches: [main]
   push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,14 +12,37 @@ jobs:
   app:
     name: Verify app
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run build
+      - name: Install project dependencies
+        run: bun install --frozen-lockfile
+      - name: Check TypeScript
+        run: bun run typecheck
+      - name: Run unit and database tests
+        run: bun run test
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Build and test the app in Chromium
+        run: bun run test:browser
+      - name: Upload browser failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Explain how to fix a failure
+        if: failure()
+        run: |
+          echo "::error title=Verification failed::Open the failed step, fix the error, run bun run verify locally, then push the correction."
+          printf '%s\n' 'Open the failed step above. Fix the error, run `bun run verify` locally, then push the correction.' >> "$GITHUB_STEP_SUMMARY"

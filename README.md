@@ -99,7 +99,24 @@ Voice transcription, draft generation and Bargain Coach each have a separate dai
 | `cbharshainfinity07` | `feature/voice-photo-qa` | Voice transcription and photo checks, mixed-language samples, retries and original-versus-studio accuracy |
 | `Deekshith-j` | `feature/marketplace-ux` | Marketplace and inventory UX, keyboard-accessible filters, responsive layouts and listing states |
 
-Open a pull request from your branch into `main`. Include what changed, how you tested it and screenshots for UI work. Run `bun run typecheck` and `bun run build`. Wait for a reviewer to verify the changed flow before merging.
+Open a pull request from your branch into `main`. Include what changed, how you tested it and screenshots for UI work. Every push and pull request runs TypeScript, unit tests, database migration tests, a production build, and Chromium tests. A failure links to its logs and, for browser failures, an artifact with traces. The PR gets a comment to fix the failure, which clears when the latest passing run completes. Merging to `main` requires the `Verify app` check and a review.
+
+Set up checks for your local checkout once after cloning.
+
+```sh
+bun install --frozen-lockfile
+bunx playwright install chromium
+bun run setup:hooks
+bun run verify
+```
+
+GitHub checks commits pushed to GitHub. The installed Git hooks also run the suite after a local pull that updates your checkout and before a push. A failure blocks the local push and prints how to rerun the checks. After a pull, fix the working copy and rerun `bun run verify`. The suite uses isolated database fixtures and provider responses. It needs no live keys.
+
+## Deploy to Render
+
+`render.yaml` defines the Free Node web service in Singapore. It tracks `main`, deploys after CI passes, binds to Render's assigned port, and checks `/api/health` before switching traffic. Connect the private GitHub repository through Render's GitHub integration, then create the Blueprint from `main` and enter the Supabase and Gemini settings in Render. Supabase remains the database, Auth, and Storage provider. Set the Supabase Site URL and allowed Auth redirects to the new Render origin once it is assigned.
+
+Set the GitHub repository variable `RENDER_SERVICE_URL` to the demo's deployed origin. Once this workflow is on `main`, GitHub sends a health request every ten minutes from December 1 through December 3, 2026 (India time). The job stops sending traffic after that window. Render Free can sleep after 15 idle minutes, and a delayed GitHub run can cause a cold start. Keep the GitHub Actions and Render Free quotas in mind when the demo shares a workspace with other services.
 
 ## Local guest preview
 

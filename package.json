@@ -10,6 +10,10 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "bun test tests/unit tests/database",
+    "test:browser": "bun scripts/test-browser.ts",
+    "verify": "bun run typecheck && bun run test && bun run test:browser",
+    "setup:hooks": "bun scripts/setup-hooks.ts",
     "format": "prettier --write .",
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local .output/server/index.mjs"
   },
@@ -77,7 +81,9 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@eslint/js": "^9.32.0",
+    "@playwright/test": "1.65.1",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
