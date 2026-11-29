@@ -327,6 +327,62 @@
   letter-spacing: -0.045em;
 }
 
+.workspace-skip-link {
+  position: fixed;
+  z-index: 50;
+  inset: 0.75rem auto auto 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--color-forest);
+  color: var(--color-ivory);
+  font-weight: 650;
+  translate: 0 -200%;
+}
+
+.workspace-skip-link:focus {
+  translate: none;
+}
+
+.market-header {
+  border: 1px solid color-mix(in oklab, var(--color-forest) 12%, transparent);
+}
+
+.market-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 0.75rem;
+}
+
+.market-card:focus-visible {
+  outline-offset: 3px;
+}
+
+.inventory-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.inventory-row {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.inventory-stock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-top: 1px solid color-mix(in oklab, var(--color-forest) 13%, transparent);
+  padding-top: 0.5rem;
+}
+
+@media (min-width: 22.5rem) {
+  .market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
   .shilp-shell[data-layout="task"] > [data-phone-frame] {
     max-width: 35rem;
@@ -340,8 +396,47 @@
   }
 
   .shilp-shell[data-surface="market"] > [data-phone-frame] {
-    max-width: 110rem;
-    padding: 1.75rem clamp(1.75rem, 3.4vw, 4rem);
+    max-width: 105rem;
+    padding: 1.75rem clamp(1.75rem, 3vw, 3.25rem);
+  }
+
+  .shilp-shell[data-surface="listing"] > [data-phone-frame] {
+    max-width: 80rem;
+  }
+
+  .market-layout {
+    display: grid;
+    grid-template-columns: clamp(12rem, 17vw, 15rem) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.25rem, 2vw, 2rem);
+    margin-top: 1.5rem;
+  }
+
+  .market-sidebar {
+    position: sticky;
+    top: 1rem;
+    margin-top: 0;
+    padding: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+
+  .market-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.875rem, 1.5vw, 1.5rem);
+  }
+
+  .inventory-row {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 38%);
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .inventory-stock {
+    border-top: 0;
+    border-inline-start: 1px solid color-mix(in oklab, var(--color-forest) 13%, transparent);
+    padding-top: 0;
+    padding-inline-start: 1rem;
   }
 
   .shilp-shell[data-layout="workspace"] [data-phone-frame] > div > div {
@@ -354,5 +449,17 @@
 
   .shilp-shell:has(.shilp-splash) > [data-phone-frame] {
     max-width: none;
+  }
+}
+
+@media (min-width: 84rem) and (hover: hover) and (pointer: fine) {
+  .market-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 106rem) and (hover: hover) and (pointer: fine) {
+  .market-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

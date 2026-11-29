@@ -1,12 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { AudioLines, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, AudioLines, ImageOff, PackageCheck, PackageX, Search } from "lucide-react";
+import { useRef, useState } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
-import { Empty, StatusChip } from "@/components/shilp/ui";
+import { Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
+import {
+  inventoryStatuses,
+  validateInventorySearch,
+  type InventorySearch,
+} from "@/lib/listing-search";
 import { rupees, useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/catalog")({
+  validateSearch: validateInventorySearch,
   head: () => ({
     meta: [
       { title: "My Catalog — ShipSeetu Exchange" },
@@ -21,32 +27,39 @@ export const Route = createFileRoute("/_authenticated/catalog")({
   component: CatalogScreen,
 });
 
-const filters = ["All", "Published", "Drafts", "Out of stock"] as const;
 const filterKey = {
-  All: "catalog.all",
-  Published: "catalog.published",
-  Drafts: "catalog.drafts",
-  "Out of stock": "catalog.soldout",
+  all: "catalog.all",
+  published: "catalog.published",
+  draft: "catalog.drafts",
+  soldout: "catalog.soldout",
+} as const;
+
+const stockDetail = {
+  published: "catalog.stockAvailable",
+  draft: "catalog.stockDraft",
+  soldout: "catalog.stockSoldOut",
 } as const;
 
 function CatalogScreen() {
-  const { myProducts: products, resetDraft, language } = useShilp();
+  const { myProducts: products, resetDraft, setProductStatus, language } = useShilp();
   const t = useT();
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const catalogNavigate = Route.useNavigate();
+  const filters = Route.useSearch();
+  const { q = "", status = "all" } = filters;
+  const activeFilter = useRef<HTMLButtonElement>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const changeSearch = (patch: InventorySearch) =>
+    void catalogNavigate({
+      search: (previous) => validateInventorySearch({ ...previous, ...patch }),
+      replace: true,
+      resetScroll: false,
+    });
 
+  const term = q.trim().toLocaleLowerCase();
   const list = products
-    .filter((item) => item.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
-    .filter((p) =>
-      filter === "All"
-        ? true
-        : filter === "Published"
-          ? p.status === "published"
-          : filter === "Out of stock"
-            ? p.status === "soldout"
-            : p.status === "draft",
-    );
+    .filter((item) => item.title.toLocaleLowerCase().includes(term))
+    .filter((item) => status === "all" || item.status === status);
 
   const addListing = () => {
     resetDraft();
@@ -56,92 +69,149 @@ function CatalogScreen() {
   const searchLabel = language === "hi" ? "सूची में खोजें" : "Search inventory";
 
   return (
-    <div className="relative flex min-h-full flex-1 flex-col bg-ivory">
-      <header className="mx-4 rounded-[1.45rem] bg-patina px-4 pt-5 pb-3 sm:mx-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h1 className="font-bold text-[clamp(2rem,7vw,3.2rem)] leading-tight text-forest">
-            {title}
-          </h1>
-          <p className="shrink-0 text-xs font-semibold opacity-65 desktop:hidden">
-            {products.length} {products.length === 1 ? t("catalog.product") : t("catalog.products")}
-          </p>
+    <main
+      id="workspace-content"
+      tabIndex={-1}
+      className="relative flex min-h-full flex-1 flex-col bg-ivory px-4 pt-3 text-forest sm:px-6 desktop:px-0 desktop:pt-0"
+    >
+      <header className="market-header rounded-[1.4rem] bg-patina px-4 py-4 sm:px-6 desktop:px-8 desktop:py-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-brand text-[clamp(2rem,6vw,3.5rem)] leading-tight">{title}</h1>
+            <p className="text-sm font-medium text-forest/75">
+              {products.length}{" "}
+              {products.length === 1 ? t("catalog.product") : t("catalog.products")}
+            </p>
+          </div>
           <button
             type="button"
             onClick={addListing}
-            className="press hidden min-h-12 items-center gap-2 rounded-full bg-terracotta px-5 font-bold text-white desktop:inline-flex"
+            className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-4 text-sm font-bold text-ivory desktop:min-h-12 desktop:px-5 desktop:text-base"
           >
             <AudioLines size={18} aria-hidden="true" /> {t("studio.newListing")}
           </button>
         </div>
-        <input
-          type="search"
-          className="mt-4 block min-h-12 w-full max-w-sm rounded-full border border-forest/25 bg-white px-4"
-          aria-label={searchLabel}
-          placeholder={searchLabel}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+        <label className="mt-4 flex w-full max-w-md items-center gap-2 rounded-full border border-forest/25 bg-white px-3 focus-within:border-forest">
+          <Search size={18} aria-hidden="true" className="shrink-0" />
+          <input
+            type="search"
+            maxLength={120}
+            className="min-h-11 min-w-0 flex-1 rounded-full bg-transparent px-1 text-base focus-visible:outline-offset-0"
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            value={q}
+            onChange={(event) => changeSearch({ q: event.target.value })}
+          />
+        </label>
 
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {filters.map((f) => (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {inventoryStatuses.map((item) => (
             <button
-              key={f}
-              onClick={() => setFilter(f)}
-              aria-pressed={filter === f}
-              className={`press min-h-11 shrink-0 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap ${
-                filter === f
+              key={item}
+              ref={status === item ? activeFilter : undefined}
+              type="button"
+              onClick={() => changeSearch({ status: item })}
+              aria-pressed={status === item}
+              className={`press min-h-11 rounded-full px-3 text-sm font-semibold ${
+                status === item
                   ? "bg-forest text-ivory"
                   : "border border-forest/20 bg-ivory text-forest"
               }`}
             >
-              {t(filterKey[f])}
+              {t(filterKey[item])}
             </button>
           ))}
         </div>
       </header>
 
-      <div className="mt-4 space-y-4 px-5 pb-[calc(9rem+env(safe-area-inset-bottom))] desktop:space-y-0 desktop:pb-8">
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+      <div className="mt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] desktop:pb-8">
         {list.length === 0 ? (
-          <Empty title={t("catalog.emptyTitle")} body={t("catalog.emptyBody")} />
+          <Empty
+            title={t(products.length ? "catalog.noMatches" : "catalog.emptyTitle")}
+            body={t(products.length ? "catalog.noMatchesBody" : "catalog.emptyBody")}
+          />
         ) : (
-          list.map((p) => (
-            <Link
-              key={p.id}
-              to="/product/$id"
-              params={{ id: p.id }}
-              className="press block overflow-hidden rounded-2xl bg-white ring-1 ring-charcoal/10 desktop:grid desktop:grid-cols-[5rem_1fr] desktop:items-center desktop:gap-5 desktop:rounded-none desktop:border-b desktop:border-forest/15 desktop:bg-transparent desktop:py-3 desktop:ring-0"
-            >
-              {p.image ? (
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover desktop:aspect-square desktop:rounded-xl"
-                />
-              ) : (
-                <div className="aspect-[16/10] w-full bg-sand desktop:aspect-square desktop:rounded-xl" />
-              )}
-              <div className="flex items-center gap-3 p-4 desktop:px-0 desktop:py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-extrabold">{p.title}</p>
-                  <p className="font-bold text-terracotta">{rupees(p.price)}</p>
-                </div>
-                <StatusChip status={p.status} />
-                <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-forest/75" />
-              </div>
-            </Link>
-          ))
+          <ul role="list" className="inventory-list">
+            {list.map((product) => {
+              const nextStatus = product.status === "soldout" ? "published" : "soldout";
+              const StockIcon = nextStatus === "published" ? PackageCheck : PackageX;
+
+              return (
+                <li
+                  key={product.id}
+                  className="inventory-row rounded-2xl border border-forest/15 bg-white/60 p-3 desktop:px-4"
+                >
+                  <Link
+                    to="/product/$id"
+                    params={{ id: product.id }}
+                    search={{ from: "catalog", filters }}
+                    className="press flex min-w-0 items-center gap-3 rounded-xl desktop:gap-4"
+                  >
+                    <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand desktop:size-20">
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          alt=""
+                          loading="lazy"
+                          className="size-full object-contain"
+                        />
+                      ) : (
+                        <ImageOff size={20} strokeWidth={1.5} aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base leading-tight font-bold [overflow-wrap:anywhere] desktop:text-lg">
+                        {product.title}
+                      </span>
+                      <span className="mt-1 block font-semibold text-terracotta-deep tabular-nums">
+                        {rupees(product.price)}
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      size={18}
+                      aria-hidden="true"
+                      className="shrink-0 text-forest/75"
+                    />
+                  </Link>
+                  <div className="inventory-stock">
+                    <div className="min-w-0 leading-tight">
+                      <p
+                        className={`font-bold ${product.status === "soldout" ? "text-terracotta-deep" : "text-forest"}`}
+                      >
+                        {t(filterKey[product.status])}
+                      </p>
+                      <p className="mt-1 text-xs text-forest/75">
+                        {t(stockDetail[product.status])}
+                      </p>
+                    </div>
+                    {product.status !== "draft" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (status !== "all") activeFilter.current?.focus();
+                          setProductStatus(product.id, nextStatus);
+                          setAnnouncement(`${product.title}: ${t(filterKey[nextStatus])}`);
+                        }}
+                        className="press inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-forest/25 bg-ivory px-2.5 text-center text-sm font-semibold hover:bg-patina desktop:px-3"
+                      >
+                        <StockIcon size={16} className="shrink-0" aria-hidden="true" />
+                        {t(
+                          nextStatus === "published" ? "detail.backInStock" : "detail.markSoldOut",
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
 
-      <button
-        onClick={addListing}
-        className="press fixed right-6 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-30 flex h-14 items-center gap-2 rounded-full bg-terracotta px-6 font-extrabold text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,.6)] desktop:hidden"
-      >
-        <AudioLines size={20} aria-hidden="true" /> {t("studio.newListing")}
-      </button>
-
       <BottomNav />
-    </div>
+    </main>
   );
 }
