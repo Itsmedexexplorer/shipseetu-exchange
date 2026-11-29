@@ -89,6 +89,19 @@ Run `bun run dev --host localhost --port 5174 --strictPort`, open
 `http://localhost:5174/auth`, and select **Continue with Google**. A login started from a
 protected page returns to that page after Google sign-in.
 
+## Run with Docker
+
+Copy `.env.example` to `.env.local` and configure the services below. Build once, then pass the environment file when you start the container.
+
+```sh
+docker build -t shilpsetu .
+docker run --rm --env-file .env.local -p 3000:3000 shilpsetu
+```
+
+Open [ShilpSetu](http://localhost:3000). The container uses port 3000 by default and supports a `PORT` override. Check [service health](http://localhost:3000/api/health) to confirm the server is listening.
+
+For Docker, the Supabase URL, publishable key, and optional `VITE_PUBLIC_SITE_URL` are provided at runtime. Gemini and the Supabase server key stay in runtime environment variables. The image build excludes local environment files.
+
 ## Connect services you control
 
 1. Open [the Exchange Supabase project](https://supabase.com/dashboard/project/mabtrkwtmndnttannaxp). For a separate environment, create a project and apply `supabase/migrations` in order before running the app.

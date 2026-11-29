@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { readPublicConfig } from "@/integrations/supabase/public-config";
 import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.functions";
 import { listingPhotoUrl } from "@/lib/listing-photos";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
@@ -219,7 +220,7 @@ type Ctx = Omit<Session, "otherProfiles"> &
   };
 
 const StoreContext = createContext<Ctx | null>(null);
-const projectScope = import.meta.env["VITE_SUPABASE_URL"] ?? "local";
+const projectScope = readPublicConfig().supabaseUrl || "local";
 const SESSION_KEY = `exchange.session.v1:${projectScope}`;
 const MARKET_KEY = `exchange.market.v1:${projectScope}`;
 

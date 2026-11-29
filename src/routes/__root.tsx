@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { Toaster } from "sonner";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { publicConfigScript } from "@/integrations/supabase/public-config";
 
 import appCss from "../styles.css?url";
 import { ShilpProvider, useShilpLanguage } from "../lib/shilp-store";
@@ -82,6 +83,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script {...publicConfigScript()} />
       </head>
       <body>
         {children}

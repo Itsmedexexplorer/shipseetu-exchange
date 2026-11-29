@@ -1,5 +1,6 @@
 import { createBrowserClient } from '@supabase/ssr';
 import type { Database } from './types';
+import { readPublicConfig } from './public-config';
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
@@ -27,11 +28,8 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 
 
 function readSupabaseConfig() {
-  const serverEnv = typeof process === 'undefined' ? undefined : process.env;
-  return {
-    url: import.meta.env['VITE_SUPABASE_URL'] || serverEnv?.['SUPABASE_URL'],
-    key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || serverEnv?.['SUPABASE_PUBLISHABLE_KEY'],
-  };
+  const { supabaseUrl: url, supabaseKey: key } = readPublicConfig();
+  return { url, key };
 }
 
 export function isSupabaseConfigured() {
