@@ -9,7 +9,8 @@ import {
   validateInventorySearch,
   type InventorySearch,
 } from "@/lib/listing-search";
-import { rupees, useShilp } from "@/lib/shilp-store";
+import { rupees, useShilp, type Product } from "@/lib/shilp-store";
+import { useStockStatus } from "@/lib/use-stock-status";
 
 export const Route = createFileRoute("/_authenticated/catalog")({
   validateSearch: validateInventorySearch,
@@ -41,7 +42,7 @@ const stockDetail = {
 } as const;
 
 function CatalogScreen() {
-  const { myProducts: products, resetDraft, setProductStatus, language } = useShilp();
+  const { myProducts: products, resetDraft, language } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const catalogNavigate = Route.useNavigate();
@@ -136,9 +137,6 @@ function CatalogScreen() {
         ) : (
           <ul role="list" className="inventory-list">
             {list.map((product) => {
-              const nextStatus = product.status === "soldout" ? "published" : "soldout";
-              const StockIcon = nextStatus === "published" ? PackageCheck : PackageX;
-
               return (
                 <li
                   key={product.id}
@@ -188,20 +186,13 @@ function CatalogScreen() {
                       </p>
                     </div>
                     {product.status !== "draft" ? (
-                      <button
-                        type="button"
-                        onClick={() => {
+                      <StockStatusButton
+                        product={product}
+                        onSaved={(nextStatus) => {
                           if (status !== "all") activeFilter.current?.focus();
-                          setProductStatus(product.id, nextStatus);
                           setAnnouncement(`${product.title}: ${t(filterKey[nextStatus])}`);
                         }}
-                        className="press inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-forest/25 bg-ivory px-2.5 text-center text-sm font-semibold hover:bg-patina desktop:px-3"
-                      >
-                        <StockIcon size={16} className="shrink-0" aria-hidden="true" />
-                        {t(
-                          nextStatus === "published" ? "detail.backInStock" : "detail.markSoldOut",
-                        )}
-                      </button>
+                      />
                     ) : null}
                   </div>
                 </li>
@@ -213,5 +204,46 @@ function CatalogScreen() {
 
       <BottomNav />
     </main>
+  );
+}
+
+function StockStatusButton({
+  product,
+  onSaved,
+}: {
+  product: Product;
+  onSaved: (status: "published" | "soldout") => void;
+}) {
+  const t = useT();
+  const stock = useStockStatus();
+  const nextStatus = product.status === "soldout" ? "published" : "soldout";
+  const Icon = nextStatus === "published" ? PackageCheck : PackageX;
+
+  return (
+    <div className="space-y-1">
+      <button
+        type="button"
+        disabled={stock.saving}
+        aria-busy={stock.saving}
+        onClick={async () => {
+          if (await stock.save(product.id, nextStatus)) onSaved(nextStatus);
+        }}
+        className="press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-forest/25 bg-ivory px-2.5 text-center text-sm font-semibold hover:bg-patina disabled:opacity-65 desktop:px-3"
+      >
+        <Icon size={16} className="shrink-0" aria-hidden="true" />
+        {t(
+          stock.saving
+            ? "detail.stockSaving"
+            : nextStatus === "published"
+              ? "detail.backInStock"
+              : "detail.markSoldOut",
+        )}
+      </button>
+      {stock.failed ? (
+        <p role="alert" className="text-sm font-semibold text-terracotta-deep">
+          {t("detail.stockSaveFailed")}
+        </p>
+      ) : null}
+    </div>
   );
 }

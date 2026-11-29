@@ -230,7 +230,7 @@ type Ctx = Session &
     resetDraft: () => void;
     publishDraft: (status?: Product["status"]) => Promise<Product>;
     /** Mark a listing available again or out of stock. */
-    setProductStatus: (id: string, status: Product["status"]) => void;
+    setProductStatus: (id: string, status: Product["status"]) => Promise<void>;
     /** Remove a listing for good. */
     deleteProduct: (id: string) => void;
     addInquiry: (
@@ -659,12 +659,15 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         setAccounts((list) => list.filter((a) => a.id !== id));
         setSession((s) => (s.accountId === id ? { ...initialSession, language: s.language } : s));
       },
-      setProductStatus: (id, status) => {
+      setProductStatus: async (id, status) => {
+        if (!guest) {
+          if (!signedIn) throw new Error("Sign in to update stock.");
+          await patchProductStatus(id, status);
+        }
         setMarket((m) => ({
           ...m,
           products: m.products.map((p) => (p.id === id ? { ...p, status } : p)),
         }));
-        if (signedIn && !guest) void patchProductStatus(id, status);
       },
       deleteProduct: (id) => {
         setMarket((m) => ({
