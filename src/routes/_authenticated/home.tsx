@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   AudioLines,
@@ -25,9 +25,12 @@ const shortcuts = [
 ] as const;
 
 function HomeScreen() {
-  const { artisanName, myProducts, resetDraft } = useShilp();
+  const { artisanName, myProducts, resetDraft, role, ready } = useShilp();
   const t = useT();
   const navigate = useNavigate();
+
+  if (!ready) return null;
+  if (role !== "artisan") return <Navigate to="/market" replace />;
 
   const record = () => {
     resetDraft();

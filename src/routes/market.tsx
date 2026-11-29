@@ -51,7 +51,7 @@ export const Route = createFileRoute("/market")({
 });
 
 function MarketScreen() {
-  const { marketProducts, marketStatus, retryMarket, role, signedIn, switchRole } = useShilp();
+  const { marketProducts, marketStatus, retryMarket, role, signedIn } = useShilp();
   const t = useT();
   const navigate = Route.useNavigate();
   const { q = "", craft = "", place = "", maxPrice = 0, sort = "new" } = Route.useSearch();
@@ -131,15 +131,14 @@ function MarketScreen() {
               >
                 <AudioLines size={17} strokeWidth={1.8} aria-hidden="true" /> {t("studio.heading")}
               </Link>
-            ) : (
+            ) : !signedIn ? (
               <Link
                 to="/home"
-                onClick={() => switchRole("artisan")}
                 className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/35 px-3.5 text-sm font-bold"
               >
                 <AudioLines size={17} strokeWidth={1.8} aria-hidden="true" /> {t("market.sell")}
               </Link>
-            )}
+            ) : null}
             <Link
               to="/language"
               search={{ from: "market" }}

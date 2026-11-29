@@ -5,14 +5,17 @@ import { AvatarPicker } from "@/components/shilp/AvatarPicker";
 import { JourneyScreen } from "@/components/shilp/JourneyScreen";
 import { Btn, Field } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
-import { useShilp, type Profile } from "@/lib/shilp-store";
+import { emptyProfile, useShilp, type Profile, type Role } from "@/lib/shilp-store";
 import { isAge, LIMITS } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/setup")({
-  validateSearch: (search: Record<string, unknown>): { from?: "market" | "profile" } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { from?: "market" | "profile"; add?: true } => {
     const from = search["from"];
     return {
       ...(from === "market" || from === "profile" ? { from } : {}),
+      ...(search["add"] === true ? { add: true } : {}),
     };
   },
   head: () => ({ meta: [{ title: "Your profile · ShipSeetu Exchange" }] }),
@@ -20,22 +23,40 @@ export const Route = createFileRoute("/_authenticated/setup")({
 });
 
 function SetupScreen() {
-  const { from } = Route.useSearch();
-  const { profile, setProfile, ready } = useShilp();
+  const { from, add } = Route.useSearch();
+  return <ProfileForm key={add ? "add" : "edit"} from={from} add={add} />;
+}
+
+function ProfileForm({
+  from,
+  add,
+}: {
+  from: "market" | "profile" | undefined;
+  add: true | undefined;
+}) {
+  const { profile, setProfile, addProfile, ready } = useShilp();
   const hydrated = useHydrated();
   const [changes, setChanges] = useState<Partial<Profile>>({});
+  const [role, setRole] = useState<Role | "">("");
   const t = useT();
   const navigate = useNavigate();
-  const details = { ...profile, ...changes };
+  const details = { ...(add ? emptyProfile : profile), ...changes };
   const update = (patch: Partial<Profile>) => setChanges((previous) => ({ ...previous, ...patch }));
   const ageOk = isAge(details.age);
   const formReady = ready && hydrated;
-  const valid = details.name.trim().length > 1 && ageOk;
+  const valid = details.name.trim().length > 1 && ageOk && (!add || Boolean(role));
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!formReady || !valid) return;
-    setProfile({ ...details, name: details.name.trim() });
+    const updated = { ...details, name: details.name.trim() };
+    if (add) {
+      if (!role) return;
+      addProfile(role, updated);
+      void navigate({ to: "/profile", replace: true });
+      return;
+    }
+    setProfile(updated);
     void navigate({
       to: from === "market" ? "/market" : from === "profile" ? "/profile" : "/home",
       replace: true,
@@ -44,11 +65,11 @@ function SetupScreen() {
 
   return (
     <JourneyScreen
-      back={from === "market" ? "/market" : "/profile"}
-      title={t("journey.profileTitle")}
+      back={add ? "/accounts" : from === "market" ? "/market" : "/profile"}
+      title={t(add ? "accounts.add" : "journey.profileTitle")}
       footer={
         <Btn type="submit" form="new-profile" disabled={!formReady || !valid} variant="forest">
-          {t(from ? "journey.saveProfile" : "journey.openStudio")}
+          {t(add || from ? "journey.saveProfile" : "journey.openStudio")}
           <ArrowRight size={18} aria-hidden="true" />
         </Btn>
       }
@@ -64,6 +85,27 @@ function SetupScreen() {
             value={details.name}
             onChange={(event) => update({ name: event.target.value })}
           />
+          {add ? (
+            <label className="block space-y-2 font-semibold">
+              <span>{t("accounts.type")}</span>
+              <select
+                value={role}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setRole(value === "artisan" || value === "buyer" || value === "org" ? value : "");
+                }}
+                required
+                className="block min-h-12 w-full rounded-xl border border-forest/25 bg-ivory px-3"
+              >
+                <option value="" disabled>
+                  {t("accounts.chooseType")}
+                </option>
+                <option value="artisan">{t("role.artisan")}</option>
+                <option value="buyer">{t("role.buyer")}</option>
+                <option value="org">{t("role.org")}</option>
+              </select>
+            </label>
+          ) : null}
           <Field
             label={t("setup.location")}
             placeholder={t("setup.locationPh")}

@@ -141,7 +141,15 @@ type Session = {
   role: Role;
   profile: Profile;
   draft: Draft;
+  activeProfileId: string;
+  otherProfiles: SavedProfile[];
 };
+
+export type SavedProfile = { id: string; role: Role; profile: Profile; draft: Draft };
+
+function activeProfile({ activeProfileId, role, profile, draft }: Session): SavedProfile {
+  return { id: activeProfileId, role, profile, draft };
+}
 
 type Market = {
   products: Product[];
@@ -154,11 +162,13 @@ const initialSession: Session = {
   role: "artisan",
   profile: emptyProfile,
   draft: emptyDraft,
+  activeProfileId: "primary",
+  otherProfiles: [],
 };
 
 const initialMarket: Market = { products: [], inquiries: [] };
 
-type Ctx = Session &
+type Ctx = Omit<Session, "otherProfiles"> &
   Market & {
     ready: boolean;
     signedIn: boolean;
@@ -174,7 +184,7 @@ type Ctx = Session &
     receivedInquiries: Inquiry[];
     /** Inquiries the signed-in buyer has sent. */
     sentInquiries: Inquiry[];
-    set: (patch: Partial<Session>) => void;
+    set: (patch: Pick<Session, "language">) => void;
     setProfile: (patch: Partial<Profile>) => void;
     patchDraft: (patch: Partial<Draft>) => void;
     resetDraft: () => void;
@@ -202,8 +212,9 @@ type Ctx = Session &
     /** Both sides settle on a final price. */
     acceptOffer: (id: string, price: string) => void;
     signOut: () => void;
-    /** Change the workspace view without changing the account or profile. */
-    switchRole: (role: Role) => void;
+    profiles: SavedProfile[];
+    selectProfile: (id: string) => void;
+    addProfile: (role: Role, profile: Profile) => void;
   };
 
 const StoreContext = createContext<Ctx | null>(null);
@@ -272,6 +283,14 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         role: sessionKey === SESSION_KEY ? initialSession.role : role,
         profile: sessionKey === SESSION_KEY ? emptyProfile : { ...emptyProfile, ...saved.profile },
         draft: sessionKey === SESSION_KEY ? emptyDraft : { ...emptyDraft, ...saved.draft },
+        activeProfileId:
+          sessionKey === SESSION_KEY
+            ? initialSession.activeProfileId
+            : (saved.activeProfileId ?? initialSession.activeProfileId),
+        otherProfiles:
+          sessionKey !== SESSION_KEY && Array.isArray(saved.otherProfiles)
+            ? saved.otherProfiles
+            : [],
       });
       if (!guest && auth?.id) {
         localStorage.setItem(SESSION_KEY, JSON.stringify({ language: preferences.language }));
@@ -431,6 +450,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       ...market,
       ready,
       signedIn: signedIn || guest === true,
+      profiles: ready ? [activeProfile(session), ...session.otherProfiles] : [],
       guestPreview: guest === true,
       marketStatus,
       retryMarket: () => refreshMarket.current?.(),
@@ -534,7 +554,37 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }
         if (guest) setSession((s) => ({ ...initialSession, language: s.language }));
       },
-      switchRole: (role) => setSession((s) => ({ ...s, role })),
+      selectProfile: (id) => {
+        if (!ready || (!guest && !signedIn)) return;
+        setSession((current) => {
+          const target = current.otherProfiles.find((entry) => entry.id === id);
+          if (!target) return current;
+          const { id: activeProfileId, role, profile, draft } = target;
+          return {
+            ...current,
+            activeProfileId,
+            role,
+            profile,
+            draft,
+            otherProfiles: [
+              activeProfile(current),
+              ...current.otherProfiles.filter((entry) => entry.id !== id),
+            ],
+          };
+        });
+      },
+      addProfile: (role, profile) => {
+        if (!ready || (!guest && !signedIn)) return;
+        const id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+        setSession((current) => ({
+          ...current,
+          activeProfileId: id,
+          role,
+          profile,
+          draft: emptyDraft,
+          otherProfiles: [activeProfile(current), ...current.otherProfiles],
+        }));
+      },
       setProductStatus: (id, status) => {
         setMarket((m) => ({
           ...m,
