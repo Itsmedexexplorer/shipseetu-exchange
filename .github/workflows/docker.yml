@@ -18,8 +18,15 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Build the production image
-        run: docker build --tag shilpsetu:ci .
+      - name: Start the submission with Compose and no keys
+        run: |
+          test ! -e .env && test ! -e .env.local
+          docker compose up --build --detach --wait --wait-timeout 60
+          curl --fail --silent --show-error http://127.0.0.1:3000/ -o /tmp/shilpsetu-home.html
+          grep -Fq 'ShilpSetu' /tmp/shilpsetu-home.html
+          grep -Fq 'Try the studio as a guest' /tmp/shilpsetu-home.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/auth -o /tmp/shilpsetu-demo-auth.html
+          grep -Fq 'Continue as guest' /tmp/shilpsetu-demo-auth.html
       - name: Verify runtime configuration and health
         run: |
           docker run --detach --name shilpsetu-ci \
@@ -29,7 +36,7 @@ jobs:
             --env SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_fixture \
             --env SUPABASE_SERVICE_ROLE_KEY=server-only-test-fixture \
             --env GEMINI_API_KEY=gemini-only-test-fixture \
-            shilpsetu:ci
+            shilpsetu:local
           curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors \
             --max-time 3 --retry-max-time 20 \
             http://127.0.0.1:18080/api/health
@@ -40,14 +47,18 @@ jobs:
             echo "A server-only credential appeared in the page."
             exit 1
           fi
-          docker run --rm shilpsetu:ci node -e '
+          docker run --rm shilpsetu:local node -e '
             const fs = require("node:fs");
             const secretFiles = [".env", ".env.local", "local.env"];
             if (process.getuid() === 0 || secretFiles.some(path => fs.existsSync(path))) process.exit(1);
           '
       - name: Print container logs on failure
         if: failure()
-        run: docker logs shilpsetu-ci || true
+        run: |
+          docker compose logs || true
+          docker logs shilpsetu-ci || true
       - name: Clean up container
         if: always()
-        run: docker rm --force shilpsetu-ci || true
+        run: |
+          docker compose down
+          docker rm --force shilpsetu-ci || true

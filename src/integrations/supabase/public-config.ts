@@ -25,19 +25,22 @@ export function readPublicConfig() {
 
 function readConfigFromEnvironment() {
   const env = typeof process === "undefined" ? undefined : process.env;
-  return {
-    supabaseUrl:
-      env?.["SUPABASE_URL"] ||
-      env?.["VITE_SUPABASE_URL"] ||
-      import.meta.env["VITE_SUPABASE_URL"] ||
+  const supabaseUrl =
+    env?.["SUPABASE_URL"] ||
+    env?.["VITE_SUPABASE_URL"] ||
+    import.meta.env["VITE_SUPABASE_URL"] ||
+    "";
+  const supabaseKey = publishableKey(
+    env?.["SUPABASE_PUBLISHABLE_KEY"] ||
+      env?.["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+      import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
       "",
-    supabaseKey: publishableKey(
-      env?.["SUPABASE_PUBLISHABLE_KEY"] ||
-        env?.["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
-        import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
-        "",
-    ),
+  );
+  return {
+    supabaseUrl,
+    supabaseKey,
     siteUrl: env?.["VITE_PUBLIC_SITE_URL"] || import.meta.env["VITE_PUBLIC_SITE_URL"] || "",
+    demoMode: env?.["SHILPSETU_DEMO_MODE"] === "1" && !(supabaseUrl && supabaseKey),
   };
 }
 
