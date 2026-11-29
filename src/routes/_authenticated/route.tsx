@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.functions";
 
 const isSignedIn = createIsomorphicFn()
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated")({
   ssr: "data-only",
   headers: () => ({ "Cache-Control": "private, no-store" }),
   beforeLoad: async ({ location }) => {
-    const signedIn = await isSignedIn();
+    const signedIn = isSupabaseConfigured() && (await isSignedIn());
     if (!signedIn && !(guestPreviewEnabled && (await readGuestPreview()))) {
       throw redirect({
         to: "/auth",

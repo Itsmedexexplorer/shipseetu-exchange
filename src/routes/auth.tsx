@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Eye, EyeOff, Square, UserRound, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import {
   endGuestPreview,
   guestPreviewEnabled,
@@ -79,6 +79,7 @@ const copy = {
     signupError: "We couldn’t create your account. Check your details and try again.",
     googleError: "Google sign-in couldn’t start. Try again or use another sign-in method.",
     networkError: "We couldn’t connect. Check your internet connection and try again.",
+    authUnavailable: "Account sign-in requires Supabase configuration.",
     waiting: "Please wait…",
     browse: "Browse marketplace",
     guest: "Continue as guest",
@@ -102,6 +103,7 @@ const copy = {
     signupError: "खाता नहीं बन सका। अपनी जानकारी जाँचें और दोबारा कोशिश करें।",
     googleError: "Google से साइन इन शुरू नहीं हुआ। फिर कोशिश करें या दूसरा तरीका चुनें।",
     networkError: "कनेक्शन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
+    authUnavailable: "खाते में साइन इन करने के लिए Supabase कॉन्फ़िगरेशन ज़रूरी है।",
     waiting: "कृपया रुकें…",
     browse: "बाज़ार देखें",
     guest: "अतिथि के रूप में जारी रखें",
@@ -181,8 +183,10 @@ function AuthScreen() {
   const [notice, setNotice] = useState("");
   const submitting = useRef(false);
   const destination = next ?? "/role";
+  const authAvailable = isSupabaseConfigured();
 
   useEffect(() => {
+    if (!authAvailable) return;
     let active = true;
     void supabase.auth
       .getUser()
@@ -193,7 +197,7 @@ function AuthScreen() {
     return () => {
       active = false;
     };
-  }, [destination, navigate]);
+  }, [authAvailable, destination, navigate]);
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordValid =
@@ -224,7 +228,7 @@ function AuthScreen() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!emailValid || !passwordValid) return;
+    if (!authAvailable || !emailValid || !passwordValid) return;
     void run(async () => {
       if (guestPreview) await endGuestPreview();
       const credentials = { email: email.trim().toLowerCase(), password };
@@ -246,6 +250,7 @@ function AuthScreen() {
   }
 
   function signInWithGoogle() {
+    if (!authAvailable) return;
     void run(async () => {
       if (guestPreview) await endGuestPreview();
       const { error } = await supabase.auth.signInWithOAuth({
@@ -388,9 +393,9 @@ function AuthScreen() {
                     {t.passwordHelp}
                   </p>
                 ) : null}
-                {error ? (
+                {error || !authAvailable ? (
                   <p className="shilp-auth__feedback" role="alert">
-                    {error}
+                    {error || t.authUnavailable}
                   </p>
                 ) : null}
                 {notice ? (
@@ -401,7 +406,7 @@ function AuthScreen() {
                 <button
                   type="submit"
                   className="press shilp-auth__main"
-                  disabled={!hydrated || busy || !emailValid || !passwordValid}
+                  disabled={!hydrated || !authAvailable || busy || !emailValid || !passwordValid}
                   aria-busy={busy}
                 >
                   {busy ? t.waiting : creating ? t.signUp : t.signIn}{" "}
@@ -421,7 +426,7 @@ function AuthScreen() {
                 <button
                   type="button"
                   className="press shilp-auth__option shilp-auth__google"
-                  disabled={!hydrated || busy}
+                  disabled={!hydrated || !authAvailable || busy}
                   onClick={signInWithGoogle}
                   aria-label={t.google}
                   title={t.google}

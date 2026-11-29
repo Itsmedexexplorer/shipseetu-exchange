@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { Btn, Motif, Screen, TopBar } from "@/components/shilp/ui";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { endGuestPreview } from "@/lib/guest-preview.functions";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
@@ -35,7 +35,7 @@ function LogoutScreen() {
       window.location.replace("/");
       return;
     }
-    await supabase.auth.signOut();
+    if (isSupabaseConfigured()) await supabase.auth.signOut();
     signOut();
     setDone(true);
   };
