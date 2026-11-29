@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Camera, ImagePlus, Minus, Plus } from "lucide-react";
+import { Camera, Images, SwitchCamera } from "lucide-react";
 import { Btn, Screen, TopBar } from "@/components/shilp/ui";
 import { useEffect, useRef, useState } from "react";
 import demoPhoto from "@/assets/vase-before.jpg";
@@ -28,6 +28,13 @@ function CaptureScreen() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<"photo" | "upload">("upload");
+  const [review, setReview] = useState<{
+    id: string;
+    image: string;
+    source: "camera" | "gallery";
+  } | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [cameraAttempt, setCameraAttempt] = useState(0);
   const [cameraReady, setCameraReady] = useState(false);
   const [camError, setCamError] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -37,10 +44,13 @@ function CaptureScreen() {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const pending = useRef<{ id: string; image: string } | null>(null);
   const active = useRef<AbortController | null>(null);
 
   useEffect(() => () => active.current?.abort(), []);
+
+  useEffect(() => {
+    if (window.matchMedia("(pointer: coarse) and (max-width: 767px)").matches) setMode("photo");
+  }, []);
 
   useEffect(() => {
     if (guestPreview) return;
@@ -56,7 +66,7 @@ function CaptureScreen() {
   }, [guestPreview]);
 
   useEffect(() => {
-    if (mode !== "photo") return;
+    if (mode !== "photo" || review) return;
     let active = true;
     let stream: MediaStream | null = null;
     setCamError(false);
@@ -99,32 +109,25 @@ function CaptureScreen() {
       active = false;
       stream?.getTracks().forEach((track) => track.stop());
     };
-  }, [mode, cameraId]);
+  }, [mode, cameraId, review, cameraAttempt]);
 
   const use = (src: string, photoId: string | null = null) => {
     patchDraft({ photo: src, originalPhoto: src, photoId, enhanced: false, reviewNote: "" });
     void navigate({ to: "/studio" });
   };
 
-  const upload = async (prepare?: () => string | Promise<string>) => {
-    if (active.current) return;
+  const upload = async () => {
+    if (!review || active.current || remaining === 0) return;
+    if (guestPreview) {
+      use(review.image);
+      return;
+    }
+    const photo = review;
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
     setError("");
     try {
-      if (prepare) {
-        pending.current = null;
-        const image = await prepare();
-        if (controller.signal.aborted) return;
-        if (guestPreview) {
-          use(image);
-          return;
-        }
-        pending.current = { id: crypto.randomUUID(), image };
-      }
-      const photo = pending.current;
-      if (!photo) return;
       const result = await listingPhotoRequest<{ id: string; remaining: number }>(
         `/api/listing-photos?id=${photo.id}`,
         { image: photo.image },
@@ -144,166 +147,211 @@ function CaptureScreen() {
   };
 
   const shoot = () => {
-    const v = videoRef.current;
-    if (camError) return fileRef.current?.click();
-    if (!v?.videoWidth) return;
-    void upload(() => listingPhotoJpeg(v, zoom));
+    const video = videoRef.current;
+    if (!video?.videoWidth || !cameraReady) return;
+    setError("");
+    try {
+      setReview({
+        id: crypto.randomUUID(),
+        image: listingPhotoJpeg(video, zoom, video.clientWidth / video.clientHeight),
+        source: "camera",
+      });
+    } catch {
+      setError("Couldn’t take the photo. Try again.");
+    }
   };
 
-  const onFile = (f: File | undefined) => {
-    if (!f) return;
-    void upload(() => listingPhotoFromFile(f));
+  const onFile = async (file: File | undefined) => {
+    if (!file || preparing || busy) return;
+    setPreparing(true);
+    setError("");
+    try {
+      const image = await listingPhotoFromFile(file);
+      setReview({ id: crypto.randomUUID(), image, source: "gallery" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn’t open that photo.");
+    } finally {
+      setPreparing(false);
+    }
   };
 
-  const changeZoom = (value: number) =>
-    setZoom(Math.min(3, Math.max(1, Math.round(value * 10) / 10)));
+  const retake = () => {
+    setError("");
+    if (review?.source === "gallery") {
+      fileRef.current?.click();
+      return;
+    }
+    setReview(null);
+  };
+
+  const goBack = () => {
+    if (review) {
+      setReview(null);
+      setError("");
+      return;
+    }
+    void navigate({ to: draft.transcript.trim() ? "/voice" : "/home" });
+  };
+
+  const switchCamera = () => {
+    const index = cameras.findIndex((camera) => camera.deviceId === (activeCameraId || cameraId));
+    const next = cameras[(index + 1) % cameras.length];
+    if (!next) return;
+    setCameraReady(false);
+    setCameraId(next.deviceId);
+  };
+
+  const camera = mode === "photo" && !camError && !review;
+  const atLimit = remaining === 0;
 
   return (
-    <Screen>
+    <Screen tone={camera ? "black" : "ivory"} className="min-h-[100dvh]">
       <TopBar
-        title="Photo"
-        onBack={() => void navigate({ to: draft.transcript.trim() ? "/voice" : "/home" })}
+        title={camera ? "Camera" : "Photo"}
+        dark={camera}
+        onBack={() => {
+          if (!busy && !preparing) goBack();
+        }}
       />
-      <div className="flex flex-1 flex-col justify-center gap-6 px-6 py-8">
-        <h1 className="text-4xl leading-tight font-bold text-forest">Add a photo</h1>
-        {remaining !== null ? (
-          <p className="text-sm text-forest/75" role="status">
-            {remaining
-              ? `${remaining} of 3 photos left today`
-              : "Daily limit reached. Resets at midnight IST."}
-          </p>
-        ) : null}
-        {mode === "photo" && !camError ? (
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-forest-deep">
-            <video
-              ref={videoRef}
-              muted
-              autoPlay
-              playsInline
-              onCanPlay={() => setCameraReady(true)}
-              className="size-full object-cover"
-              style={{ transform: `scale(${zoom})` }}
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
+        {review ? (
+          <>
+            <h1 className="text-center text-3xl font-bold">Review photo</h1>
+            <img
+              src={review.image}
+              alt="Your product photo"
+              className="mx-auto min-h-0 w-full max-h-[58dvh] rounded-3xl object-contain"
             />
-          </div>
-        ) : null}
-        {mode === "photo" && cameras.length > 1 ? (
-          <label className="flex items-center justify-between gap-3 text-sm font-semibold text-forest">
-            Camera lens
-            <select
-              value={cameraId || activeCameraId}
-              disabled={busy}
-              className="min-h-11 min-w-0 max-w-[70%] rounded-full border border-forest/25 bg-ivory px-3"
-              onChange={(event) => {
-                setCameraReady(false);
-                setCameraId(event.target.value);
+            <div className="mt-auto grid grid-cols-2 gap-3 pt-2">
+              <Btn variant="outline" onClick={retake} disabled={busy || preparing}>
+                {review.source === "camera" ? "Retake" : "Choose another"}
+              </Btn>
+              <Btn onClick={() => void upload()} disabled={busy || preparing || atLimit}>
+                {busy ? "Uploading…" : error ? "Retry upload" : "Use photo"}
+              </Btn>
+            </div>
+          </>
+        ) : camera ? (
+          <>
+            <div className="relative mx-auto aspect-[3/4] max-h-[65dvh] w-full overflow-hidden rounded-2xl bg-neutral-900 sm:aspect-[4/3]">
+              <video
+                ref={videoRef}
+                muted
+                autoPlay
+                playsInline
+                onCanPlay={() => setCameraReady(true)}
+                className="size-full object-cover"
+                style={{ transform: `scale(${zoom})` }}
+              />
+              {!cameraReady ? (
+                <p
+                  role="status"
+                  className="absolute inset-0 grid place-items-center text-sm text-white/80"
+                >
+                  Opening camera…
+                </p>
+              ) : (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-6">
+                  <span className="absolute top-0 left-0 size-7 rounded-tl-lg border-t-2 border-l-2 border-white/85" />
+                  <span className="absolute top-0 right-0 size-7 rounded-tr-lg border-t-2 border-r-2 border-white/85" />
+                  <span className="absolute bottom-0 left-0 size-7 rounded-bl-lg border-b-2 border-l-2 border-white/85" />
+                  <span className="absolute right-0 bottom-0 size-7 rounded-br-lg border-r-2 border-b-2 border-white/85" />
+                </div>
+              )}
+              <fieldset
+                aria-label="Camera zoom"
+                disabled={!cameraReady || preparing}
+                className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-black/80 p-1"
+              >
+                {[1, 2, 3].map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={zoom === level}
+                    className={`press grid size-11 place-items-center rounded-full text-sm font-semibold ${zoom === level ? "bg-[#faf4ea] text-neutral-900" : "text-white"}`}
+                    onClick={() => setZoom(level)}
+                  >
+                    {level}×
+                  </button>
+                ))}
+              </fieldset>
+            </div>
+            <div className="grid grid-cols-3 items-center justify-items-center">
+              <button
+                type="button"
+                className="press flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-xs"
+                disabled={preparing || atLimit}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Images size={23} aria-hidden="true" />
+                Gallery
+              </button>
+              <button
+                type="button"
+                aria-label="Take photo"
+                disabled={!cameraReady || preparing || atLimit}
+                onClick={shoot}
+                className="press grid size-[4.5rem] place-items-center rounded-full border-2 border-white disabled:opacity-40"
+              >
+                <span aria-hidden="true" className="size-[3.65rem] rounded-full bg-[#faf4ea]" />
+              </button>
+              {cameras.length > 1 ? (
+                <button
+                  type="button"
+                  aria-label="Switch camera"
+                  disabled={!cameraReady || preparing}
+                  onClick={switchCamera}
+                  className="press grid size-12 place-items-center rounded-full"
+                >
+                  <SwitchCamera size={24} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-1 flex-col justify-center gap-4 py-6 text-center">
+            <h1 className="text-4xl font-bold">Add a photo</h1>
+            {camError ? <p role="status">Camera unavailable. Choose a photo instead.</p> : null}
+            <Btn onClick={() => fileRef.current?.click()} disabled={preparing || atLimit}>
+              {preparing ? "Opening photo…" : "Choose a photo"}
+            </Btn>
+            <Btn
+              variant="outline"
+              disabled={preparing || atLimit}
+              icon={<Camera size={20} aria-hidden="true" />}
+              onClick={() => {
+                setCamError(false);
+                setCameraId("");
+                setMode("photo");
+                setError("");
+                setCameraAttempt((attempt) => attempt + 1);
               }}
             >
-              {!cameraId && !activeCameraId ? <option value="">Default camera</option> : null}
-              {cameras.map((camera, index) => (
-                <option key={camera.deviceId} value={camera.deviceId}>
-                  {camera.label || `Camera ${index + 1}`}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {mode === "photo" && !camError ? (
-          <fieldset disabled={!cameraReady || busy} className="flex items-center gap-3 text-forest">
-            <button
-              type="button"
-              aria-label="Zoom out"
-              disabled={zoom <= 1}
-              onClick={() => changeZoom(zoom - 0.2)}
-              className="press grid size-11 shrink-0 place-items-center rounded-full border border-forest/25 disabled:opacity-45"
-            >
-              <Minus size={18} aria-hidden="true" />
-            </button>
-            <input
-              type="range"
-              aria-label="Camera zoom"
-              aria-valuetext={`${zoom.toFixed(1)} times`}
-              min={1}
-              max={3}
-              step={0.1}
-              value={zoom}
-              onChange={(event) => changeZoom(event.currentTarget.valueAsNumber)}
-              className="min-w-0 flex-1 accent-forest"
-            />
-            <button
-              type="button"
-              aria-label="Zoom in"
-              disabled={zoom >= 3}
-              onClick={() => changeZoom(zoom + 0.2)}
-              className="press grid size-11 shrink-0 place-items-center rounded-full border border-forest/25 disabled:opacity-45"
-            >
-              <Plus size={18} aria-hidden="true" />
-            </button>
-            <span className="w-9 text-right text-sm font-bold tabular-nums">
-              {zoom.toFixed(1)}×
-            </span>
-          </fieldset>
-        ) : null}
-        {camError ? (
-          <p role="status" className="text-forest">
-            Camera unavailable. Choose a photo instead.
-          </p>
-        ) : null}
-        {mode === "photo" && !camError ? (
-          <Btn
-            onClick={shoot}
-            disabled={!cameraReady || busy || remaining === 0}
-            icon={<Camera size={20} aria-hidden="true" />}
-          >
-            {busy ? "Uploading…" : "Take photo"}
-          </Btn>
-        ) : (
-          <Btn
-            onClick={() => fileRef.current?.click()}
-            disabled={busy || remaining === 0}
-            icon={<ImagePlus size={20} aria-hidden="true" />}
-          >
-            {busy ? "Uploading…" : "Choose a photo"}
-          </Btn>
+              {camError ? "Try camera again" : "Use camera"}
+            </Btn>
+          </div>
         )}
+        {atLimit ? (
+          <p role="status" className="text-center text-sm">
+            Daily limit reached. Resets at midnight IST.
+          </p>
+        ) : review && remaining !== null ? (
+          <p className="text-center text-sm opacity-75">{remaining} of 3 photos left today</p>
+        ) : null}
         {error ? (
-          <p role="alert" className="text-sm text-terracotta-deep">
+          <p role="alert" className="text-center text-sm">
             {error}
           </p>
         ) : null}
-        {error && pending.current ? (
-          <Btn variant="outline" disabled={busy} onClick={() => void upload()}>
-            Retry upload
-          </Btn>
+        {guestPreview && !review ? (
+          <button
+            type="button"
+            className="press min-h-11 text-sm underline underline-offset-4"
+            onClick={() => use(demoPhoto)}
+          >
+            Use sample
+          </button>
         ) : null}
-        <div className="flex flex-wrap justify-center gap-x-5 text-sm font-semibold text-forest">
-          {mode === "photo" && !camError ? (
-            <button
-              className="press min-h-11 underline underline-offset-4"
-              type="button"
-              disabled={busy || remaining === 0}
-              onClick={() => fileRef.current?.click()}
-            >
-              Upload instead
-            </button>
-          ) : mode === "upload" ? (
-            <button
-              className="press min-h-11 underline underline-offset-4"
-              type="button"
-              onClick={() => setMode("photo")}
-            >
-              Use camera
-            </button>
-          ) : null}
-          {guestPreview ? (
-            <button
-              className="press min-h-11 underline underline-offset-4"
-              type="button"
-              onClick={() => use(demoPhoto)}
-            >
-              Use sample
-            </button>
-          ) : null}
-        </div>
       </div>
       <input
         ref={fileRef}
@@ -311,7 +359,7 @@ function CaptureScreen() {
         accept="image/*"
         hidden
         onChange={(event) => {
-          onFile(event.currentTarget.files?.[0]);
+          void onFile(event.currentTarget.files?.[0]);
           event.currentTarget.value = "";
         }}
       />

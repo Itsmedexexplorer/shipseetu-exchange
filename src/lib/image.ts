@@ -40,13 +40,14 @@ export function fileToAvatar(file: File, size = 256): Promise<string> {
 export function listingPhotoJpeg(
   source: HTMLImageElement | HTMLVideoElement,
   cameraZoom?: number,
+  cameraAspect = 4 / 3,
 ): string {
   const width = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
   const height = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
   if (!width || !height) throw new Error("Couldn’t read that photo.");
   const frameWidth =
-    cameraZoom === undefined ? width : Math.min(width, height * (4 / 3)) / cameraZoom;
-  const frameHeight = cameraZoom === undefined ? height : frameWidth * (3 / 4);
+    cameraZoom === undefined ? width : Math.min(width, height * cameraAspect) / cameraZoom;
+  const frameHeight = cameraZoom === undefined ? height : frameWidth / cameraAspect;
   const scale = Math.min(1, 1440 / Math.max(frameWidth, frameHeight));
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(frameWidth * scale));

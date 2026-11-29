@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Btn, Screen, TopBar } from "@/components/shilp/ui";
 import { analyzeProduct, type ListingResult } from "@/lib/ai.functions";
 import { DEMO_TRANSCRIPT, generateListing } from "@/lib/ai-demo";
 import { useShilp } from "@/lib/shilp-store";
+import "./processing.css";
 
 export const Route = createFileRoute("/_authenticated/processing")({
   head: () => ({
@@ -59,14 +59,15 @@ function ProcessingScreen() {
         }),
       };
     }
-    void running.current.promise
+    const request = running.current;
+    void request.promise
       .then((listing) => {
-        if (cancelled) return;
+        if (cancelled || running.current !== request) return;
         patchDraft(listing);
         void navigate({ to: "/listing", replace: true });
       })
       .catch((err: unknown) => {
-        if (cancelled) return;
+        if (cancelled || running.current !== request) return;
         setError(
           err instanceof Error && err.message && err.message !== "Server Error"
             ? err.message
@@ -79,16 +80,43 @@ function ProcessingScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, attempt]);
 
+  const editManually = () => {
+    running.current = null;
+    patchDraft({ description: draft.description || draft.transcript });
+    void navigate({ to: "/edit", replace: true });
+  };
+
+  const photo = draft.photo || draft.originalPhoto;
+
   return (
-    <Screen>
+    <Screen className="min-h-[100dvh]">
       <TopBar title="Listing" />
-      {error ? (
-        <div className="flex flex-1 flex-col justify-center gap-4 px-7 text-forest">
-          <h1 className="text-3xl font-bold">Your draft</h1>
-          <p role="status">{error}</p>
-          {!guestPreview && draft.photoId && draft.transcript.trim() ? (
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
+        <h1 className="text-center text-3xl font-bold">Your draft</h1>
+        {photo ? (
+          <img
+            src={photo}
+            alt="Your product photo"
+            className="mx-auto w-full max-h-[49dvh] rounded-3xl object-contain"
+          />
+        ) : null}
+        <div className="space-y-3 text-center" role="status">
+          {error ? (
+            <p>{error}</p>
+          ) : (
+            <>
+              <p className="text-xl font-semibold">
+                {ready ? "Writing your draft…" : "Opening your draft…"}
+              </p>
+              <div aria-hidden="true" className="draft-progress mx-auto">
+                <span />
+              </div>
+            </>
+          )}
+        </div>
+        <div className="mt-auto flex flex-col gap-3 pt-3">
+          {error && !guestPreview && draft.photoId && draft.transcript.trim() ? (
             <Btn
-              variant="forest"
               onClick={() => {
                 setError("");
                 setAttempt((value) => value + 1);
@@ -97,30 +125,11 @@ function ProcessingScreen() {
               Try again
             </Btn>
           ) : null}
-          <Btn
-            variant="outline"
-            onClick={() => {
-              patchDraft({ description: draft.description || draft.transcript });
-              void navigate({ to: "/edit", replace: true });
-            }}
-          >
-            Write it myself
+          <Btn variant="outline" disabled={!ready} onClick={editManually}>
+            Edit manually
           </Btn>
         </div>
-      ) : (
-        <div
-          className="flex flex-1 flex-col justify-center gap-3 px-7 py-14 text-forest"
-          role="status"
-        >
-          <LoaderCircle
-            size={35}
-            className="animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-          <h1 className="text-4xl font-bold">Writing your draft</h1>
-          <p>Checking your photo against your story.</p>
-        </div>
-      )}
+      </div>
     </Screen>
   );
 }
