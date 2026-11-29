@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Eye, EyeOff, Square, UserRound, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import {
   endGuestPreview,
@@ -42,8 +43,8 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in · ShipSeetu Exchange" },
-      { name: "description", content: "Sign in to ShipSeetu Exchange with email or Google." },
+      { title: "Sign in · ShilpSetu" },
+      { name: "description", content: "Sign in to ShilpSetu with email or Google." },
     ],
   }),
   component: AuthScreen,
@@ -363,20 +364,23 @@ function AuthScreen() {
       <header className="shilp-auth__header">
         <Link className="shilp-auth__brand" to="/">
           <img src="/favicon.png" alt="" width="34" height="34" />
-          <span>ShipSeetu Exchange</span>
+          <span>ShilpSetu</span>
         </Link>
-        <button
-          type="button"
-          className="press shilp-auth__language"
-          onClick={() => {
-            setError("");
-            setNotice("");
-            set({ language: locale === "hi" ? "en" : "hi" });
-          }}
-          lang={locale === "hi" ? "en" : "hi"}
-        >
-          {locale === "hi" ? "English" : "हिन्दी"}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="press shilp-auth__language"
+            onClick={() => {
+              setError("");
+              setNotice("");
+              set({ language: locale === "hi" ? "en" : "hi" });
+            }}
+            lang={locale === "hi" ? "en" : "hi"}
+          >
+            {locale === "hi" ? "English" : "हिन्दी"}
+          </button>
+          <AppearanceControl compact />
+        </div>
       </header>
 
       <div className="shilp-auth__layout">

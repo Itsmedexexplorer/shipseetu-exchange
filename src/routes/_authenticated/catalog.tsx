@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/catalog")({
   validateSearch: validateInventorySearch,
   head: () => ({
     meta: [
-      { title: "My Catalog — ShipSeetu Exchange" },
+      { title: "My Catalog — ShilpSetu" },
       {
         name: "description",
         content: "Your own digital storefront: published listings and drafts in one place.",
@@ -92,7 +92,7 @@ function CatalogScreen() {
             <AudioLines size={18} aria-hidden="true" /> {t("studio.newListing")}
           </button>
         </div>
-        <label className="mt-4 flex w-full max-w-md items-center gap-2 rounded-full border border-forest/25 bg-white px-3 focus-within:border-forest">
+        <label className="mt-4 flex w-full max-w-md items-center gap-2 rounded-full border border-forest/25 bg-surface px-3 focus-within:border-forest">
           <Search size={18} aria-hidden="true" className="shrink-0" />
           <input
             type="search"
@@ -139,7 +139,7 @@ function CatalogScreen() {
             {list.map((product) => (
               <li
                 key={product.id}
-                className="inventory-row rounded-2xl border border-forest/15 bg-white/60 p-3 desktop:px-4"
+                className="inventory-row rounded-2xl border border-forest/15 bg-surface/60 p-3 desktop:px-4"
               >
                 <Link
                   to="/product/$id"

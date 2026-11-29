@@ -29,7 +29,7 @@ const offerMessageLimit = 400;
 export const Route = createFileRoute("/_authenticated/negotiate/$id")({
   head: () => ({
     meta: [
-      { title: "AI Bargain Coach — ShipSeetu Exchange" },
+      { title: "AI Bargain Coach — ShilpSetu" },
       {
         name: "description",
         content:
@@ -205,7 +205,7 @@ function NegotiateScreen() {
       <TopBar title={t("coach.title")} />
 
       <div className="px-5">
-        <div className="flex items-center gap-3 rounded-3xl bg-white p-3 ring-1 ring-charcoal/8">
+        <div className="flex items-center gap-3 rounded-3xl bg-surface p-3 ring-1 ring-charcoal/8">
           {inquiry.productImage ? (
             <img
               src={inquiry.productImage}
@@ -298,13 +298,13 @@ function NegotiateScreen() {
             <AiBadge>{t("coach.badge")}</AiBadge>
             <p className="mt-3 text-lg font-extrabold">{coach.verdict}</p>
             <div className="mt-3 flex gap-3">
-              <div className="flex-1 rounded-2xl bg-white p-3">
+              <div className="flex-1 rounded-2xl bg-surface p-3">
                 <p className="text-xs font-bold opacity-60">{t("coach.suggested")}</p>
                 <p className="text-xl font-extrabold text-terracotta">
                   {rupees(coach.counterPrice)}
                 </p>
               </div>
-              <div className="flex-1 rounded-2xl bg-white p-3">
+              <div className="flex-1 rounded-2xl bg-surface p-3">
                 <p className="text-xs font-bold opacity-60">{t("coach.floor")}</p>
                 <p className="text-xl font-extrabold">{rupees(coach.floorPrice)}</p>
               </div>
@@ -338,7 +338,7 @@ function NegotiateScreen() {
             {busy ? t("coach.thinking") : t("coach.cta")}
           </Btn>
         ) : (
-          <div className="rounded-3xl border-2 border-dashed border-charcoal/15 bg-white p-4">
+          <div className="rounded-3xl border-2 border-dashed border-charcoal/15 bg-surface p-4">
             <p className="text-sm font-extrabold">✦ {t("coach.title")}</p>
             <p className="mt-1 text-xs opacity-70">
               {waitingForReply ? t("coach.waitingBody") : t("coach.firstMoveBody")}

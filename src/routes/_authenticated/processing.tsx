@@ -10,7 +10,7 @@ import { useShilp } from "@/lib/shilp-store";
 export const Route = createFileRoute("/_authenticated/processing")({
   head: () => ({
     meta: [
-      { title: "Creating your catalog — ShipSeetu Exchange" },
+      { title: "Creating your catalog — ShilpSetu" },
       {
         name: "description",
         content: "Your photo and your story become a complete product listing.",

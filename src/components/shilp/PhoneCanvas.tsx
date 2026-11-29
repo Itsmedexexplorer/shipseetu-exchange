@@ -57,7 +57,7 @@ function WorkspaceNav({ marketplace }: { marketplace: boolean }) {
         className={`mx-auto flex min-h-18 w-full flex-wrap items-center justify-between gap-4 ${marketplace ? "max-w-[98.5rem]" : "max-w-6xl"}`}
       >
         <Link to="/" className="flex min-h-12 items-center gap-2 font-brand text-2xl text-forest">
-          <img src="/favicon.png" alt="" width="34" height="34" /> ShipSeetu Exchange
+          <img src="/favicon.png" alt="" width="34" height="34" /> ShilpSetu
         </Link>
         <nav aria-label="Workspace" className="flex items-center gap-2 font-semibold text-forest">
           <Link

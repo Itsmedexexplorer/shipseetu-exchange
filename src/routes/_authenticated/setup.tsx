@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/setup")({
       ...(search["add"] === true ? { add: true } : {}),
     };
   },
-  head: () => ({ meta: [{ title: "Your profile · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Your profile · ShilpSetu" }] }),
   component: SetupScreen,
 });
 
@@ -120,7 +120,7 @@ function ProfileForm({
             value={details.craft}
             onChange={(event) => update({ craft: event.target.value })}
           />
-          <details className="rounded-2xl border border-forest/15 bg-white/45 px-4">
+          <details className="rounded-2xl border border-forest/15 bg-surface/45 px-4">
             <summary className="list-item min-h-12 cursor-pointer py-3 font-semibold marker:text-forest/75">
               {t("journey.optionalDetails")}
             </summary>

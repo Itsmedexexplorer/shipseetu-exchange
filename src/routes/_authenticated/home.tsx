@@ -13,7 +13,7 @@ import { useT } from "@/lib/i18n";
 import { rupees, useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/home")({
-  head: () => ({ meta: [{ title: "Your studio · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Your studio · ShilpSetu" }] }),
   component: HomeScreen,
 });
 
@@ -77,7 +77,7 @@ function HomeScreen() {
             key={to}
             to={to}
             onClick={to === "/capture" ? resetDraft : undefined}
-            className="press flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border border-forest/18 bg-white/58 px-3 py-2 text-sm font-semibold"
+            className="press flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border border-forest/18 bg-surface/58 px-3 py-2 text-sm font-semibold"
           >
             <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" /> {t(label)}
           </Link>

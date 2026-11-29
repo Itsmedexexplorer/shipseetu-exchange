@@ -27,12 +27,12 @@ export const Route = createFileRoute("/product/$id")({
   validateSearch: validateListingSearch,
   head: () => ({
     meta: [
-      { title: "Handmade craft by a SHILPSETU artisan" },
+      { title: "Handmade craft by a ShilpSetu artisan" },
       {
         name: "description",
         content: "A handmade product listing with artisan story, materials and direct inquiry.",
       },
-      { property: "og:title", content: "Handmade craft — ShipSeetu Exchange" },
+      { property: "og:title", content: "Handmade craft — ShilpSetu" },
       {
         property: "og:description",
         content: "Made by hand. Contact the artisan directly.",

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/orders")({
     search["view"] === "sent" || search["view"] === "received" ? { view: search["view"] } : {},
   head: () => ({
     meta: [
-      { title: "Orders & Inquiries — ShipSeetu Exchange" },
+      { title: "Orders & Inquiries — ShilpSetu" },
       {
         name: "description",
         content: "Track buyer inquiries from new to contacted to completed.",
@@ -111,7 +111,7 @@ function OrdersScreen() {
           />
         ) : (
           list.map((i) => (
-            <div key={i.id} className="rounded-2xl border border-forest/16 bg-white/60 p-4">
+            <div key={i.id} className="rounded-2xl border border-forest/16 bg-surface/60 p-4">
               <div className="flex items-start gap-3">
                 {i.productImage || i.buyerAvatar ? (
                   <img
@@ -176,7 +176,7 @@ function OrdersScreen() {
                     {t("orders.agreed")} {rupees(i.agreedPrice)}
                   </span>
                 ) : i.offerPrice ? (
-                  <span className="rounded-full bg-saffron px-3 py-1 text-charcoal">
+                  <span className="rounded-full bg-saffron px-3 py-1 text-on-saffron">
                     {t("orders.offered")} {rupees(i.offerPrice)}
                   </span>
                 ) : null}
@@ -198,7 +198,7 @@ function OrdersScreen() {
                 <Link
                   to="/negotiate/$id"
                   params={{ id: i.id }}
-                  className="press mt-3 inline-flex items-center gap-2 rounded-xl bg-saffron px-4 py-2 text-sm font-extrabold text-charcoal"
+                  className="press mt-3 inline-flex items-center gap-2 rounded-xl bg-saffron px-4 py-2 text-sm font-extrabold text-on-saffron"
                 >
                   <Handshake size={17} strokeWidth={1.75} aria-hidden="true" /> {t("orders.coach")}
                 </Link>

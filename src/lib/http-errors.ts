@@ -4,7 +4,7 @@ export type ErrorLocale = "en" | "hi";
 
 const messages: Record<number, Record<ErrorLocale, ErrorMessage>> = {
   400: {
-    en: { title: "That didn’t go through.", detail: "Open the page again from ShipSeetu Exchange and give it another try.", action: "home" },
+    en: { title: "That didn’t go through.", detail: "Open the page again from ShilpSetu and give it another try.", action: "home" },
     hi: { title: "अनुरोध पूरा नहीं हुआ", detail: "शिल्पसेतु से पेज दोबारा खोलकर कोशिश करें।", action: "home" },
   },
   401: {
@@ -20,7 +20,7 @@ const messages: Record<number, Record<ErrorLocale, ErrorMessage>> = {
     hi: { title: "यह पेज नहीं मिला", detail: "शायद लिंक बदल गया है। उपलब्ध शिल्प बाज़ार में देखें।", action: "market" },
   },
   405: {
-    en: { title: "That action isn’t available here", detail: "Go back to ShipSeetu Exchange and open the page you were using.", action: "home" },
+    en: { title: "That action isn’t available here", detail: "Go back to ShilpSetu and open the page you were using.", action: "home" },
     hi: { title: "यह काम यहाँ नहीं किया जा सकता", detail: "शिल्पसेतु पर लौटें और अपना पेज फिर से खोलें।", action: "home" },
   },
   408: {
@@ -48,7 +48,7 @@ const messages: Record<number, Record<ErrorLocale, ErrorMessage>> = {
     hi: { title: "एक पल रुकें", detail: "एक साथ बहुत सारे अनुरोध आए। थोड़ी देर बाद फिर कोशिश करें।", action: "retry" },
   },
   500: {
-    en: { title: "Something went wrong on our side", detail: "Try again in a moment, or head back to ShipSeetu Exchange.", action: "retry" },
+    en: { title: "Something went wrong on our side", detail: "Try again in a moment, or head back to ShilpSetu.", action: "retry" },
     hi: { title: "हमारी ओर से कुछ गड़बड़ हुई", detail: "थोड़ी देर में फिर कोशिश करें या शिल्पसेतु पर लौटें।", action: "retry" },
   },
   502: {
@@ -56,7 +56,7 @@ const messages: Record<number, Record<ErrorLocale, ErrorMessage>> = {
     hi: { title: "एक सेवा से जवाब नहीं मिला", detail: "कनेक्शन में दिक्कत है। थोड़ी देर बाद पेज फिर से खोलें।", action: "retry" },
   },
   503: {
-    en: { title: "ShipSeetu Exchange needs a moment", detail: "Please try again shortly.", action: "retry" },
+    en: { title: "ShilpSetu needs a moment", detail: "Please try again shortly.", action: "retry" },
     hi: { title: "शिल्पसेतु थोड़ी देर में लौटेगा", detail: "सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद कोशिश करें।", action: "retry" },
   },
   504: {
@@ -66,7 +66,7 @@ const messages: Record<number, Record<ErrorLocale, ErrorMessage>> = {
 };
 
 const fallback: Record<ErrorLocale, ErrorMessage> = {
-  en: { title: "This page couldn’t open", detail: "Return to ShipSeetu Exchange to continue from another page.", action: "home" },
+  en: { title: "This page couldn’t open", detail: "Return to ShilpSetu to continue from another page.", action: "home" },
   hi: { title: "यह पेज नहीं खुल सका", detail: "शिल्पसेतु पर लौटें और दूसरा पेज खोलें।", action: "home" },
 };
 

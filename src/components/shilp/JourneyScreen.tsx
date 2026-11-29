@@ -38,7 +38,7 @@ export function JourneyScreen({
           to="/"
           className="flex min-h-11 items-center justify-center gap-1.5 font-brand text-xl"
         >
-          <img src="/favicon.png" alt="" width={27} height={27} /> ShipSeetu Exchange
+          <img src="/favicon.png" alt="" width={27} height={27} /> ShilpSetu
         </Link>
         {showSignIn && !signedIn ? (
           <Link
@@ -72,7 +72,7 @@ export function ChoiceRow({
   return (
     <Item
       {...props}
-      className="press flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-2xl border border-forest/18 bg-white/60 px-3.5 py-2.5 text-left text-forest disabled:cursor-default data-[state=checked]:border-forest data-[state=checked]:bg-patina"
+      className="press flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-2xl border border-forest/18 bg-surface/60 px-3.5 py-2.5 text-left text-forest disabled:cursor-default data-[state=checked]:border-forest data-[state=checked]:bg-patina"
     >
       {children}
       <span
