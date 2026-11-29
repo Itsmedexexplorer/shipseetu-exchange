@@ -220,7 +220,7 @@ function CaptureScreen() {
             <img
               src={review.image}
               alt="Your product photo"
-              className="mx-auto min-h-0 w-full max-h-[58dvh] rounded-3xl object-contain"
+              className="photo-review-enter mx-auto min-h-0 w-full max-h-[58dvh] rounded-3xl object-contain"
             />
             <div className="mt-auto grid grid-cols-2 gap-3 pt-2">
               <Btn variant="outline" onClick={retake} disabled={busy || preparing}>
