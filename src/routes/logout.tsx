@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useHydrated, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { Btn, Motif, Screen, TopBar } from "@/components/shilp/ui";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/logout")({
       { title: "Log out — ShipSeetu Exchange" },
       {
         name: "description",
-        content: "Sign out of ShipSeetu Exchange and clear this device's saved craft data.",
+        content: "Sign out of your ShilpSetu account on this device.",
       },
       { property: "og:title", content: "Log out of ShipSeetu Exchange" },
       { property: "og:description", content: "Sign out safely from this device." },
@@ -26,18 +26,31 @@ function LogoutScreen() {
   const { signOut, artisanName, guestPreview } = useShilp();
   const t = useT();
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const confirm = async () => {
-    if (guestPreview) {
-      await endGuestPreview();
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      if (guestPreview) {
+        await endGuestPreview();
+        signOut();
+        window.location.replace("/");
+        return;
+      }
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
       signOut();
-      window.location.replace("/");
-      return;
+      setDone(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
     }
-    await supabase.auth.signOut();
-    signOut();
-    setDone(true);
   };
 
   return (
@@ -65,8 +78,11 @@ function LogoutScreen() {
           </Btn>
         ) : (
           <>
-            <Btn onClick={confirm}>{t("logout.confirm")}</Btn>
-            <Btn variant="outline" onClick={() => navigate({ to: "/profile" })}>
+            {failed ? <p role="alert">{t("logout.failed")}</p> : null}
+            <Btn onClick={confirm} disabled={!hydrated || busy}>
+              {t("logout.confirm")}
+            </Btn>
+            <Btn variant="outline" disabled={busy} onClick={() => navigate({ to: "/profile" })}>
               {t("logout.stay")}
             </Btn>
           </>

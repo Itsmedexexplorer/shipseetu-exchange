@@ -37,19 +37,35 @@ export function fileToAvatar(file: File, size = 256): Promise<string> {
   });
 }
 /** Downsize and strip metadata before sending a listing photo. */
-export function listingPhotoJpeg(source: HTMLImageElement | HTMLVideoElement): string {
+export function listingPhotoJpeg(
+  source: HTMLImageElement | HTMLVideoElement,
+  cameraZoom?: number,
+): string {
   const width = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
   const height = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
   if (!width || !height) throw new Error("Couldn’t read that photo.");
-  const scale = Math.min(1, 1440 / Math.max(width, height));
+  const frameWidth =
+    cameraZoom === undefined ? width : Math.min(width, height * (4 / 3)) / cameraZoom;
+  const frameHeight = cameraZoom === undefined ? height : frameWidth * (3 / 4);
+  const scale = Math.min(1, 1440 / Math.max(frameWidth, frameHeight));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(width * scale));
-  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.width = Math.max(1, Math.round(frameWidth * scale));
+  canvas.height = Math.max(1, Math.round(frameHeight * scale));
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Couldn’t read that photo.");
   context.fillStyle = "white";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  context.drawImage(
+    source,
+    (width - frameWidth) / 2,
+    (height - frameHeight) / 2,
+    frameWidth,
+    frameHeight,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
   return canvas.toDataURL("image/jpeg", 0.86);
 }
 
