@@ -1,0 +1,96 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import markImg from "@/assets/shilpsetu-mark.png";
+import { useT } from "@/lib/i18n";
+import { useShilp } from "@/lib/shilp-store";
+import { SITE_URL } from "@/lib/share";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "ShipSeetu Exchange — Sell Your Craft Online" },
+      {
+        name: "description",
+        content: "ShipSeetu Exchange helps Indian artisans list their crafts and reach buyers in minutes.",
+      },
+      { property: "og:title", content: "ShipSeetu Exchange" },
+      {
+        property: "og:description",
+        content: "Sell your craft online. Simple, fast, in your language.",
+      },
+      { property: "og:type", content: "website" },
+      ...(SITE_URL ? [{ property: "og:url", content: `${SITE_URL}/` }] : []),
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: SITE_URL ? [{ rel: "canonical", href: `${SITE_URL}/` }] : [],
+  }),
+  component: Splash,
+});
+
+function Splash() {
+  const { ready, language, role } = useShilp();
+  const t = useT();
+  const returning = ready && !!language && !!role;
+
+  const hindi = language === "hi";
+  const destination = returning ? (role === "artisan" ? "/home" : "/market") : "/onboarding";
+
+  return (
+    <main className="shilp-splash grid min-h-dvh grid-rows-[1fr_auto] bg-forest-deep text-ivory">
+      <div className="grid place-content-center place-items-center px-6 pt-9 text-center">
+        <img
+          src={markImg}
+          alt=""
+          width={88}
+          height={88}
+          fetchPriority="high"
+          className="h-22 w-22 object-contain"
+        />
+        <h1 className="mt-5 font-brand text-[clamp(3.35rem,10vw,6rem)] leading-[.96]">ShipSeetu Exchange</h1>
+        <p className="mt-3 text-lg text-ivory/75">
+          {hindi ? "आपका शिल्प, ऑनलाइन।" : "Your craft, online."}
+        </p>
+      </div>
+
+      <div className="mx-auto w-full max-w-94 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] desktop:pb-16">
+        <Link
+          to={destination}
+          className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-ivory px-5 text-lg font-bold text-forest-deep desktop:hidden"
+        >
+          {returning ? t("splash.continue") : hindi ? "शुरू करें" : "Get started"}
+          <ArrowRight size={19} aria-hidden="true" />
+        </Link>
+        <Link
+          to="/market"
+          className="press hidden min-h-14 w-full items-center justify-center gap-2 rounded-full bg-ivory px-5 text-lg font-bold text-forest-deep desktop:flex"
+        >
+          {hindi ? "बाज़ार देखें" : "Browse marketplace"}{" "}
+          <ArrowRight size={19} aria-hidden="true" />
+        </Link>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 text-sm text-ivory/85">
+          <Link to="/language" className="flex min-h-11 items-center underline underline-offset-4">
+            {hindi ? "भाषा" : "Language"}
+          </Link>
+          <Link
+            to="/accounts"
+            className="flex min-h-11 items-center underline underline-offset-4 desktop:hidden"
+          >
+            {t("splash.demo")}
+          </Link>
+          <Link
+            to="/market"
+            className="flex min-h-11 items-center underline underline-offset-4 desktop:hidden"
+          >
+            {hindi ? "बाज़ार" : "Marketplace"}
+          </Link>
+          <Link
+            to={destination}
+            className="press hidden min-h-11 items-center underline underline-offset-4 desktop:flex"
+          >
+            {returning ? t("splash.continue") : hindi ? "शुरू करें" : "Get started"}
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

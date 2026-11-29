@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795786661032,
+      "tag": "0000_owner_key_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795787215967,
+      "tag": "0001_account_ownership",
+      "breakpoints": true
+    }
+  ]
+}

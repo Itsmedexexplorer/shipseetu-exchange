@@ -1,0 +1,4 @@
+- Private screens live under `src/routes/_authenticated/` and verify the Supabase session on the server and in the browser. Landing, onboarding, language, role selection, marketplace, and product pages stay public.
+- All writes to products/inquiries go through SECURITY DEFINER RPCs that check `auth.uid()` ownership (product_keys/inquiry_keys); inquiries are readable only by buyer and listing owner. Why: no direct table writes for anon/authenticated.
+- Keep Gemini and the Supabase server key on the server. Listing originals and studio versions stay in private Storage, and the public photo endpoint serves only the version attached to a published or sold-out listing.
+- Work on the assigned feature branch and open a PR into `main` after verification.

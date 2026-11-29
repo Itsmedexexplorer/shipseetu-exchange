@@ -1,0 +1,339 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  AudioLines,
+  Box,
+  Copy,
+  Handshake,
+  ImageOff,
+  MapPin,
+  MessageCircle,
+  PackageCheck,
+  PackageX,
+  QrCode,
+  Share2,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Btn, Empty } from "@/components/shilp/ui";
+import { useT } from "@/lib/i18n";
+import { prettyUrl, productUrl, qrUrl } from "@/lib/share";
+import { rupees, useShilp } from "@/lib/shilp-store";
+
+export const Route = createFileRoute("/product/$id")({
+  head: () => ({
+    meta: [
+      { title: "Handmade craft by a SHILPSETU artisan" },
+      {
+        name: "description",
+        content: "A handmade product listing with artisan story, materials and direct inquiry.",
+      },
+      { property: "og:title", content: "Handmade craft — ShipSeetu Exchange" },
+      {
+        property: "og:description",
+        content: "Made by hand. Contact the artisan directly.",
+      },
+    ],
+  }),
+  component: BuyerView,
+});
+
+function BuyerView() {
+  const { id } = Route.useParams();
+  const {
+    marketProducts,
+    marketStatus,
+    retryMarket,
+    role,
+    myProducts,
+    setProductStatus,
+    deleteProduct,
+    guestPreview,
+  } = useShilp();
+  const t = useT();
+  const navigate = useNavigate();
+  const [qr, setQr] = useState(false);
+  const product =
+    marketProducts.find((item) => item.id === id) ?? myProducts.find((item) => item.id === id);
+  const isMine = myProducts.some((item) => item.id === id);
+  const canShare = Boolean(product && product.status !== "draft" && !(guestPreview && isMine));
+
+  if (!product) {
+    const loading = marketStatus === "loading";
+    return (
+      <main className="mx-auto flex min-h-[60dvh] w-full max-w-md flex-col justify-center gap-4 px-5 text-forest">
+        {loading ? (
+          <p role="status" className="text-center text-forest/75">
+            {t("market.loading")}
+          </p>
+        ) : (
+          <>
+            <Empty
+              title={t(marketStatus === "unavailable" ? "market.loadError" : "detail.unavailable")}
+              body={t(
+                marketStatus === "unavailable" ? "market.loadErrorBody" : "detail.unavailableBody",
+              )}
+            />
+            {marketStatus === "unavailable" ? (
+              <Btn variant="forest" onClick={retryMarket}>
+                {t("market.retry")}
+              </Btn>
+            ) : null}
+            <Link
+              to="/market"
+              className="press mx-auto flex min-h-11 items-center justify-center font-bold underline underline-offset-4"
+            >
+              {t("journey.browse")}
+            </Link>
+          </>
+        )}
+      </main>
+    );
+  }
+
+  const url = productUrl(product.id);
+  const seller = product.seller;
+  const soldOut = product.status === "soldout";
+  const details = [
+    { key: "detail.material", value: product.material },
+    { key: "market.byCraft", value: product.craft },
+    {
+      key: "detail.available",
+      value: t(
+        soldOut
+          ? "catalog.soldout"
+          : product.status === "draft"
+            ? "catalog.drafts"
+            : "detail.inStock",
+      ),
+    },
+  ].filter(({ value }) => value);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t("detail.copied"));
+    } catch {
+      toast.error(t("detail.copyError"));
+    }
+  };
+
+  const share = async () => {
+    if (!navigator.share) {
+      await copy();
+      return;
+    }
+    try {
+      await navigator.share({ title: product.title, text: product.description, url });
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) await copy();
+    }
+  };
+
+  const inquiry = (offer = false) => {
+    void navigate({ to: "/inquiry/$id", params: { id }, search: offer ? { intent: "offer" } : {} });
+  };
+
+  return (
+    <main className="min-w-0 px-4 pt-4 pb-6 text-forest sm:px-6 desktop:pt-0">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <Link
+          to={isMine ? "/catalog" : "/market"}
+          className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/22 px-3 text-sm font-semibold"
+        >
+          <ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" />
+          {t(isMine ? "studio.inventory" : "market.name")}
+        </Link>
+        {canShare ? (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void share()}
+              title={t("detail.share")}
+              aria-label={t("detail.share")}
+              className="press grid size-11 place-items-center rounded-full border border-forest/22"
+            >
+              <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => void copy()}
+              title={t("detail.copy")}
+              aria-label={t("detail.copy")}
+              className="press grid size-11 place-items-center rounded-full border border-forest/22"
+            >
+              <Copy size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setQr((previous) => !previous)}
+              aria-controls="product-share-qr"
+              aria-expanded={qr}
+              title={t("detail.qr")}
+              aria-label={t("detail.qr")}
+              className={`press grid size-11 place-items-center rounded-full border border-forest/22 ${qr ? "bg-patina" : ""}`}
+            >
+              <QrCode size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid min-w-0 gap-6 desktop:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] desktop:gap-10">
+        <div className="self-start">
+          <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-[1.5rem] bg-sand desktop:aspect-square">
+            {product.image ? (
+              <img
+                src={product.image}
+                alt={product.title}
+                fetchPriority="high"
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <span className="flex flex-col items-center gap-2 text-sm text-forest/75">
+                <ImageOff size={28} strokeWidth={1.5} aria-hidden="true" /> {t("market.noPhoto")}
+              </span>
+            )}
+          </div>
+          <div
+            id="product-share-qr"
+            hidden={!qr || !canShare}
+            className="mt-3 rounded-2xl border border-forest/16 bg-patina px-4 py-4 text-center"
+          >
+            {qr && canShare ? (
+              <>
+                <img
+                  src={qrUrl(url, 180)}
+                  alt={t("detail.qr")}
+                  width={180}
+                  height={180}
+                  className="mx-auto rounded-xl"
+                />
+                <a
+                  href={url}
+                  className="mt-2 block break-all text-sm font-semibold underline underline-offset-4"
+                >
+                  {prettyUrl(url)}
+                </a>
+              </>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <header>
+            <h1 className="text-balance text-[clamp(1.85rem,6.5vw,2.85rem)] leading-[1.08] font-bold">
+              {product.title}
+            </h1>
+            <p className="mt-2 text-2xl font-bold text-terracotta-deep tabular-nums">
+              {rupees(product.price)}
+            </p>
+          </header>
+
+          {product.description ? (
+            <p className="max-w-prose whitespace-pre-line text-base leading-relaxed text-forest/83">
+              {product.description}
+            </p>
+          ) : null}
+          <dl className="divide-y divide-forest/13 border-y border-forest/13">
+            {details.map(({ key, value }) => (
+              <div key={key} className="grid grid-cols-[minmax(5rem,1fr)_2fr] gap-3 py-2.5 text-sm">
+                <dt className="text-forest/75">{t(key)}</dt>
+                <dd className="break-words font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="flex items-center gap-3 rounded-2xl bg-patina p-3">
+            {seller?.avatar ? (
+              <img
+                src={seller.avatar}
+                alt=""
+                className="size-12 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-ivory font-bold"
+                aria-hidden="true"
+              >
+                <AudioLines size={22} strokeWidth={1.7} />
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="text-xs text-forest/75">{t("detail.maker")}</p>
+              <p className="break-words font-bold">{seller?.name || t("market.anArtisan")}</p>
+              {seller?.location ? (
+                <p className="mt-0.5 flex items-center gap-1 text-sm text-forest/75">
+                  <MapPin size={14} className="shrink-0" aria-hidden="true" /> {seller.location}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {isMine ? (
+              <>
+                <Btn
+                  variant="forest"
+                  icon={
+                    soldOut ? (
+                      <PackageCheck size={19} aria-hidden="true" />
+                    ) : (
+                      <PackageX size={19} aria-hidden="true" />
+                    )
+                  }
+                  onClick={() => setProductStatus(id, soldOut ? "published" : "soldout")}
+                >
+                  {t(soldOut ? "detail.backInStock" : "detail.markSoldOut")}
+                </Btn>
+                <button
+                  type="button"
+                  className="press mx-auto flex min-h-11 items-center gap-2 font-semibold text-terracotta-deep"
+                  onClick={() => {
+                    if (!window.confirm(t("detail.confirmDelete"))) return;
+                    deleteProduct(id);
+                    void navigate({ to: "/catalog" });
+                  }}
+                >
+                  <Trash2 size={17} aria-hidden="true" /> {t("detail.delete")}
+                </button>
+              </>
+            ) : soldOut ? (
+              <p className="rounded-full bg-sand py-3 text-center font-semibold">
+                {t("catalog.soldout")}
+              </p>
+            ) : (
+              <>
+                {role === "org" ? (
+                  <Btn
+                    variant="forest"
+                    icon={<Box size={19} aria-hidden="true" />}
+                    onClick={() => void navigate({ to: "/bulk/$id", params: { id } })}
+                  >
+                    {t("bulk.cta")}
+                  </Btn>
+                ) : (
+                  <Btn
+                    variant="forest"
+                    icon={<MessageCircle size={19} aria-hidden="true" />}
+                    onClick={() => inquiry()}
+                  >
+                    {t("detail.contact")}
+                  </Btn>
+                )}
+                <Btn
+                  variant="outline"
+                  icon={<Handshake size={19} aria-hidden="true" />}
+                  onClick={() => inquiry(true)}
+                >
+                  {t("product.makeOffer")}
+                </Btn>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

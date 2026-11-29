@@ -1,0 +1,262 @@
+.shilp-shell:has(.shilp-auth) {
+  display: block;
+  padding: 0;
+}
+
+.shilp-shell:has(.shilp-auth) > aside {
+  display: none;
+}
+
+.shilp-shell:has(.shilp-auth) > [data-phone-frame],
+.shilp-shell:has(.shilp-auth) > [data-phone-frame] > div,
+.shilp-shell:has(.shilp-auth) > [data-phone-frame] > div > div {
+  display: contents;
+}
+
+.shilp-auth {
+  --auth-paper: #e4ebdf;
+  --auth-forest: #193d33;
+  --auth-clay: #843e2a;
+  --auth-muted: #4a5d51;
+  --auth-line: #92a393;
+  --auth-field: #f7faf4;
+
+  min-height: 100dvh;
+  background: var(--auth-paper);
+  color: var(--auth-forest);
+  font: 500 1rem/1.5 var(--shilp-sans);
+}
+
+.shilp-auth[lang="hi"] {
+  font-family: var(--shilp-sans, system-ui, sans-serif);
+}
+
+.shilp-auth__header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(24px, 6vw, 84px);
+}
+
+.shilp-auth__brand {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  font: 650 1.75rem/1 var(--shilp-sans);
+  letter-spacing: -0.045em;
+}
+
+.shilp-auth__brand img {
+  align-self: center;
+  object-fit: contain;
+}
+
+.shilp-auth__language {
+  min-height: 44px;
+  padding: 0 11px;
+  color: var(--auth-muted);
+  font: 600 0.97rem/1 var(--shilp-sans, system-ui, sans-serif);
+}
+
+.shilp-auth__layout {
+  display: grid;
+  min-height: calc(100dvh - 76px);
+  align-items: center;
+  padding: 40px 24px max(72px, env(safe-area-inset-bottom));
+}
+
+.shilp-auth__body {
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+
+.shilp-auth h1 {
+  margin: 0 0 33px;
+  color: inherit;
+  font: 590 clamp(3.1rem, 9vw, 4.6rem)/1 var(--shilp-sans);
+  letter-spacing: -0.06em;
+  text-align: center;
+}
+
+.shilp-auth[lang="hi"] h1 {
+  font-family: var(--shilp-sans, system-ui, sans-serif);
+  line-height: 1.18;
+  letter-spacing: normal;
+}
+
+.shilp-auth__intro {
+  margin: -21px 0 24px;
+  color: var(--auth-muted);
+  text-align: center;
+}
+
+.shilp-auth__guide {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin-right: 5px;
+  border-radius: 50%;
+  color: var(--auth-muted);
+}
+
+.shilp-auth__fields {
+  display: grid;
+  gap: 10px;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 180ms var(--shilp-ease-out),
+    transform 180ms var(--shilp-ease-out);
+}
+
+@starting-style {
+  .shilp-auth__fields {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.shilp-auth__input {
+  display: flex;
+  min-height: 55px;
+  align-items: center;
+  border: 1px solid var(--auth-line);
+  border-radius: 15px;
+  background: var(--auth-field);
+}
+
+.shilp-auth__input:focus-within {
+  border-color: var(--auth-forest);
+  outline: 2px solid var(--auth-forest);
+  outline-offset: 2px;
+}
+
+.shilp-auth__input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 55px;
+  padding: 0 12px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.02rem;
+}
+
+.shilp-auth__input input::placeholder {
+  color: var(--auth-muted);
+  opacity: 1;
+}
+
+.shilp-auth__hint,
+.shilp-auth__feedback {
+  margin: 8px 0 0;
+  color: var(--auth-muted);
+  font-size: 0.94rem;
+}
+
+.shilp-auth__feedback {
+  color: #792e21;
+}
+
+.shilp-auth__main {
+  display: flex;
+  width: 100%;
+  min-height: 55px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--auth-clay);
+  color: #fffaf4;
+  padding: 0 16px;
+  font-size: 1.035rem;
+  font-weight: 650;
+}
+
+.shilp-auth__main:disabled {
+  background: #cdd8c9;
+  color: #51664f;
+}
+
+.shilp-auth button:not(:disabled) {
+  cursor: pointer;
+}
+.shilp-auth button:disabled {
+  cursor: default;
+}
+
+.shilp-auth__alternatives {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.shilp-auth__option,
+.shilp-auth__market {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  color: inherit;
+  font-weight: 620;
+}
+
+.shilp-auth__option {
+  width: 100%;
+  min-height: 48px;
+  gap: 6px;
+  padding-inline: 9px;
+  text-align: center;
+  line-height: 1.18;
+  border: 1px solid var(--auth-line);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.shilp-auth__google {
+  background: #fff;
+  border-color: #747775;
+  color: #1f1f1f;
+  font:
+    500 0.8rem/1.18 "Google Sans",
+    system-ui,
+    sans-serif;
+}
+
+.shilp-auth__option svg {
+  flex: none;
+}
+
+.shilp-auth__market {
+  display: flex;
+  width: fit-content;
+  margin: 14px auto 0;
+  color: var(--auth-muted);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.shilp-auth button:focus-visible,
+.shilp-auth a:focus-visible {
+  outline: 2px solid var(--auth-forest);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shilp-auth__fields {
+    transform: none;
+    transition-property: opacity;
+  }
+}

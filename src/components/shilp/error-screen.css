@@ -1,0 +1,217 @@
+.shilp-shell:has(.shilp-error) {
+  display: block;
+  padding: 0;
+}
+
+.shilp-shell:has(.shilp-error) > aside {
+  display: none;
+}
+
+.shilp-shell:has(.shilp-error) > [data-phone-frame],
+.shilp-shell:has(.shilp-error) > [data-phone-frame] > div,
+.shilp-shell:has(.shilp-error) > [data-phone-frame] > div > div {
+  display: contents;
+}
+
+.shilp-error {
+  --error-paper: #faf3e7;
+  --error-forest: #18372c;
+  --error-clay: #9c4027;
+  --error-muted: #4e5c4b;
+
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  background: var(--error-paper);
+  color: var(--error-forest);
+  font: 500 1rem/1.5 var(--shilp-sans, "Anek Latin Variable", system-ui, sans-serif);
+}
+
+.shilp-error *, .shilp-error *::before, .shilp-error *::after {
+  box-sizing: border-box;
+}
+
+.shilp-error__header {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+  padding: 0 clamp(24px, 6vw, 96px);
+}
+
+.shilp-error__brand {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  font: 650 1.75rem/1 var(--shilp-sans, "Anek Latin Variable", system-ui, sans-serif);
+  letter-spacing: -.045em;
+}
+
+.shilp-error__brand img {
+  display: block;
+  object-fit: contain;
+}
+
+.shilp-error__content {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 38px;
+  width: min(100%, 1100px);
+  margin-inline: auto;
+  padding: clamp(42px, 7vw, 96px) clamp(24px, 6vw, 76px);
+}
+
+.shilp-error__copy {
+  min-width: 0;
+}
+
+.shilp-error__code {
+  display: inline-block;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--error-clay);
+  color: var(--error-clay);
+  font-size: .94rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.shilp-error h1 {
+  max-width: 15ch;
+  margin: 22px 0 16px;
+  color: inherit;
+  font: 590 clamp(2.7rem, 7vw, 5rem)/1.02 var(--shilp-sans, "Anek Latin Variable", system-ui, sans-serif);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.shilp-error[lang="hi"] {
+  font-family: var(--shilp-sans, system-ui, sans-serif);
+}
+
+.shilp-error[lang="hi"] h1 {
+  font-family: var(--shilp-sans, system-ui, sans-serif);
+  line-height: 1.21;
+  letter-spacing: normal;
+}
+
+.shilp-error p {
+  max-width: 37ch;
+  margin: 0;
+  color: var(--error-muted);
+  font-size: clamp(1.06rem, 1.8vw, 1.22rem);
+}
+
+.shilp-error__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 28px;
+}
+
+.shilp-error__primary,
+.shilp-error__secondary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.shilp-error__primary {
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--error-clay);
+  color: #fff9f2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shilp-error__primary { transition: transform 160ms var(--shilp-ease-out, ease-out); }
+
+.shilp-error__primary:active {
+  transform: scale(.97);
+}
+
+.shilp-error__secondary {
+  text-underline-offset: 4px;
+}
+
+.shilp-error a:focus-visible,
+.shilp-error button:focus-visible {
+  outline: 2px solid var(--error-forest);
+  outline-offset: 4px;
+}
+
+.shilp-error__photo {
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 36px;
+  background: #eee0ca;
+}
+
+.shilp-error__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.shilp-error__symbol {
+  display: none;
+  place-items: center;
+  width: 136px;
+  aspect-ratio: 1;
+  justify-self: center;
+  border: 1px solid #e4cfb8;
+  border-radius: 50%;
+  background: #f3e6d3;
+  color: var(--error-clay);
+}
+
+@media (min-width: 760px) {
+  .shilp-error__content {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(35px, 6vw, 90px);
+  }
+
+  .shilp-error__photo {
+    aspect-ratio: 4 / 4.25;
+  }
+
+  .shilp-error__symbol {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shilp-error__primary:active { transform: none; }
+}
+
+.shilp-error[data-family="access"],
+.shilp-error[data-family="service"] {
+  --error-paper: #e4ebdf;
+}
+
+.shilp-error[data-family="wait"] {
+  --error-paper: #f4ebd6;
+}
+
+.shilp-error[data-family="access"] .shilp-error__symbol,
+.shilp-error[data-family="service"] .shilp-error__symbol {
+  background: #d5e0d3;
+  border-color: #b7c6b5;
+  color: var(--error-forest);
+}

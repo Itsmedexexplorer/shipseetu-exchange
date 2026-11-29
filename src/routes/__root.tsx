@@ -1,0 +1,118 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  type ErrorComponentProps,
+  Outlet,
+  createRootRouteWithContext,
+  useRouter,
+  HeadContent,
+  Scripts,
+} from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+
+import { Toaster } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+import appCss from "../styles.css?url";
+import { ShilpProvider, useShilpLanguage } from "../lib/shilp-store";
+import { PhoneCanvas } from "../components/shilp/PhoneCanvas";
+
+import { ErrorScreen } from "@/components/shilp/ErrorScreen";
+import { httpErrorStatus } from "@/lib/http-errors";
+
+function NotFoundComponent() {
+  const language = useShilpLanguage();
+  return <ErrorScreen status={404} locale={language === "hi" ? "hi" : "en"} />;
+}
+
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  const language = useShilpLanguage();
+  const router = useRouter();
+  return (
+    <ErrorScreen
+      status={httpErrorStatus(error)}
+      locale={language === "hi" ? "hi" : "en"}
+      onRetry={() => {
+        void router.invalidate();
+        reset();
+      }}
+    />
+  );
+}
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "ShipSeetu Exchange — From Craft to Commerce in 60 Seconds" },
+      {
+        name: "description",
+        content:
+          "AI-powered catalog, fair pricing and buyer reach for Indian artisans.",
+      },
+      { property: "og:title", content: "ShipSeetu Exchange" },
+      {
+        property: "og:description",
+        content: "From Craft to Commerce in 60 Seconds.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#18372c" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "ShipSeetu Exchange" },
+    ],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+    ],
+  }),
+
+  shellComponent: RootShell,
+  component: RootComponent,
+  notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
+});
+
+function RootShell({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      router.invalidate();
+      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ShilpProvider>
+        <PhoneCanvas>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </PhoneCanvas>
+        <Toaster position="top-center" richColors />
+      </ShilpProvider>
+    </QueryClientProvider>
+  );
+}
