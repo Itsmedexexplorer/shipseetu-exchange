@@ -93,7 +93,8 @@ function VoiceScreen() {
             className="press mt-2 inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
             onClick={() => setShowEditor(true)}
           >
-            <Keyboard size={18} aria-hidden="true" /> {hindi ? "या लिखें" : "Type instead"}
+            <Keyboard size={18} aria-hidden="true" />{" "}
+            {hindi ? "बोलकर या टाइप करके लिखें" : "Dictate or type"}
           </button>
         ) : null}
       </div>
@@ -117,7 +118,7 @@ function VoiceScreen() {
             {hindi ? "फिर से लिखें" : "Retry transcription"}
           </button>
         ) : null}
-        {showEditor || text ? (
+        {showEditor || text || error ? (
           <AreaField
             label={hindi ? "अपनी बात जाँचें" : "Your words"}
             value={text}

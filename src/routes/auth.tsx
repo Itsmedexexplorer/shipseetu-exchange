@@ -126,6 +126,7 @@ function AudioGuide({
   stopLabel: string;
   onUnavailable: () => void;
 }) {
+  const hydrated = useHydrated();
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
 
@@ -156,6 +157,7 @@ function AudioGuide({
       <button
         type="button"
         className="press shilp-auth__guide"
+        disabled={!hydrated}
         onClick={toggle}
         aria-label={label}
         title={label}
@@ -186,7 +188,7 @@ function AuthScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const submitting = useRef(false);
-  const destination = next ?? "/role";
+  const destination = next ?? "/home";
 
   useEffect(() => {
     let active = true;
@@ -351,6 +353,7 @@ function AuthScreen() {
                       autoComplete="email"
                       maxLength={254}
                       placeholder={t.email}
+                      disabled={!hydrated}
                       value={email}
                       onChange={(event) => {
                         setEmail(event.target.value);
@@ -377,6 +380,7 @@ function AuthScreen() {
                       placeholder={t.password}
                       maxLength={72}
                       autoComplete={creating ? "new-password" : "current-password"}
+                      disabled={!hydrated}
                       value={password}
                       onChange={(event) => {
                         setPassword(event.target.value);

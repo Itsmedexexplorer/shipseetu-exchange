@@ -136,61 +136,12 @@ export const emptyProfile: Profile = {
   avatar: "",
 };
 
-/** A saved identity on this device. One person can switch between them. */
-export type Account = {
-  id: string;
-  role: Role;
-  profile: Profile;
-  demo: boolean;
-  createdAt: number;
-};
-
 type Session = {
   language: LangCode | null;
-  role: Role | null;
+  role: Role;
   profile: Profile;
   draft: Draft;
-  accountId: string | null;
 };
-
-export const DEMO_ACCOUNTS: Omit<Account, "createdAt">[] = [
-  {
-    id: "demo-artisan",
-    role: "artisan",
-    demo: true,
-    profile: {
-      name: "Meera Kumbhar",
-      age: "42",
-      location: "Kutch, Gujarat",
-      craft: "Terracotta pottery",
-      avatar: "",
-    },
-  },
-  {
-    id: "demo-buyer",
-    role: "buyer",
-    demo: true,
-    profile: {
-      name: "Ananya Rao",
-      age: "29",
-      location: "Bengaluru, Karnataka",
-      craft: "",
-      avatar: "",
-    },
-  },
-  {
-    id: "demo-org",
-    role: "org",
-    demo: true,
-    profile: {
-      name: "Craft Bazaar Collective",
-      age: "",
-      location: "New Delhi",
-      craft: "Bulk buying for retail stores",
-      avatar: "",
-    },
-  },
-];
 
 type Market = {
   products: Product[];
@@ -200,10 +151,9 @@ type Market = {
 
 const initialSession: Session = {
   language: null,
-  role: null,
+  role: "artisan",
   profile: emptyProfile,
   draft: emptyDraft,
-  accountId: null,
 };
 
 const initialMarket: Market = { products: [], inquiries: [] };
@@ -252,25 +202,14 @@ type Ctx = Session &
     /** Both sides settle on a final price. */
     acceptOffer: (id: string, price: string) => void;
     signOut: () => void;
-    /** Every identity saved on this device. */
-    accounts: Account[];
-    /** Sign in as a saved identity. */
-    useAccount: (id: string) => Account | undefined;
-    /** Start a fresh empty identity with the chosen role. */
-    createAccount: (role: Role, profile?: Profile) => string;
-    /** Load one of the ready-made demo identities. */
-    startDemo: (id: string) => Account | undefined;
-    /** Same person, different side of the market. */
+    /** Change the workspace view without changing the account or profile. */
     switchRole: (role: Role) => void;
-    /** Forget a saved identity on this device. */
-    removeAccount: (id: string) => void;
   };
 
 const StoreContext = createContext<Ctx | null>(null);
 const projectScope = import.meta.env["VITE_SUPABASE_URL"] ?? "local";
 const SESSION_KEY = `exchange.session.v1:${projectScope}`;
 const MARKET_KEY = `exchange.market.v1:${projectScope}`;
-const ACCOUNTS_KEY = `exchange.accounts.v1:${projectScope}`;
 
 function previewKey(key: string) {
   return `${key}.guest`;
@@ -284,10 +223,19 @@ function storeOnDevice(guest: boolean, key: string, data: unknown) {
 export function ShilpProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>(initialSession);
   const [market, setMarket] = useState<Market>(initialMarket);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [ready, setReady] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
   const [guest, setGuest] = useState<boolean | null>(guestPreviewEnabled ? null : false);
+  const [auth, setAuth] = useState<{ id: string | null; restoreLegacy: boolean }>();
+  const [loadedSessionKey, setLoadedSessionKey] = useState<string | null>(null);
+  const signedIn = guest === false && Boolean(auth?.id);
+  const sessionKey =
+    guest === null || (!guest && !auth)
+      ? null
+      : guest
+        ? previewKey(SESSION_KEY)
+        : auth?.id
+          ? `${SESSION_KEY}:${auth.id}`
+          : SESSION_KEY;
+  const ready = sessionKey !== null && loadedSessionKey === sessionKey;
   const [marketStatus, setMarketStatus] = useState<Ctx["marketStatus"]>("loading");
   const refreshMarket = useRef<(() => void) | null>(null);
 
@@ -307,27 +255,38 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!sessionKey) return;
+    try {
+      const storage = guest ? sessionStorage : localStorage;
+      const preferences = JSON.parse(localStorage.getItem(SESSION_KEY) ?? "{}") as Partial<Session>;
+      const cached = storage.getItem(sessionKey);
+      const saved = cached
+        ? (JSON.parse(cached) as Partial<Session>)
+        : auth?.restoreLegacy && auth.id && !guest
+          ? preferences
+          : {};
+      const role =
+        saved.role === "buyer" || saved.role === "org" ? saved.role : initialSession.role;
+      setSession({
+        language: saved.language ?? preferences.language ?? null,
+        role: sessionKey === SESSION_KEY ? initialSession.role : role,
+        profile: sessionKey === SESSION_KEY ? emptyProfile : { ...emptyProfile, ...saved.profile },
+        draft: sessionKey === SESSION_KEY ? emptyDraft : { ...emptyDraft, ...saved.draft },
+      });
+      if (!guest && auth?.id) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ language: preferences.language }));
+      }
+    } catch {
+      setSession(initialSession);
+    }
+    setLoadedSessionKey(sessionKey);
+  }, [auth, guest, sessionKey]);
+
+  useEffect(() => {
     if (guest === null) return;
     try {
       const storage = guest ? sessionStorage : localStorage;
-      const sessionKey = guest ? previewKey(SESSION_KEY) : SESSION_KEY;
       const marketKey = guest ? previewKey(MARKET_KEY) : MARKET_KEY;
-      const accountsKey = guest ? previewKey(ACCOUNTS_KEY) : ACCOUNTS_KEY;
-      const cachedSession = storage.getItem(sessionKey);
-      if (cachedSession) {
-        const parsed = JSON.parse(cachedSession) as Session;
-        setSession({
-          ...initialSession,
-          ...parsed,
-          profile: { ...emptyProfile, ...(parsed.profile ?? {}) },
-        });
-      } else if (guest) {
-        const preferences = JSON.parse(
-          localStorage.getItem(SESSION_KEY) ?? "{}",
-        ) as Partial<Session>;
-        setSession({ ...initialSession, language: preferences.language ?? null });
-      }
-
       const cachedMarket = storage.getItem(marketKey);
       if (cachedMarket) {
         const cached = JSON.parse(cachedMarket) as Partial<Market>;
@@ -346,12 +305,9 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           );
         }
       }
-      const cachedAccounts = storage.getItem(accountsKey);
-      if (cachedAccounts) setAccounts(JSON.parse(cachedAccounts) as Account[]);
     } catch {
       /* Ignore unavailable or corrupted browser storage. */
     }
-    setReady(true);
   }, [guest]);
 
   useEffect(() => {
@@ -385,7 +341,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
     const authSubscription = guest
       ? null
       : supabase.auth.onAuthStateChange((event, session) => {
-          const nextUserId = session?.user.id ?? null;
+          const nextUserId = session?.user && !session.user.is_anonymous ? session.user.id : null;
           if (nextUserId === userId) {
             if (event === "SIGNED_IN")
               queueMicrotask(() => {
@@ -394,7 +350,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
             return;
           }
           userId = nextUserId;
-          setSignedIn(Boolean(nextUserId));
+          setAuth({ id: nextUserId, restoreLegacy: event === "INITIAL_SESSION" });
           ++request;
           setMarket((previous) => ({
             products: previous.products.filter((product) => product.status !== "draft"),
@@ -425,13 +381,18 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
   }, [guest]);
 
   useEffect(() => {
-    if (!ready || guest === null) return;
+    if (!ready || !sessionKey) return;
     try {
-      storeOnDevice(guest, SESSION_KEY, session);
+      const preferences = { language: session.language };
+      if (guest) sessionStorage.setItem(sessionKey, JSON.stringify(session));
+      else {
+        if (signedIn) localStorage.setItem(sessionKey, JSON.stringify(session));
+        localStorage.setItem(SESSION_KEY, JSON.stringify(preferences));
+      }
     } catch {
       /* Storage unavailable. */
     }
-  }, [session, ready, guest]);
+  }, [session, ready, guest, sessionKey, signedIn]);
 
   useEffect(() => {
     if (!ready || guest === null) return;
@@ -455,62 +416,31 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
   }, [market, ready, guest]);
 
   useEffect(() => {
-    if (!ready || guest === null) return;
-    try {
-      storeOnDevice(guest, ACCOUNTS_KEY, accounts);
-    } catch {
-      /* Storage unavailable. */
-    }
-  }, [accounts, ready, guest]);
-
-  useEffect(() => {
     document.documentElement.lang = session.language ?? "en";
   }, [session.language]);
 
-  // Keep the saved identity in step with edits made while signed in.
-  useEffect(() => {
-    if (!ready || !session.accountId || !session.role) return;
-    setAccounts((list) =>
-      list.map((a) =>
-        a.id === session.accountId
-          ? { ...a, role: session.role as Role, profile: session.profile }
-          : a,
-      ),
-    );
-  }, [ready, session.accountId, session.role, session.profile]);
-
   const value = useMemo<Ctx>(() => {
-    const me = session.profile.name.trim().toLowerCase();
-    const owned = market.ownedProductIds ? new Set(market.ownedProductIds) : null;
-    const myProducts = market.products.filter((product) =>
-      guest
-        ? Boolean(owned?.has(product.id))
-        : signedIn &&
-          (owned
-            ? owned.has(product.id)
-            : product.status !== "draft" &&
-              Boolean(me) &&
-              (product.seller?.name ?? "").trim().toLowerCase() === me),
+    const owned = new Set(market.ownedProductIds);
+    const myProducts = market.products.filter(
+      (product) => (guest || signedIn) && owned.has(product.id),
     );
+    const visibleInquiries = guest || (signedIn && market.ownedProductIds) ? market.inquiries : [];
 
     return {
-      ...session,
+      ...(ready ? session : initialSession),
       ...market,
-      accounts,
       ready,
       signedIn: signedIn || guest === true,
       guestPreview: guest === true,
       marketStatus,
       retryMarket: () => refreshMarket.current?.(),
-      artisanName: session.profile.name || "Friend",
+      artisanName: (ready && session.profile.name) || "Friend",
       myProducts,
       marketProducts: market.products.filter(
         (p) => p.status === "published" || p.status === "soldout",
       ),
-      receivedInquiries: market.inquiries.filter(
-        (i) => !me || i.sellerName.trim().toLowerCase() === me,
-      ),
-      sentInquiries: market.inquiries.filter((i) => !!me && i.buyer.trim().toLowerCase() === me),
+      receivedInquiries: visibleInquiries.filter((i) => owned.has(i.productId)),
+      sentInquiries: visibleInquiries.filter((i) => !owned.has(i.productId)),
       set: (patch) => setSession((s) => ({ ...s, ...patch })),
       setProfile: (patch) => setSession((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
       patchDraft: (patch) => setSession((s) => ({ ...s, draft: { ...s.draft, ...patch } })),
@@ -596,65 +526,15 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       signOut: () => {
         try {
           if (guest) {
-            for (const key of [SESSION_KEY, MARKET_KEY, ACCOUNTS_KEY])
-              sessionStorage.removeItem(previewKey(key));
-            setReady(false);
-          } else {
-            localStorage.removeItem(SESSION_KEY);
+            for (const key of [SESSION_KEY, MARKET_KEY]) sessionStorage.removeItem(previewKey(key));
+            setLoadedSessionKey(null);
           }
         } catch {
           /* storage unavailable */
         }
-        setSession((s) => ({ ...initialSession, language: s.language }));
-      },
-      useAccount: (id) => {
-        const acc = accounts.find((a) => a.id === id);
-        if (acc)
-          setSession((s) => ({
-            ...s,
-            accountId: acc.id,
-            role: acc.role,
-            profile: { ...emptyProfile, ...acc.profile },
-            draft: emptyDraft,
-          }));
-        return acc;
-      },
-      createAccount: (role, profile) => {
-        const id = `a${Date.now()}`;
-        const p = { ...emptyProfile, ...(profile ?? {}) };
-        setAccounts((list) => [
-          ...list,
-          { id, role, profile: p, demo: false, createdAt: Date.now() },
-        ]);
-        setSession((s) => ({
-          ...s,
-          accountId: id,
-          role,
-          profile: p,
-          draft: profile ? s.draft : emptyDraft,
-        }));
-        return id;
-      },
-      startDemo: (id) => {
-        const seed = DEMO_ACCOUNTS.find((d) => d.id === id);
-        if (!seed) return undefined;
-        const existing = accounts.find((a) => a.id === id);
-        const acc: Account = existing ?? { ...seed, createdAt: Date.now() };
-        if (!existing) setAccounts((list) => [...list, acc]);
-        setSession((s) => ({
-          ...s,
-          accountId: acc.id,
-          role: acc.role,
-          profile: { ...emptyProfile, ...acc.profile },
-          draft: emptyDraft,
-        }));
-        return acc;
+        if (guest) setSession((s) => ({ ...initialSession, language: s.language }));
       },
       switchRole: (role) => setSession((s) => ({ ...s, role })),
-      removeAccount: (id) => {
-        setAccounts((list) => list.filter((a) => a.id !== id));
-        setSession((s) => (s.accountId === id ? { ...initialSession, language: s.language } : s));
-      },
       setProductStatus: (id, status) => {
         setMarket((m) => ({
           ...m,
@@ -704,7 +584,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           });
       },
     };
-  }, [session, market, accounts, ready, signedIn, marketStatus, guest]);
+  }, [session, market, ready, signedIn, marketStatus, guest]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

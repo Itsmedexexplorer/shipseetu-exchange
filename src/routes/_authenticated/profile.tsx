@@ -8,7 +8,6 @@ import {
   MessagesSquare,
   PackageOpen,
   PencilLine,
-  UsersRound,
 } from "lucide-react";
 import { AvatarPicker } from "@/components/shilp/AvatarPicker";
 import { BottomNav } from "@/components/shilp/BottomNav";
@@ -21,12 +20,11 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfileScreen() {
-  const { profile, setProfile, myProducts, sentInquiries, role, switchRole } = useShilp();
+  const { profile, setProfile, myProducts, sentInquiries, role, ready, switchRole } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const isBuyer = role === "buyer" || role === "org";
   const rows = [
-    { Icon: UsersRound, key: "accounts.switch", to: "/accounts" },
     isBuyer
       ? { Icon: Compass, key: "nav.explore", to: "/market" }
       : { Icon: PackageOpen, key: "studio.inventory", to: "/catalog" },
@@ -38,7 +36,7 @@ function ProfileScreen() {
 
   const subtitle = [
     profile.location,
-    profile.craft || (role ? t(`role.${role}`) : ""),
+    profile.craft,
     profile.age ? `${profile.age} ${t("profile.years")}` : "",
     isBuyer
       ? `${sentInquiries.length} ${t("profile.sent")}`
@@ -81,7 +79,7 @@ function ProfileScreen() {
         </div>
       </div>
 
-      <fieldset className="mt-5">
+      <fieldset className="mt-5" disabled={!ready}>
         <legend className="mb-2 font-semibold">{t("accounts.roleTitle")}</legend>
         <div className="grid grid-cols-3 gap-1 rounded-[1.15rem] border border-forest/15 bg-white/65 p-1">
           {(["artisan", "buyer", "org"] as const).map((item) => (
@@ -95,7 +93,7 @@ function ProfileScreen() {
               }}
               className={`press min-h-11 rounded-xl px-1.5 text-sm font-semibold ${role === item ? "bg-forest text-ivory" : "text-forest"}`}
             >
-              {t(`role.${item}`)}
+              {t(`accounts.view.${item}`)}
             </button>
           ))}
         </div>

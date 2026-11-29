@@ -51,7 +51,7 @@ export const Route = createFileRoute("/market")({
 });
 
 function MarketScreen() {
-  const { marketProducts, marketStatus, retryMarket, role, signedIn, accountId } = useShilp();
+  const { marketProducts, marketStatus, retryMarket, role, signedIn, switchRole } = useShilp();
   const t = useT();
   const navigate = Route.useNavigate();
   const { q = "", craft = "", place = "", maxPrice = 0, sort = "new" } = Route.useSearch();
@@ -109,7 +109,7 @@ function MarketScreen() {
     Number(sort !== "new");
   const clearFilters = () => changeSearch({ craft: "", place: "", maxPrice: 0, sort: "new" });
   const chooseCraft = (value: string) => changeSearch({ craft: value });
-  const studioReady = signedIn && role === "artisan" && accountId;
+  const studioReady = signedIn && role === "artisan";
   const isLoading = marketStatus === "loading" && marketProducts.length === 0;
   const isUnavailable = marketStatus === "unavailable" && marketProducts.length === 0;
 
@@ -133,8 +133,8 @@ function MarketScreen() {
               </Link>
             ) : (
               <Link
-                to="/setup"
-                search={{ as: "artisan", from: "market" }}
+                to="/home"
+                onClick={() => switchRole("artisan")}
                 className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/35 px-3.5 text-sm font-bold"
               >
                 <AudioLines size={17} strokeWidth={1.8} aria-hidden="true" /> {t("market.sell")}

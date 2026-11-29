@@ -5,19 +5,13 @@ import { AvatarPicker } from "@/components/shilp/AvatarPicker";
 import { JourneyScreen } from "@/components/shilp/JourneyScreen";
 import { Btn, Field } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
-import { emptyProfile, useShilp, type Profile, type Role } from "@/lib/shilp-store";
+import { useShilp, type Profile } from "@/lib/shilp-store";
 import { isAge, LIMITS } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/setup")({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { as?: Role; add?: true; from?: "market" | "profile" } => {
-    const role = search["as"];
-    const as = role === "artisan" || role === "buyer" || role === "org" ? role : undefined;
+  validateSearch: (search: Record<string, unknown>): { from?: "market" | "profile" } => {
     const from = search["from"];
     return {
-      ...(as ? { as } : {}),
-      ...(search["add"] === true ? { add: true } : {}),
       ...(from === "market" || from === "profile" ? { from } : {}),
     };
   },
@@ -26,18 +20,13 @@ export const Route = createFileRoute("/_authenticated/setup")({
 });
 
 function SetupScreen() {
-  const { as, add, from } = Route.useSearch();
-  const { profile, setProfile, role, accountId, createAccount, ready } = useShilp();
+  const { from } = Route.useSearch();
+  const { profile, setProfile, ready } = useShilp();
   const hydrated = useHydrated();
   const [changes, setChanges] = useState<Partial<Profile>>({});
   const t = useT();
   const navigate = useNavigate();
-  const selected = as ?? role ?? "artisan";
-  const creating = add || !accountId || role !== selected;
-  const details = {
-    ...(creating && (add || role !== selected) ? emptyProfile : profile),
-    ...changes,
-  };
+  const details = { ...profile, ...changes };
   const update = (patch: Partial<Profile>) => setChanges((previous) => ({ ...previous, ...patch }));
   const ageOk = isAge(details.age);
   const formReady = ready && hydrated;
@@ -46,26 +35,20 @@ function SetupScreen() {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!formReady || !valid) return;
-    const next = { ...details, name: details.name.trim() };
-    if (creating) createAccount(selected, next);
-    else setProfile(next);
+    setProfile({ ...details, name: details.name.trim() });
     void navigate({
-      to: from === "profile" ? "/profile" : selected === "artisan" ? "/home" : "/market",
+      to: from === "market" ? "/market" : from === "profile" ? "/profile" : "/home",
       replace: true,
     });
   };
 
   return (
     <JourneyScreen
-      back={from === "market" ? "/market" : from === "profile" ? "/profile" : "/role"}
+      back={from === "market" ? "/market" : "/profile"}
       title={t("journey.profileTitle")}
       footer={
         <Btn type="submit" form="new-profile" disabled={!formReady || !valid} variant="forest">
-          {from === "profile"
-            ? t("journey.saveProfile")
-            : selected === "artisan"
-              ? t("journey.openStudio")
-              : t("journey.browse")}
+          {t(from ? "journey.saveProfile" : "journey.openStudio")}
           <ArrowRight size={18} aria-hidden="true" />
         </Btn>
       }
@@ -88,15 +71,13 @@ function SetupScreen() {
             value={details.location}
             onChange={(event) => update({ location: event.target.value })}
           />
-          {selected !== "buyer" ? (
-            <Field
-              label={t("setup.craft")}
-              placeholder={t("setup.craftPh")}
-              maxLength={LIMITS.craft}
-              value={details.craft}
-              onChange={(event) => update({ craft: event.target.value })}
-            />
-          ) : null}
+          <Field
+            label={t("setup.craft")}
+            placeholder={t("setup.craftPh")}
+            maxLength={LIMITS.craft}
+            value={details.craft}
+            onChange={(event) => update({ craft: event.target.value })}
+          />
           <details className="rounded-2xl border border-forest/15 bg-white/45 px-4">
             <summary className="list-item min-h-12 cursor-pointer py-3 font-semibold marker:text-forest/75">
               {t("journey.optionalDetails")}

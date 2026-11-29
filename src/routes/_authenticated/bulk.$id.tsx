@@ -93,7 +93,7 @@ function BulkScreen() {
             ) : null}
             <Btn
               variant={form.unit.replace(/[^\d]/g, "") ? "outline" : "primary"}
-              onClick={() => navigate({ to: "/orders" })}
+              onClick={() => navigate({ to: "/orders", search: { view: "sent" } })}
             >
               {t("bulk.seeOrders")}
             </Btn>

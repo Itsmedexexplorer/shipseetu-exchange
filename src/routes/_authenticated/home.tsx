@@ -7,7 +7,6 @@ import {
   IndianRupee,
   PackageOpen,
 } from "lucide-react";
-import { useEffect } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { Empty, StatusChip } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
@@ -26,15 +25,9 @@ const shortcuts = [
 ] as const;
 
 function HomeScreen() {
-  const { artisanName, myProducts, resetDraft, role, ready } = useShilp();
+  const { artisanName, myProducts, resetDraft } = useShilp();
   const t = useT();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (ready && (role === "buyer" || role === "org")) {
-      void navigate({ to: "/market", replace: true });
-    }
-  }, [ready, role, navigate]);
 
   const record = () => {
     resetDraft();

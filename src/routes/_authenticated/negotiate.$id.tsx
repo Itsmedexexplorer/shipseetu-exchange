@@ -38,15 +38,24 @@ export const Route = createFileRoute("/_authenticated/negotiate/$id")({
 
 function NegotiateScreen() {
   const { id } = Route.useParams();
-  const { inquiries, products, role, language, draft, addOffer, acceptOffer, guestPreview } =
-    useShilp();
+  const {
+    receivedInquiries,
+    sentInquiries,
+    products,
+    language,
+    draft,
+    addOffer,
+    acceptOffer,
+    guestPreview,
+  } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const runCoach = useServerFn(negotiate);
 
-  const inquiry = inquiries.find((i) => i.id === id);
+  const received = receivedInquiries.find((i) => i.id === id);
+  const inquiry = received ?? sentInquiries.find((i) => i.id === id);
   const product = products.find((p) => p.id === inquiry?.productId);
-  const isArtisan = role === "artisan";
+  const isArtisan = Boolean(received);
 
   const [note, setNote] = useState("");
   const [price, setPrice] = useState("");

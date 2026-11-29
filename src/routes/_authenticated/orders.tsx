@@ -7,6 +7,8 @@ import { useT } from "@/lib/i18n";
 import { rupees, useShilp, type Inquiry } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/orders")({
+  validateSearch: (search: Record<string, unknown>) =>
+    search["view"] === "sent" || search["view"] === "received" ? { view: search["view"] } : {},
   head: () => ({
     meta: [
       { title: "Orders & Inquiries — ShipSeetu Exchange" },
@@ -30,7 +32,8 @@ const tabs: { key: Inquiry["status"]; label: string }[] = [
 function OrdersScreen() {
   const { receivedInquiries, sentInquiries, setInquiryStatus, role } = useShilp();
   const t = useT();
-  const isBuyer = role === "buyer" || role === "org";
+  const { view } = Route.useSearch();
+  const isBuyer = view ? view === "sent" : role !== "artisan";
   const [tab, setTab] = useState<Inquiry["status"]>("new");
 
   const source = isBuyer ? sentInquiries : receivedInquiries;
@@ -45,8 +48,26 @@ function OrdersScreen() {
         <h1 className="text-[clamp(2rem,7vw,3rem)] font-bold text-forest">
           {isBuyer ? t("orders.sentTitle") : t("orders.title")}
         </h1>
+        <div className="mt-2 flex flex-wrap gap-3 text-sm font-semibold">
+          <Link
+            to="/orders"
+            search={{ view: "received" }}
+            aria-current={!isBuyer ? "page" : undefined}
+            className={`press inline-flex min-h-11 items-center ${!isBuyer ? "underline underline-offset-4" : "text-forest/75"}`}
+          >
+            {t("orders.received")}
+          </Link>
+          <Link
+            to="/orders"
+            search={{ view: "sent" }}
+            aria-current={isBuyer ? "page" : undefined}
+            className={`press inline-flex min-h-11 items-center ${isBuyer ? "underline underline-offset-4" : "text-forest/75"}`}
+          >
+            {t("orders.sent")}
+          </Link>
+        </div>
         {isBuyer ? null : (
-          <div className="mt-5 flex gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {tabs.map((tb) => (
               <button
                 key={tb.key}

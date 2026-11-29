@@ -17,7 +17,7 @@ export const Route = createFileRoute("/language")({
 
 function LanguageScreen() {
   const { from } = Route.useSearch();
-  const { language, set } = useShilp();
+  const { language, signedIn, set } = useShilp();
   const hydrated = useHydrated();
   const t = useT();
   const navigate = useNavigate();
@@ -33,7 +33,14 @@ function LanguageScreen() {
           disabled={!hydrated || !language}
           onClick={() =>
             void navigate({
-              to: from === "market" ? "/market" : from === "profile" ? "/profile" : "/role",
+              to:
+                from === "profile"
+                  ? "/profile"
+                  : from === "market"
+                    ? "/market"
+                    : signedIn
+                      ? "/home"
+                      : "/auth",
             })
           }
         >

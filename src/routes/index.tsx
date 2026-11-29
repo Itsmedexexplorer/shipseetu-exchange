@@ -11,7 +11,8 @@ export const Route = createFileRoute("/")({
       { title: "ShipSeetu Exchange — Sell Your Craft Online" },
       {
         name: "description",
-        content: "ShipSeetu Exchange helps Indian artisans list their crafts and reach buyers in minutes.",
+        content:
+          "ShipSeetu Exchange helps Indian artisans list their crafts and reach buyers in minutes.",
       },
       { property: "og:title", content: "ShipSeetu Exchange" },
       {
@@ -30,10 +31,14 @@ export const Route = createFileRoute("/")({
 function Splash() {
   const { ready, language, role, signedIn } = useShilp();
   const t = useT();
-  const returning = ready && !!language && !!role;
+  const returning = ready && !!language;
 
   const hindi = language === "hi";
-  const destination = returning ? (role === "artisan" ? "/home" : "/market") : "/onboarding";
+  const destination = returning
+    ? signedIn && role === "artisan"
+      ? "/home"
+      : "/market"
+    : "/onboarding";
 
   return (
     <main className="shilp-splash relative grid min-h-dvh grid-rows-[1fr_auto] bg-forest-deep text-ivory">
@@ -54,7 +59,9 @@ function Splash() {
           fetchPriority="high"
           className="h-22 w-22 object-contain"
         />
-        <h1 className="mt-5 font-brand text-[clamp(3.35rem,10vw,6rem)] leading-[.96]">ShipSeetu Exchange</h1>
+        <h1 className="mt-5 font-brand text-[clamp(3.35rem,10vw,6rem)] leading-[.96]">
+          ShipSeetu Exchange
+        </h1>
         <p className="mt-3 text-lg text-ivory/75">
           {hindi ? "आपका शिल्प, ऑनलाइन।" : "Your craft, online."}
         </p>
@@ -78,12 +85,6 @@ function Splash() {
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 text-sm text-ivory/85">
           <Link to="/language" className="flex min-h-11 items-center underline underline-offset-4">
             {hindi ? "भाषा" : "Language"}
-          </Link>
-          <Link
-            to="/accounts"
-            className="flex min-h-11 items-center underline underline-offset-4 desktop:hidden"
-          >
-            {t("splash.demo")}
           </Link>
           <Link
             to="/market"
