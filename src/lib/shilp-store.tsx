@@ -16,7 +16,10 @@ import {
   patchInquiry,
   patchProductStatus,
   saveInquiry,
+  saveInquiryReply,
   saveProduct,
+  saveProductStock,
+  sendExchangeOffer,
   subscribeMarket,
 } from "@/lib/market-sync";
 
@@ -31,6 +34,7 @@ export type Costs = {
 };
 
 export type Draft = {
+  stockCount?: number | null;
   listingId: string | null;
   photoId: string | null;
   photo: string | null;
@@ -58,6 +62,7 @@ export type Profile = {
 };
 
 export type Product = {
+  stockCount?: number | null;
   id: string;
   title: string;
   description: string;
@@ -74,11 +79,14 @@ export type Product = {
 };
 
 export type Offer = {
+  id?: string;
   by: "buyer" | "artisan";
   price: string;
   note: string;
   at: number;
 };
+
+export type InquiryReply = { id: string; text: string; at: number };
 
 export type Inquiry = {
   id: string;
@@ -100,6 +108,7 @@ export type Inquiry = {
   /** Final price both sides settled on. */
   agreedPrice: string;
   offers: Offer[];
+  replies?: InquiryReply[];
   /** A single buyer request, or an organisation's bulk order. */
   kind: "single" | "bulk";
   /** Organisation placing the bulk order. */
@@ -126,6 +135,7 @@ export const emptyDraft: Draft = {
   craft: "",
   costs: { material: "", labour: "", other: "", days: "" },
   price: "",
+  stockCount: null,
 };
 
 export const emptyProfile: Profile = {
@@ -231,6 +241,11 @@ type Ctx = Session &
     publishDraft: (status?: Product["status"]) => Promise<Product>;
     /** Mark a listing available again or out of stock. */
     setProductStatus: (id: string, status: Product["status"]) => void;
+    setProductStock: (
+      product: Product,
+      status: "published" | "soldout",
+      count: number | null,
+    ) => Promise<void>;
     /** Remove a listing for good. */
     deleteProduct: (id: string) => void;
     addInquiry: (
@@ -247,8 +262,13 @@ type Ctx = Session &
     ) => string;
 
     setInquiryStatus: (id: string, status: Inquiry["status"]) => void;
+    replyToInquiry: (id: string, requestId: string, text: string) => Promise<void>;
     /** Put a new price on the table from either side. */
-    addOffer: (id: string, offer: Omit<Offer, "at">) => void;
+    addOffer: (
+      id: string,
+      offer: Omit<Offer, "at" | "id"> & { id: string },
+      expectedCount: number,
+    ) => Promise<void>;
     /** Both sides settle on a final price. */
     acceptOffer: (id: string, price: string) => void;
     signOut: () => void;
@@ -539,7 +559,8 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
               ? listingPhotoUrl(d.photoId, d.enhanced ? "studio" : "original")
               : "",
           price: d.price || "0",
-          status,
+          stockCount: d.stockCount ?? null,
+          status: status === "published" && d.stockCount === 0 ? "soldout" : status,
           category: d.category,
           material: d.material,
           craft: d.craft,
@@ -578,6 +599,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           status: offerPrice ? "negotiating" : "new",
           offerPrice,
           agreedPrice: "",
+          replies: [],
           kind: i.kind ?? "single",
           orgName: i.orgName ?? "",
           deadline: i.deadline ?? "",
@@ -662,9 +684,46 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       setProductStatus: (id, status) => {
         setMarket((m) => ({
           ...m,
-          products: m.products.map((p) => (p.id === id ? { ...p, status } : p)),
+          products: m.products.map((p) =>
+            p.id === id
+              ? {
+                  ...p,
+                  status,
+                  stockCount:
+                    status === "soldout" && p.stockCount != null
+                      ? 0
+                      : status === "published" && p.stockCount === 0
+                        ? null
+                        : (p.stockCount ?? null),
+                }
+              : p,
+          ),
         }));
         if (signedIn && !guest) void patchProductStatus(id, status);
+      },
+      setProductStock: async (product, status, count) => {
+        const current = myProducts.find((item) => item.id === product.id);
+        if (
+          !current ||
+          current.status !== product.status ||
+          (current.stockCount ?? null) !== (product.stockCount ?? null)
+        ) {
+          throw new Error("Stock changed. Reopen this listing’s stock controls and try again.");
+        }
+        if (!guest) {
+          if (!signedIn) throw new Error("Sign in to update stock.");
+          await saveProductStock(product, status, count);
+        }
+        setMarket((m) => ({
+          ...m,
+          products: m.products.map((p) =>
+            p.id === product.id &&
+            p.status === product.status &&
+            (p.stockCount ?? null) === (product.stockCount ?? null)
+              ? { ...p, status, stockCount: count }
+              : p,
+          ),
+        }));
       },
       deleteProduct: (id) => {
         setMarket((m) => ({
@@ -680,18 +739,46 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }));
         if (signedIn && !guest) void patchInquiry(id, { status });
       },
-      addOffer: (id, offer) => {
-        const current = market.inquiries.find((x) => x.id === id);
-        const offers = [...(current?.offers ?? []), { ...offer, at: Date.now() }];
-        const status: Inquiry["status"] =
-          current?.status === "accepted" ? "accepted" : "negotiating";
+      replyToInquiry: async (id, requestId, text) => {
+        if (!guest && !signedIn) throw new Error("Sign in to reply.");
+        const reply = guest
+          ? { id: requestId, text, at: Date.now() }
+          : await saveInquiryReply(id, requestId, text);
         setMarket((m) => ({
           ...m,
-          inquiries: m.inquiries.map((x) =>
-            x.id === id ? { ...x, offerPrice: offer.price, status, offers } : x,
+          inquiries: m.inquiries.map((item) =>
+            item.id === id && !item.replies?.some((entry) => entry.id === reply.id)
+              ? { ...item, replies: [...(item.replies ?? []), reply].sort((a, b) => a.at - b.at) }
+              : item,
           ),
         }));
-        if (signedIn && !guest) void patchInquiry(id, { offerPrice: offer.price, status, offers });
+      },
+      addOffer: async (id, offer, expectedCount) => {
+        const current = market.inquiries.find((x) => x.id === id);
+        if (!current || (!guest && !signedIn)) throw new Error("This inquiry is unavailable.");
+        if (
+          guest &&
+          ((current.offers ?? []).length !== expectedCount ||
+            current.offers?.at(-1)?.by === offer.by)
+        )
+          throw new Error("The offer changed. Review the latest price.");
+        const saved = guest
+          ? { ...offer, at: Date.now() }
+          : await sendExchangeOffer(id, offer, expectedCount);
+        setMarket((m) => ({
+          ...m,
+          inquiries: m.inquiries.map((x) => {
+            if (x.id !== id || x.offers?.some((entry) => entry.id === saved.id)) return x;
+            const offers = [...(x.offers ?? []), saved].sort((a, b) => a.at - b.at);
+            if (x.status === "accepted" || x.status === "completed") return { ...x, offers };
+            return {
+              ...x,
+              offerPrice: offers.at(-1)?.price ?? offer.price,
+              status: "negotiating",
+              offers,
+            };
+          }),
+        }));
       },
       acceptOffer: (id, price) => {
         setMarket((m) => ({

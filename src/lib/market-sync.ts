@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Inquiry, Product } from "@/lib/shilp-store";
+import type { Inquiry, InquiryReply, Offer, Product } from "@/lib/shilp-store";
 
 /** Keep photos small enough to travel between phones quickly. */
 export function shrinkDataUrl(src: string, max = 1100): Promise<string> {
@@ -37,6 +37,7 @@ export function rowToProduct(r: Row): Product {
     description: str(r["description"]),
     image: str(r["image"]),
     price: str(r["price"], "0"),
+    stockCount: typeof r["stock_count"] === "number" ? r["stock_count"] : null,
     status: (str(r["status"], "published") as Product["status"]) ?? "published",
     category: str(r["category"]),
     material: str(r["material"]),
@@ -66,6 +67,7 @@ export function rowToInquiry(r: Row): Inquiry {
     offerPrice: str(r["offer_price"]),
     agreedPrice: str(r["agreed_price"]),
     offers: Array.isArray(r["offers"]) ? (r["offers"] as Inquiry["offers"]) : [],
+    replies: Array.isArray(r["replies"]) ? (r["replies"] as InquiryReply[]) : [],
     kind: (str(r["kind"], "single") as Inquiry["kind"]) ?? "single",
     orgName: str(r["org_name"]),
     deadline: str(r["deadline"]),
@@ -92,6 +94,7 @@ function inquiryToRow(i: Inquiry) {
     offer_price: i.offerPrice,
     agreed_price: i.agreedPrice,
     offers: i.offers,
+    replies: i.replies ?? [],
     kind: i.kind,
     org_name: i.orgName,
     deadline: i.deadline,
@@ -139,6 +142,7 @@ export async function saveProduct(product: Product) {
       description: product.description,
       image: product.image,
       price: product.price,
+      stock_count: product.stockCount ?? null,
       status: product.status,
       category: product.category,
       material: product.material,
@@ -179,6 +183,7 @@ export async function patchInquiry(id: string, patch: Partial<Inquiry>) {
     offerPrice: "offer_price",
     agreedPrice: "agreed_price",
     offers: "offers",
+    replies: "replies",
     kind: "kind",
     orgName: "org_name",
     deadline: "deadline",
@@ -194,6 +199,49 @@ export async function patchInquiry(id: string, patch: Partial<Inquiry>) {
 /** Flip a listing between available and out of stock. */
 export async function patchProductStatus(id: string, status: Product["status"]) {
   await anyDb.rpc("set_product_status", { pid: id, s: status });
+}
+
+export async function saveProductStock(
+  product: Product,
+  status: "published" | "soldout",
+  count: number | null,
+) {
+  const { error } = await supabase.rpc("set_product_stock", {
+    pid: product.id,
+    expected_status: product.status,
+    expected_count: product.stockCount ?? null,
+    next_status: status,
+    next_count: count,
+  });
+  if (error) throw new Error("Couldn’t save stock. Refresh the listing and try again.");
+}
+
+export async function saveInquiryReply(id: string, requestId: string, text: string) {
+  const { data, error } = await supabase.rpc("reply_to_inquiry", {
+    iid: id,
+    request_id: requestId,
+    message: text,
+  });
+  if (error || !data) throw new Error("Couldn’t send this reply. Try again.");
+  return data as InquiryReply;
+}
+
+export async function sendExchangeOffer(
+  id: string,
+  offer: Omit<Offer, "at" | "id"> & { id: string },
+  expectedCount: number,
+) {
+  const { data, error } = await supabase.rpc("send_exchange_offer", {
+    iid: id,
+    request_id: offer.id,
+    side: offer.by,
+    amount: offer.price,
+    message: offer.note,
+    expected_count: expectedCount,
+  });
+  if (error || !data)
+    throw new Error("Couldn’t send this offer. Check the latest offer and try again.");
+  return data as Offer;
 }
 
 /** Remove a listing everywhere. */
