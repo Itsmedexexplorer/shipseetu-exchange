@@ -27,6 +27,11 @@
   --color-charcoal: oklch(0.24 0.012 60);
   --color-sage: oklch(0.74 0.035 150);
   --color-saffron: oklch(0.82 0.14 82);
+  --color-surface: oklch(1 0 0);
+  --color-on-clay: oklch(1 0 0);
+  --color-on-saffron: oklch(0.24 0.012 60);
+  --color-splash: oklch(0.256 0.043 169);
+  --color-splash-ink: oklch(0.968 0.014 85);
 }
 
 
@@ -88,6 +93,7 @@
 }
 
 :root {
+  color-scheme: light;
   --shilp-sans: "Anek Latin Variable", "Anek Devanagari Variable", "Anek Tamil Variable",
     "Anek Kannada Variable", "Anek Telugu Variable", system-ui, sans-serif;
   --shilp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -128,38 +134,53 @@
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
+  color-scheme: dark;
+  --color-forest: oklch(0.898 0.036 146);
+  --color-forest-deep: oklch(0.834 0.055 149);
+  --color-forest-soft: oklch(0.69 0.045 149);
+  --color-terracotta: oklch(0.77 0.11 51);
+  --color-terracotta-deep: oklch(0.81 0.101 52);
+  --color-ivory: oklch(0.244 0.019 153);
+  --color-sand: oklch(0.312 0.026 92);
+  --color-patina: oklch(0.309 0.033 153);
+  --color-charcoal: oklch(0.936 0.014 87);
+  --color-sage: oklch(0.72 0.063 148);
+  --color-surface: oklch(0.302 0.024 153);
+  --color-on-clay: oklch(0.219 0.037 42);
+  --color-splash: oklch(0.186 0.024 162);
+
+  --background: var(--color-ivory);
+  --foreground: var(--color-charcoal);
+  --card: var(--color-surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-forest);
+  --primary: var(--color-terracotta);
+  --primary-foreground: var(--color-on-clay);
+  --secondary: var(--color-patina);
+  --secondary-foreground: var(--color-forest);
+  --muted: var(--color-sand);
+  --muted-foreground: oklch(0.77 0.03 103);
+  --accent: oklch(0.38 0.043 153);
+  --accent-foreground: var(--color-forest);
+  --destructive: oklch(0.766 0.139 28);
+  --destructive-foreground: var(--background);
+  --border: oklch(0.43 0.022 152);
+  --input: oklch(0.49 0.024 152);
+  --ring: var(--color-forest-deep);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--color-forest);
+  --sidebar-primary: var(--color-forest-deep);
+  --sidebar-primary-foreground: var(--background);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {
@@ -173,7 +194,7 @@
   }
 }
 
-/* --- SHILPSETU craft layer --- */
+/* --- ShilpSetu craft layer --- */
 @utility paper-grain {
   position: relative;
 }

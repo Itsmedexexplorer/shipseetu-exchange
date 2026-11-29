@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/setup")({
       ...(from === "market" || from === "profile" ? { from } : {}),
     };
   },
-  head: () => ({ meta: [{ title: "Your profile · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Your profile · ShilpSetu" }] }),
   component: SetupScreen,
 });
 
@@ -97,7 +97,7 @@ function SetupScreen() {
               onChange={(event) => update({ craft: event.target.value })}
             />
           ) : null}
-          <details className="rounded-2xl border border-forest/15 bg-white/45 px-4">
+          <details className="rounded-2xl border border-forest/15 bg-surface/45 px-4">
             <summary className="list-item min-h-12 cursor-pointer py-3 font-semibold marker:text-forest/75">
               {t("journey.optionalDetails")}
             </summary>

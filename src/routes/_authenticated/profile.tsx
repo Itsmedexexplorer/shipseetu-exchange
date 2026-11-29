@@ -11,12 +11,13 @@ import {
   UsersRound,
 } from "lucide-react";
 import { AvatarPicker } from "@/components/shilp/AvatarPicker";
+import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/profile")({
-  head: () => ({ meta: [{ title: "Your profile · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Your profile · ShilpSetu" }] }),
   component: ProfileScreen,
 });
 
@@ -83,7 +84,7 @@ function ProfileScreen() {
 
       <fieldset className="mt-5">
         <legend className="mb-2 font-semibold">{t("accounts.roleTitle")}</legend>
-        <div className="grid grid-cols-3 gap-1 rounded-[1.15rem] border border-forest/15 bg-white/65 p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-[1.15rem] border border-forest/15 bg-surface/65 p-1">
           {(["artisan", "buyer", "org"] as const).map((item) => (
             <button
               key={item}
@@ -100,6 +101,8 @@ function ProfileScreen() {
           ))}
         </div>
       </fieldset>
+
+      <AppearanceControl className="mt-5" />
 
       <nav
         aria-label={t("profile.title")}

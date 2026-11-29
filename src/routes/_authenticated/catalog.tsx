@@ -9,7 +9,7 @@ import { rupees, useShilp } from "@/lib/shilp-store";
 export const Route = createFileRoute("/_authenticated/catalog")({
   head: () => ({
     meta: [
-      { title: "My Catalog — ShipSeetu Exchange" },
+      { title: "My Catalog — ShilpSetu" },
       {
         name: "description",
         content: "Your own digital storefront: published listings and drafts in one place.",
@@ -68,14 +68,14 @@ function CatalogScreen() {
           <button
             type="button"
             onClick={addListing}
-            className="press hidden min-h-12 items-center gap-2 rounded-full bg-terracotta px-5 font-bold text-white desktop:inline-flex"
+            className="press hidden min-h-12 items-center gap-2 rounded-full bg-terracotta px-5 font-bold text-on-clay desktop:inline-flex"
           >
             <AudioLines size={18} aria-hidden="true" /> {t("studio.newListing")}
           </button>
         </div>
         <input
           type="search"
-          className="mt-4 block min-h-12 w-full max-w-sm rounded-full border border-forest/25 bg-white px-4"
+          className="mt-4 block min-h-12 w-full max-w-sm rounded-full border border-forest/25 bg-surface px-4"
           aria-label={searchLabel}
           placeholder={searchLabel}
           value={query}
@@ -109,7 +109,7 @@ function CatalogScreen() {
               key={p.id}
               to="/product/$id"
               params={{ id: p.id }}
-              className="press block overflow-hidden rounded-2xl bg-white ring-1 ring-charcoal/10 desktop:grid desktop:grid-cols-[5rem_1fr] desktop:items-center desktop:gap-5 desktop:rounded-none desktop:border-b desktop:border-forest/15 desktop:bg-transparent desktop:py-3 desktop:ring-0"
+              className="press block overflow-hidden rounded-2xl bg-surface ring-1 ring-charcoal/10 desktop:grid desktop:grid-cols-[5rem_1fr] desktop:items-center desktop:gap-5 desktop:rounded-none desktop:border-b desktop:border-forest/15 desktop:bg-transparent desktop:py-3 desktop:ring-0"
             >
               {p.image ? (
                 <img
@@ -136,7 +136,7 @@ function CatalogScreen() {
 
       <button
         onClick={addListing}
-        className="press fixed right-6 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-30 flex h-14 items-center gap-2 rounded-full bg-terracotta px-6 font-extrabold text-white shadow-[0_16px_36px_-12px_rgba(0,0,0,.6)] desktop:hidden"
+        className="press fixed right-6 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-30 flex h-14 items-center gap-2 rounded-full bg-terracotta px-6 font-extrabold text-on-clay shadow-[0_16px_36px_-12px_rgba(0,0,0,.6)] desktop:hidden"
       >
         <AudioLines size={20} aria-hidden="true" /> {t("studio.newListing")}
       </button>

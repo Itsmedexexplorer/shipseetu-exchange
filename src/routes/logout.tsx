@@ -10,12 +10,12 @@ import { useShilp } from "@/lib/shilp-store";
 export const Route = createFileRoute("/logout")({
   head: () => ({
     meta: [
-      { title: "Log out — ShipSeetu Exchange" },
+      { title: "Log out — ShilpSetu" },
       {
         name: "description",
-        content: "Sign out of ShipSeetu Exchange and clear this device's saved craft data.",
+        content: "Sign out of ShilpSetu and clear this device's saved craft data.",
       },
-      { property: "og:title", content: "Log out of ShipSeetu Exchange" },
+      { property: "og:title", content: "Log out of ShilpSetu" },
       { property: "og:description", content: "Sign out safely from this device." },
     ],
   }),

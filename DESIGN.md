@@ -1,6 +1,6 @@
-# ShipSeetu Exchange design and UX
+# ShilpSetu design and UX
 
-ShipSeetu Exchange keeps its original craft icon. Anek carries the wordmark, headings, and interface text across Latin, Devanagari, Tamil, Kannada, and Telugu. Hindi and Marathi share the Devanagari family.
+ShilpSetu keeps its original craft icon. Anek carries the wordmark, headings, and interface text across Latin, Devanagari, Tamil, Kannada, and Telugu. Hindi and Marathi share the Devanagari family.
 
 | Color   | Use                                             |
 | ------- | ----------------------------------------------- |
@@ -9,6 +9,8 @@ ShipSeetu Exchange keeps its original craft icon. Anek carries the wordmark, hea
 | Ivory   | Browsing, inventory, and focused tasks          |
 | Clay    | Primary actions and immediate feedback          |
 | Saffron | A restrained accent for AI and selected details |
+
+Dark mode uses deep forest surfaces, pale sage text, and warm clay accents. Product photos keep their original colors. Appearance follows the device by default and can be changed from the profile, sign-in page, or marketplace.
 
 ## Screen rules
 

@@ -7,7 +7,7 @@ import { rupees, useShilp } from "@/lib/shilp-store";
 export const Route = createFileRoute("/_authenticated/price")({
   head: () => ({
     meta: [
-      { title: "Find your fair price — ShipSeetu Exchange" },
+      { title: "Find your fair price — ShilpSetu" },
       {
         name: "description",
         content: "An explainable price range based on your costs, time and skill.",
