@@ -10,6 +10,8 @@ ShilpSetu keeps its original craft icon. Anek carries the wordmark, headings, an
 | Clay    | Primary actions and immediate feedback          |
 | Saffron | A restrained accent for AI and selected details |
 
+Dark mode uses warm charcoal surfaces, ivory text, and copper accents. Product photos keep their original colors. Appearance follows the device by default and can be changed from the profile, sign-in page, or marketplace.
+
 ## Screen rules
 
 - Give each screen one primary action. Use a visible label for its outcome, such as **Sign in**, **Add a photo**, or **Publish**.

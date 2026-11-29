@@ -11,6 +11,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { AvatarPicker } from "@/components/shilp/AvatarPicker";
+import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
@@ -80,6 +81,8 @@ function ProfileScreen() {
           />
         </div>
       </div>
+
+      <AppearanceControl className="mt-5" />
 
       <nav
         aria-label={t("profile.title")}

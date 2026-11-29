@@ -18,6 +18,7 @@
   --error-forest: #18372c;
   --error-clay: #9c4027;
   --error-muted: #4e5c4b;
+  --error-action-ink: #fff9f2;
 
   box-sizing: border-box;
   display: grid;
@@ -130,7 +131,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--error-clay);
-  color: #fff9f2;
+  color: var(--error-action-ink);
   text-decoration: none;
   cursor: pointer;
 }
@@ -214,4 +215,30 @@
   background: #d5e0d3;
   border-color: #b7c6b5;
   color: var(--error-forest);
+}
+
+.dark .shilp-error {
+  --error-paper: var(--color-ivory);
+  --error-forest: var(--color-forest);
+  --error-clay: var(--color-terracotta);
+  --error-muted: var(--muted-foreground);
+  --error-action-ink: var(--color-on-clay);
+}
+
+.dark .shilp-error[data-family="access"],
+.dark .shilp-error[data-family="service"] {
+  --error-paper: var(--color-patina);
+}
+
+.dark .shilp-error[data-family="wait"] {
+  --error-paper: var(--color-sand);
+}
+
+.dark .shilp-error__photo {
+  background: var(--color-sand);
+}
+
+.dark .shilp-error .shilp-error__symbol {
+  background: var(--color-surface);
+  border-color: var(--border);
 }

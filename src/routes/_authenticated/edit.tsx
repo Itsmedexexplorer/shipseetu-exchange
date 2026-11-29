@@ -111,7 +111,7 @@ function EditScreen() {
               onChange={(e) => setTagInput(cleanText(e.target.value, LIMITS.tag))}
               onKeyDown={(e) => e.key === "Enter" && addTag()}
               placeholder={t("edit.addTag")}
-              className="min-h-12 min-w-0 flex-1 rounded-xl border border-forest/25 bg-white px-3.5 font-medium"
+              className="min-h-12 min-w-0 flex-1 rounded-xl border border-forest/25 bg-surface px-3.5 font-medium"
             />
             <button
               onClick={addTag}

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Eye, EyeOff, Square, UserRound, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import {
   endGuestPreview,
@@ -95,11 +96,14 @@ const copy = {
     emailUnconfirmed: "Open the confirmation link in your email before signing in.",
     emailRateLimited: "Too many attempts. Wait a moment and try again.",
     signupError: "We couldn’t create your account. Check your details and try again.",
-    signupEmailUnavailable: "We couldn’t send a confirmation email to this address. Ask the ShilpSetu team for access.",
+    signupEmailUnavailable:
+      "We couldn’t send a confirmation email to this address. Ask the ShilpSetu team for access.",
     googleError: "Google sign-in couldn’t start. Try again or use another sign-in method.",
     googleReturnError: "Google sign-in couldn’t finish. Try again or sign in with email.",
     networkError: "We couldn’t connect. Check your internet connection and try again.",
     authUnavailable: "Account sign-in requires Supabase configuration.",
+    previewHeading: "Try ShilpSetu",
+    previewBody: "Explore listings, inventory and buyer replies with sample data in this tab.",
     waiting: "Please wait…",
     browse: "Browse marketplace",
     guest: "Continue as guest",
@@ -128,6 +132,8 @@ const copy = {
     googleReturnError: "Google साइन इन पूरा नहीं हुआ। फिर कोशिश करें या ईमेल से साइन इन करें।",
     networkError: "कनेक्शन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
     authUnavailable: "खाते में साइन इन करने के लिए Supabase कॉन्फ़िगरेशन ज़रूरी है।",
+    previewHeading: "शिल्पसेतु आज़माएँ",
+    previewBody: "इसी टैब में उदाहरणों के साथ लिस्टिंग, स्टॉक और खरीदार के जवाब आज़माएँ।",
     waiting: "कृपया रुकें…",
     browse: "बाज़ार देखें",
     guest: "अतिथि के रूप में जारी रखें",
@@ -365,24 +371,58 @@ function AuthScreen() {
           <img src="/favicon.png" alt="" width="34" height="34" />
           <span>ShilpSetu</span>
         </Link>
-        <button
-          type="button"
-          className="press shilp-auth__language"
-          onClick={() => {
-            setError("");
-            setNotice("");
-            set({ language: locale === "hi" ? "en" : "hi" });
-          }}
-          lang={locale === "hi" ? "en" : "hi"}
-        >
-          {locale === "hi" ? "English" : "हिन्दी"}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="press shilp-auth__language"
+            onClick={() => {
+              setError("");
+              setNotice("");
+              set({ language: locale === "hi" ? "en" : "hi" });
+            }}
+            lang={locale === "hi" ? "en" : "hi"}
+          >
+            {locale === "hi" ? "English" : "हिन्दी"}
+          </button>
+          <AppearanceControl compact />
+        </div>
       </header>
 
       <div className="shilp-auth__layout">
         <div className="shilp-auth__body">
-          <h1>{sent ? t.checkEmail : creating ? t.signUp : t.title}</h1>
-          {sent ? (
+          <h1>
+            {!authAvailable && guestPreviewEnabled
+              ? t.previewHeading
+              : sent
+                ? t.checkEmail
+                : creating
+                  ? t.signUp
+                  : t.title}
+          </h1>
+          {!authAvailable ? (
+            <>
+              <p className="shilp-auth__intro">
+                {guestPreviewEnabled ? t.previewBody : t.authUnavailable}
+              </p>
+              {guestPreviewEnabled ? (
+                <button
+                  type="button"
+                  className="press shilp-auth__main"
+                  disabled={!hydrated || busy}
+                  aria-busy={busy}
+                  onClick={continueAsGuest}
+                >
+                  <UserRound size={18} aria-hidden="true" /> {busy ? t.waiting : t.guest}
+                </button>
+              ) : null}
+              {guestPreviewEnabled ? <p className="shilp-auth__hint">{t.authUnavailable}</p> : null}
+              {error ? (
+                <p className="shilp-auth__feedback" role="alert">
+                  {error}
+                </p>
+              ) : null}
+            </>
+          ) : sent ? (
             <>
               <p className="shilp-auth__intro">{t.checkEmailHelp}</p>
               <button
@@ -466,9 +506,9 @@ function AuthScreen() {
                     {t.passwordHelp}
                   </p>
                 ) : null}
-                {error || !authAvailable ? (
+                {error ? (
                   <p className="shilp-auth__feedback" role="alert">
-                    {error || t.authUnavailable}
+                    {error}
                   </p>
                 ) : null}
                 {notice ? (

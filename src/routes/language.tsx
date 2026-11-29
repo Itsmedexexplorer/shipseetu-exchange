@@ -7,9 +7,11 @@ import { useT } from "@/lib/i18n";
 import { LANGUAGES, useShilp, type LangCode } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/language")({
-  validateSearch: (search: Record<string, unknown>): { from?: "market" | "profile" } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { from?: "market" | "profile" | "onboarding" } => {
     const from = search["from"];
-    return from === "market" || from === "profile" ? { from } : {};
+    return from === "market" || from === "profile" || from === "onboarding" ? { from } : {};
   },
   head: () => ({ meta: [{ title: "Choose your language · ShilpSetu" }] }),
   component: LanguageScreen,
@@ -17,7 +19,7 @@ export const Route = createFileRoute("/language")({
 
 function LanguageScreen() {
   const { from } = Route.useSearch();
-  const { language, signedIn, set } = useShilp();
+  const { language, signedIn, role, ready, set } = useShilp();
   const hydrated = useHydrated();
   const t = useT();
   const navigate = useNavigate();
@@ -30,8 +32,16 @@ function LanguageScreen() {
       footer={
         <Btn
           variant="forest"
-          disabled={!hydrated || !language}
-          onClick={() =>
+          disabled={!hydrated || !ready || !language}
+          onClick={() => {
+            if (from === "onboarding") {
+              void navigate(
+                signedIn
+                  ? { to: role === "artisan" ? "/setup" : "/accounts" }
+                  : { to: "/auth", search: { next: "/setup" } },
+              );
+              return;
+            }
             void navigate({
               to:
                 from === "profile"
@@ -41,8 +51,8 @@ function LanguageScreen() {
                     : signedIn
                       ? "/home"
                       : "/auth",
-            })
-          }
+            });
+          }}
         >
           {t("common.continue")} <ArrowRight size={18} aria-hidden="true" />
         </Btn>
@@ -50,7 +60,7 @@ function LanguageScreen() {
     >
       <RadioGroup
         aria-label={t("lang.title")}
-        disabled={!hydrated}
+        disabled={!hydrated || !ready}
         value={language ?? ""}
         onValueChange={(value) => set({ language: value as LangCode })}
       >

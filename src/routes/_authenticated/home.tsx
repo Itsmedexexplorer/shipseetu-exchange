@@ -9,8 +9,9 @@ import {
 } from "lucide-react";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { Empty, StatusChip } from "@/components/shilp/ui";
+import { guestWorkspaceSample, sampleListingId } from "@/lib/guest-sample";
 import { useT } from "@/lib/i18n";
-import { rupees, useShilp } from "@/lib/shilp-store";
+import { emptyDraft, rupees, useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({ meta: [{ title: "Your studio · ShilpSetu" }] }),
@@ -25,7 +26,18 @@ const shortcuts = [
 ] as const;
 
 function HomeScreen() {
-  const { artisanName, myProducts, draft, resetDraft, role, ready } = useShilp();
+  const {
+    artisanName,
+    myProducts,
+    resetDraft,
+    role,
+    ready,
+    guestPreview,
+    loadGuestWorkspace,
+    draft,
+    patchDraft,
+    profile,
+  } = useShilp();
   const t = useT();
   const navigate = useNavigate();
 
@@ -49,6 +61,32 @@ function HomeScreen() {
           ? "/capture"
           : "/voice";
     void navigate({ to });
+  };
+  const sampleReady = myProducts.some((product) => product.id === sampleListingId);
+  const hasDraft = Boolean(
+    draft.title ||
+    draft.description ||
+    draft.transcript ||
+    draft.photo ||
+    draft.price ||
+    draft.craft,
+  );
+  const reviewSample = () => {
+    if (!hasDraft) {
+      const { listing } = guestWorkspaceSample(profile);
+      patchDraft({
+        ...emptyDraft,
+        title: listing.title,
+        description: listing.description,
+        photo: listing.image,
+        material: listing.material,
+        category: listing.category,
+        craft: listing.craft,
+        price: listing.price,
+        stockCount: listing.stockCount ?? null,
+      });
+    }
+    void navigate({ to: "/review" });
   };
 
   return (
@@ -99,13 +137,62 @@ function HomeScreen() {
             key={to}
             to={to}
             onClick={to === "/capture" && !canResume ? resetDraft : undefined}
-            className="press flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border border-forest/18 bg-white/58 px-3 py-2 text-sm font-semibold"
+            className="press flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border border-forest/18 bg-surface/58 px-3 py-2 text-sm font-semibold"
           >
             <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />{" "}
             {t(to === "/capture" && canResume ? "voiceFlow.addPhoto" : label)}
           </Link>
         ))}
       </nav>
+
+      {guestPreview ? (
+        <section
+          aria-labelledby="guest-workspace-title"
+          className="rounded-2xl border border-forest/16 bg-patina/50 p-4 sm:p-5"
+        >
+          <h2 id="guest-workspace-title" className="text-lg leading-tight font-bold">
+            {t("guest.sampleTitle")}
+          </h2>
+          <p className="mt-1 max-w-[60ch] text-sm text-forest/80">{t("guest.sampleBody")}</p>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            {sampleReady ? (
+              <>
+                <p className="sr-only" role="status">
+                  {t("guest.sampleReady")}
+                </p>
+                <Link
+                  to="/catalog"
+                  className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+                >
+                  {t("guest.sampleInventory")}
+                </Link>
+                <Link
+                  to="/orders"
+                  search={{ view: "received" }}
+                  className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+                >
+                  {t("guest.sampleInquiry")}
+                </Link>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="press inline-flex min-h-11 items-center rounded-full bg-forest px-4 text-sm font-bold text-ivory"
+                onClick={loadGuestWorkspace}
+              >
+                {t("guest.loadSample")}
+              </button>
+            )}
+            <button
+              type="button"
+              className="press inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+              onClick={reviewSample}
+            >
+              {t(hasDraft ? "guest.reviewDraft" : "guest.reviewSample")}
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="recent-listings">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

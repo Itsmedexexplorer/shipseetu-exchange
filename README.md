@@ -10,10 +10,6 @@
   into a finished, priced, buyer-ready product listing — in their own language.
 </p>
 
-<p align="center">
-  <a href="https://shilpsetu.lovable.app">Live App</a>
-</p>
-
 ---
 
 ## What it does
@@ -25,7 +21,10 @@
 - AI writes the full listing: title, story, materials, keywords
 - AI price advisor suggests a fair range based on materials, time, and effort
 - Publish once — the listing appears instantly on every buyer's phone
+- Listen to a draft and dictate corrections to its title, price per piece, or stock quantity
 - Manage catalog: edit, mark out of stock, or unlist products
+- Say the new stock quantity from an inventory row, then confirm the change
+- Hear buyer inquiries and dictate editable replies that buyers can read in the app
 
 **For buyers & organisations**
 
@@ -39,6 +38,7 @@
 - The artisan's AI coach then suggests a fair counter-offer with three plain-language reasons and a ready-to-send reply
 - Once the artisan responds, the buyer's coach unlocks to help them close the deal
 - Full offer history, accept / counter / decline flow
+- Hear the current offer and coach suggestion, then dictate and confirm a per-piece counter with the order total shown separately
 
 **Accounts & languages**
 
@@ -91,14 +91,22 @@ protected page returns to that page after Google sign-in.
 
 ## Run with Docker
 
-Copy `.env.example` to `.env.local` and configure the services below. Build once, then pass the environment file when you start the container.
+With Docker and Compose 2.24 or later, run the following from the repository root.
+
+```sh
+docker compose up --build
+```
+
+Open [ShilpSetu](http://localhost:3000) or check [service health](http://localhost:3000/api/health). Compose binds to localhost and runs the production build. Copy `.env.example` to `.env.local` and configure the services below to enable sign-in and AI. Without an environment file, you can open the public screens.
+
+To run the image directly with a configured `.env.local` file, use these commands.
 
 ```sh
 docker build -t shilpsetu .
-docker run --rm --env-file .env.local -p 3000:3000 shilpsetu
+docker run --rm --env-file .env.local -p 127.0.0.1:3000:3000 shilpsetu
 ```
 
-Open [ShilpSetu](http://localhost:3000). The container uses port 3000 by default and supports a `PORT` override. Check [service health](http://localhost:3000/api/health) to confirm the server is listening.
+The image uses port 3000 by default. If you override `PORT`, use the same container port in the `-p` mapping. For Google sign-in in the container, allow `http://localhost:3000/auth` in Supabase Auth’s redirect URLs.
 
 For Docker, the Supabase URL, publishable key, and optional `VITE_PUBLIC_SITE_URL` are provided at runtime. Gemini and the Supabase server key stay in runtime environment variables. The image build excludes local environment files.
 

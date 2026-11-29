@@ -68,7 +68,7 @@ ${url}`;
           <Link
             to="/product/$id"
             params={{ id: product.id }}
-            className="press mt-6 flex min-w-0 items-center gap-3 rounded-2xl border border-forest/16 bg-white/62 p-3"
+            className="press mt-6 flex min-w-0 items-center gap-3 rounded-2xl border border-forest/16 bg-surface/62 p-3"
           >
             {product.image ? (
               <img

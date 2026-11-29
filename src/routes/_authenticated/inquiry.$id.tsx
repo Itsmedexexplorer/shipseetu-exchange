@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AreaField, Btn, Field, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
@@ -39,8 +39,9 @@ function InquiryScreen() {
   });
   const [sent, setSent] = useState(false);
   const [newId, setNewId] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
 
   const nameOk = form.name.trim().length > 1;
   const contactOk = isContact(form.contact);
@@ -48,9 +49,10 @@ function InquiryScreen() {
   const valid = nameOk && contactOk;
 
   const send = async () => {
-    if (!valid || sending) return;
-    setSending(true);
-    setSendError("");
+    if (!valid || submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError("");
     try {
       const created = await addInquiry({
         buyer: form.name.trim(),
@@ -64,10 +66,11 @@ function InquiryScreen() {
       });
       setNewId(created);
       setSent(true);
-    } catch (err) {
-      setSendError(err instanceof Error ? err.message : "Couldn’t send your inquiry.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Couldn’t send this inquiry. Try again.");
     } finally {
-      setSending(false);
+      submitting.current = false;
+      setBusy(false);
     }
   };
 
@@ -144,7 +147,7 @@ function InquiryScreen() {
           className={`rounded-3xl border-2 p-4 transition-colors ${
             form.offer.replace(/[^\d]/g, "")
               ? "border-saffron bg-saffron/15"
-              : "border-dashed border-charcoal/15 bg-white"
+              : "border-dashed border-charcoal/15 bg-surface"
           }`}
         >
           <p className="text-sm font-extrabold">✦ {t("coach.title")}</p>
@@ -163,13 +166,13 @@ function InquiryScreen() {
       </div>
 
       <div className="mt-auto px-5 pt-8 pb-8">
-        {sendError ? (
+        {error ? (
           <p role="alert" className="mb-2 text-sm text-terracotta-deep">
-            {sendError}
+            {error}
           </p>
         ) : null}
-        <Btn disabled={!valid || sending} onClick={() => void send()}>
-          {sending ? "Sending…" : "Send Inquiry"}
+        <Btn disabled={!valid || busy} aria-busy={busy} onClick={() => void send()}>
+          {busy ? "Sending…" : "Send Inquiry"}
         </Btn>
       </div>
     </Screen>

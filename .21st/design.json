@@ -26,7 +26,7 @@
     ]
   },
   "design": {
-    "colorMode": "light",
+    "colorMode": "both",
     "colors": {},
     "typography": {
       "family": "Anek",
@@ -101,6 +101,11 @@
       "decision": "Extend the established start and sign-in design through onboarding, marketplace, and studio tasks.",
       "source": "DESIGN.md",
       "rationale": "Use the original craft mark, Anek, forest and patina, rounded actions, and a single obvious next step."
+    },
+    {
+      "decision": "Offer system, light, and dark appearance across the app.",
+      "source": "DESIGN.md",
+      "rationale": "Use warm charcoal surfaces, ivory text, and copper accents in dark mode. Keep product photos true to their original colors."
     }
   ],
   "evidence": [
