@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { rupees, useShilp } from "@/lib/shilp-store";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
+import { haptic } from "@/lib/haptics";
 
 export const Route = createFileRoute("/_authenticated/review")({
   head: () => ({ meta: [{ title: "Review listing · ShilpSetu" }] }),
@@ -39,6 +40,7 @@ function ReviewScreen() {
     setError("");
     try {
       const product = await publishDraft("published");
+      haptic("success");
       await navigate({ to: "/published", search: { id: product.id } });
     } catch (err) {
       setError(

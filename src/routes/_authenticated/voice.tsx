@@ -6,6 +6,7 @@ import { useVoiceNote } from "@/lib/use-voice-note";
 import { DEMO_TRANSCRIPT } from "@/lib/ai-demo";
 import { useShilp } from "@/lib/shilp-store";
 import { LIMITS } from "@/lib/validate";
+import { haptic } from "@/lib/haptics";
 
 export const Route = createFileRoute("/_authenticated/voice")({
   head: () => ({
@@ -79,7 +80,11 @@ function VoiceScreen() {
       <div className="mx-5 flex flex-col items-center rounded-[1.45rem] bg-patina px-4 py-5">
         <button
           type="button"
-          onClick={recording ? stop : start}
+          onClick={() => {
+            haptic();
+            if (recording) stop();
+            else void start();
+          }}
           disabled={busy || starting}
           aria-label={label}
           aria-pressed={recording}
