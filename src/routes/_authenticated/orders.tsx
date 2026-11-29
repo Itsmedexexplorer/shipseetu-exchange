@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Handshake, MessageCircle } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { rupees, useShilp, type Inquiry } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/orders")({
+  validateSearch: (search: Record<string, unknown>) =>
+    search["view"] === "sent" || search["view"] === "received" ? { view: search["view"] } : {},
   head: () => ({
     meta: [
       { title: "Orders & Inquiries — ShipSeetu Exchange" },
@@ -30,8 +33,21 @@ const tabs: { key: Inquiry["status"]; label: string }[] = [
 function OrdersScreen() {
   const { receivedInquiries, sentInquiries, setInquiryStatus, role } = useShilp();
   const t = useT();
-  const isBuyer = role === "buyer" || role === "org";
+  const { view } = Route.useSearch();
+  const isBuyer = view ? view === "sent" : role !== "artisan";
   const [tab, setTab] = useState<Inquiry["status"]>("new");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const updateStatus = async (id: string, status: Inquiry["status"]) => {
+    if (updatingId) return;
+    setUpdatingId(id);
+    try {
+      await setInquiryStatus(id, status);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn’t update this inquiry.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   const source = isBuyer ? sentInquiries : receivedInquiries;
   // Negotiations sit with new inquiries; settled deals sit with completed ones.
@@ -45,8 +61,26 @@ function OrdersScreen() {
         <h1 className="text-[clamp(2rem,7vw,3rem)] font-bold text-forest">
           {isBuyer ? t("orders.sentTitle") : t("orders.title")}
         </h1>
+        <div className="mt-2 flex flex-wrap gap-3 text-sm font-semibold">
+          <Link
+            to="/orders"
+            search={{ view: "received" }}
+            aria-current={!isBuyer ? "page" : undefined}
+            className={`press inline-flex min-h-11 items-center ${!isBuyer ? "underline underline-offset-4" : "text-forest/75"}`}
+          >
+            {t("orders.received")}
+          </Link>
+          <Link
+            to="/orders"
+            search={{ view: "sent" }}
+            aria-current={isBuyer ? "page" : undefined}
+            className={`press inline-flex min-h-11 items-center ${isBuyer ? "underline underline-offset-4" : "text-forest/75"}`}
+          >
+            {t("orders.sent")}
+          </Link>
+        </div>
         {isBuyer ? null : (
-          <div className="mt-5 flex gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {tabs.map((tb) => (
               <button
                 key={tb.key}
@@ -171,7 +205,8 @@ function OrdersScreen() {
                   <div className="mt-4 flex flex-wrap gap-2">
                     {i.status !== "contacted" ? (
                       <button
-                        onClick={() => setInquiryStatus(i.id, "contacted")}
+                        disabled={Boolean(updatingId)}
+                        onClick={() => void updateStatus(i.id, "contacted")}
                         className="press rounded-xl bg-forest px-4 py-2 text-sm font-bold text-ivory"
                       >
                         {t("orders.markContacted")}
@@ -179,7 +214,8 @@ function OrdersScreen() {
                     ) : null}
                     {i.status !== "completed" ? (
                       <button
-                        onClick={() => setInquiryStatus(i.id, "completed")}
+                        disabled={Boolean(updatingId)}
+                        onClick={() => void updateStatus(i.id, "completed")}
                         className="press rounded-xl border-2 border-charcoal/15 px-4 py-2 text-sm font-bold"
                       >
                         {t("orders.complete")}

@@ -91,8 +91,11 @@ const copy = {
     guide: "Hear instructions",
     stop: "Stop instructions",
     audioUnavailable: "Audio could not play. Use the field labels to continue.",
-    emailError: "Check your email address and password, then try again.",
+    emailError: "Check your email and password. New here? Select Create account.",
+    emailUnconfirmed: "Open the confirmation link in your email before signing in.",
+    emailRateLimited: "Too many attempts. Wait a moment and try again.",
     signupError: "We couldn’t create your account. Check your details and try again.",
+    signupEmailUnavailable: "We couldn’t send a confirmation email to this address. Ask the ShilpSetu team for access.",
     googleError: "Google sign-in couldn’t start. Try again or use another sign-in method.",
     googleReturnError: "Google sign-in couldn’t finish. Try again or sign in with email.",
     networkError: "We couldn’t connect. Check your internet connection and try again.",
@@ -116,8 +119,11 @@ const copy = {
     guide: "निर्देश सुनें",
     stop: "निर्देश रोकें",
     audioUnavailable: "ऑडियो नहीं चल सका। खाने में दिए निर्देश पढ़ें।",
-    emailError: "अपना ईमेल और पासवर्ड जाँचें, फिर से कोशिश करें।",
+    emailError: "अपना ईमेल और पासवर्ड जाँचें। पहली बार आए हैं? खाता बनाएँ चुनें।",
+    emailUnconfirmed: "साइन इन करने से पहले अपने ईमेल में पुष्टि लिंक खोलें।",
+    emailRateLimited: "कई बार कोशिश हुई है। थोड़ी देर बाद फिर कोशिश करें।",
     signupError: "खाता नहीं बन सका। अपनी जानकारी जाँचें और दोबारा कोशिश करें।",
+    signupEmailUnavailable: "इस पते पर पुष्टि ईमेल नहीं भेज सके। ShilpSetu की टीम से संपर्क करें।",
     googleError: "Google से साइन इन शुरू नहीं हुआ। फिर कोशिश करें या दूसरा तरीका चुनें।",
     googleReturnError: "Google साइन इन पूरा नहीं हुआ। फिर कोशिश करें या ईमेल से साइन इन करें।",
     networkError: "कनेक्शन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
@@ -140,6 +146,7 @@ function AudioGuide({
   stopLabel: string;
   onUnavailable: () => void;
 }) {
+  const hydrated = useHydrated();
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
 
@@ -170,6 +177,7 @@ function AudioGuide({
       <button
         type="button"
         className="press shilp-auth__guide"
+        disabled={!hydrated}
         onClick={toggle}
         aria-label={label}
         title={label}
@@ -200,7 +208,7 @@ function AuthScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const submitting = useRef(false);
-  const destination = next ?? "/role";
+  const destination = next ?? "/home";
   const authAvailable = isSupabaseConfigured();
 
   useEffect(() => {
@@ -224,7 +232,7 @@ function AuthScreen() {
         } catch {
           // There is no saved destination to clear when storage is blocked.
         }
-        void navigate({ href: next ?? googleReturn ?? "/role", replace: true });
+        void navigate({ href: next ?? googleReturn ?? "/home", replace: true });
       })
       .catch(() => {
         if (active && returnedFromGoogle) setError(t.googleReturnError);
@@ -271,7 +279,17 @@ function AuthScreen() {
         ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: redirectTo() } })
         : await supabase.auth.signInWithPassword(credentials);
       if (error) {
-        setError(creating ? t.signupError : t.emailError);
+        const message =
+          error.code === "email_not_confirmed"
+            ? t.emailUnconfirmed
+            : error.status === 429
+              ? t.emailRateLimited
+              : error.code === "email_address_not_authorized"
+                ? t.signupEmailUnavailable
+                : creating
+                  ? t.signupError
+                  : t.emailError;
+        setError(message);
         return;
       }
       if (creating && !data.session) {
@@ -303,7 +321,7 @@ function AuthScreen() {
         sessionStorage.setItem(
           googleReturnKey,
           JSON.stringify({
-            path: next ?? googleReturnPath() ?? "/role",
+            path: next ?? googleReturnPath() ?? "/home",
             expires: Date.now() + googleReturnLifetime,
           }),
         );
@@ -393,6 +411,7 @@ function AuthScreen() {
                       autoComplete="email"
                       maxLength={254}
                       placeholder={t.email}
+                      disabled={!hydrated}
                       value={email}
                       onChange={(event) => {
                         setEmail(event.target.value);
@@ -419,6 +438,7 @@ function AuthScreen() {
                       placeholder={t.password}
                       maxLength={72}
                       autoComplete={creating ? "new-password" : "current-password"}
+                      disabled={!hydrated}
                       value={password}
                       onChange={(event) => {
                         setPassword(event.target.value);

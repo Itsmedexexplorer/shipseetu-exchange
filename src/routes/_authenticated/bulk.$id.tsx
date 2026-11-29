@@ -44,6 +44,8 @@ function BulkScreen() {
     notes: "",
   });
   const [newId, setNewId] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const qty = Math.min(toAmount(form.qty, LIMITS.quantity), 99999);
   const unit = toAmount(form.unit) || toAmount(String(product?.price ?? ""));
@@ -51,22 +53,31 @@ function BulkScreen() {
   const contactOk = isContact(form.contact);
   const valid = Boolean(form.org.trim()) && contactOk && qty > 0;
 
-  const send = () => {
-    const created = addInquiry({
-      buyer: form.person.trim() || form.org.trim(),
-      buyerAvatar: profile.avatar,
-      buyerLocation: profile.location,
-      contact: form.contact.trim(),
-      productId: id,
-      quantity: String(qty),
-      message: form.notes,
-      offerPrice: form.unit,
-      kind: "bulk",
-      orgName: form.org.trim(),
-      deadline: form.deadline.trim(),
-      deliverTo: form.deliverTo.trim(),
-    });
-    setNewId(created);
+  const send = async () => {
+    if (!valid || sending) return;
+    setSending(true);
+    setSendError("");
+    try {
+      const created = await addInquiry({
+        buyer: form.person.trim() || form.org.trim(),
+        buyerAvatar: profile.avatar,
+        buyerLocation: profile.location,
+        contact: form.contact.trim(),
+        productId: id,
+        quantity: String(qty),
+        message: form.notes,
+        offerPrice: form.unit,
+        kind: "bulk",
+        orgName: form.org.trim(),
+        deadline: form.deadline.trim(),
+        deliverTo: form.deliverTo.trim(),
+      });
+      setNewId(created);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : "Couldn’t send your inquiry.");
+    } finally {
+      setSending(false);
+    }
   };
 
   if (newId) {
@@ -93,7 +104,7 @@ function BulkScreen() {
             ) : null}
             <Btn
               variant={form.unit.replace(/[^\d]/g, "") ? "outline" : "primary"}
-              onClick={() => navigate({ to: "/orders" })}
+              onClick={() => navigate({ to: "/orders", search: { view: "sent" } })}
             >
               {t("bulk.seeOrders")}
             </Btn>
@@ -222,8 +233,13 @@ function BulkScreen() {
       </div>
 
       <div className="mt-auto px-5 pt-8 pb-8">
-        <Btn disabled={!valid} className={valid ? "" : "opacity-40"} onClick={send}>
-          {t("bulk.send")}
+        {sendError ? (
+          <p role="alert" className="mb-2 text-sm text-terracotta-deep">
+            {sendError}
+          </p>
+        ) : null}
+        <Btn disabled={!valid || sending} onClick={() => void send()}>
+          {sending ? "Sending…" : t("bulk.send")}
         </Btn>
       </div>
     </Screen>

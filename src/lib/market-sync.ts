@@ -130,6 +130,18 @@ export async function fetchMarket(includeInquiries: boolean) {
   return updates;
 }
 
+function checkMarketWrite(error: { code: string; message: string } | null, fallback: string) {
+  if (!error) return;
+  if (error.code === "PT429") throw new Error("Too many updates. Wait a minute and try again.");
+  if (
+    error.code === "23514" &&
+    error.message === "Add a title, description, and a valid price to publish."
+  ) {
+    throw new Error(error.message);
+  }
+  throw new Error(fallback);
+}
+
 export async function saveProduct(product: Product) {
   const avatar = await shrinkDataUrl(product.seller?.avatar ?? "", 256);
   const { error } = await supabase.rpc("save_product", {
@@ -148,14 +160,15 @@ export async function saveProduct(product: Product) {
       created_at_ms: product.createdAt,
     },
   });
-  if (error) throw new Error("Couldn’t publish this listing.");
+  checkMarketWrite(error, "Couldn’t publish this listing.");
 }
 
 export async function saveInquiry(inquiry: Inquiry) {
   const row = inquiryToRow(inquiry);
   row.buyer_avatar = await shrinkDataUrl(row.buyer_avatar, 256);
   row.product_image = await shrinkDataUrl(row.product_image);
-  await anyDb.rpc("save_inquiry", { i: row });
+  const { error } = await anyDb.rpc("save_inquiry", { i: row });
+  checkMarketWrite(error, "Couldn’t send this inquiry.");
 }
 
 export async function patchInquiry(id: string, patch: Partial<Inquiry>) {
@@ -188,17 +201,20 @@ export async function patchInquiry(id: string, patch: Partial<Inquiry>) {
     const column = keyMap[key];
     row[column] = (full as Record<string, unknown>)[column];
   }
-  await anyDb.rpc("patch_inquiry", { iid: id, p: row });
+  const { error } = await anyDb.rpc("patch_inquiry", { iid: id, p: row });
+  checkMarketWrite(error, "Couldn’t update this inquiry.");
 }
 
 /** Flip a listing between available and out of stock. */
 export async function patchProductStatus(id: string, status: Product["status"]) {
-  await anyDb.rpc("set_product_status", { pid: id, s: status });
+  const { error } = await anyDb.rpc("set_product_status", { pid: id, s: status });
+  checkMarketWrite(error, "Couldn’t update stock.");
 }
 
 /** Remove a listing everywhere. */
 export async function deleteProductRemote(id: string) {
-  await anyDb.rpc("delete_product", { pid: id });
+  const { error } = await anyDb.rpc("delete_product", { pid: id });
+  checkMarketWrite(error, "Couldn’t remove this listing.");
 }
 
 /** Call `onChange` whenever any phone adds or edits a listing or inquiry. */

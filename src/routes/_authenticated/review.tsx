@@ -3,6 +3,7 @@ import { ArrowRight, PencilLine } from "lucide-react";
 import { useRef, useState } from "react";
 import { Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { rupees, useShilp } from "@/lib/shilp-store";
+import { hasListingDetails, isListingPrice } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/review")({
   head: () => ({ meta: [{ title: "Review listing · ShipSeetu Exchange" }] }),
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/review")({
 });
 
 function ReviewScreen() {
-  const { draft, publishDraft, guestPreview } = useShilp();
+  const { draft, publishDraft, guestPreview, ready } = useShilp();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +26,11 @@ function ReviewScreen() {
     { label: "Keywords", value: draft.keywords.join(", "), to: "/edit" },
   ] as const;
   const needsPhotoUpload = !guestPreview && Boolean(draft.photo && !draft.photoId);
-  const canPublish = Boolean(draft.title.trim() && Number(draft.price) > 0 && !needsPhotoUpload);
+  const canPublish =
+    ready &&
+    hasListingDetails(draft.title, draft.description) &&
+    isListingPrice(draft.price) &&
+    !needsPhotoUpload;
 
   const publish = async () => {
     if (!canPublish || active.current) return;
@@ -100,7 +105,9 @@ function ReviewScreen() {
             Re-upload this draft’s photo to publish
           </Link>
         ) : canPublish ? null : (
-          <p className="text-sm text-forest/75">Add a title and price to continue.</p>
+          <p className="text-sm text-forest/75">
+            Add a title, description, and a valid price to publish.
+          </p>
         )}
         {error ? (
           <p role="alert" className="text-sm text-terracotta-deep">

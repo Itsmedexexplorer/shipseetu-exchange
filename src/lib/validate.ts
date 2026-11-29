@@ -19,13 +19,29 @@ export const LIMITS = {
   quantity: 5, // digits -> max 99,999
 } as const;
 
+export function hasListingDetails(title: string, description: string): boolean {
+  const hasText = /[\p{L}\p{N}]/u;
+  return (
+    title.trim().length <= LIMITS.title &&
+    hasText.test(title) &&
+    description.trim().length <= LIMITS.description &&
+    hasText.test(description)
+  );
+}
+
+export function isListingPrice(price: string): boolean {
+  return /^[1-9][0-9]{0,6}$/.test(price.trim());
+}
+
 /** Strip control characters, collapse runaway whitespace and cap the length. */
 export function cleanText(value: string, max: number): string {
-  return value
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001f\u007f]/g, " ")
-    .replace(/[ \t]{3,}/g, "  ")
-    .slice(0, max);
+  return (
+    value
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/[ \t]{3,}/g, "  ")
+      .slice(0, max)
+  );
 }
 
 /** Keep only digits, capped to `maxDigits`. */

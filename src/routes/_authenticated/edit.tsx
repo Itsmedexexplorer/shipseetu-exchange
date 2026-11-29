@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AreaField, Btn, Field, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { useShilp } from "@/lib/shilp-store";
-import { cleanText, LIMITS } from "@/lib/validate";
+import { cleanText, hasListingDetails, LIMITS } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/edit")({
   head: () => ({
@@ -22,9 +22,10 @@ export const Route = createFileRoute("/_authenticated/edit")({
 });
 
 function EditScreen() {
-  const { draft, patchDraft, guestPreview } = useShilp();
+  const { draft, patchDraft, guestPreview, ready } = useShilp();
   const navigate = useNavigate();
   const [tagInput, setTagInput] = useState("");
+  const canSave = ready && hasListingDetails(draft.title, draft.description);
 
   const addTag = () => {
     const tag = cleanText(tagInput, LIMITS.tag).trim();
@@ -49,12 +50,14 @@ function EditScreen() {
       <div className="space-y-5 px-5">
         <Field
           label="Title"
+          required
           maxLength={LIMITS.title}
           value={draft.title}
           onChange={(e) => patchDraft({ title: e.target.value })}
         />
         <AreaField
           label="Description"
+          required
           value={draft.description}
           onChange={(v) => patchDraft({ description: v })}
           rows={6}
@@ -133,8 +136,17 @@ function EditScreen() {
       </div>
 
       <div className="mt-auto px-5 pt-8 pb-8">
+        {!canSave && ready ? (
+          <p id="draft-required" className="mb-2 text-sm text-forest/75">
+            Add a title and description to continue.
+          </p>
+        ) : null}
         <Btn
+          disabled={!canSave}
+          aria-describedby={!canSave && ready ? "draft-required" : undefined}
           onClick={() => {
+            if (!canSave) return;
+            patchDraft({ title: draft.title.trim(), description: draft.description.trim() });
             toast.success("Changes saved");
             navigate({ to: "/costs" });
           }}

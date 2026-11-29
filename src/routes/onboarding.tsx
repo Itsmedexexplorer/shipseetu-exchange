@@ -20,6 +20,7 @@ function Onboarding() {
   return (
     <JourneyScreen
       back="/"
+      showSignIn
       title={t("journey.introTitle")}
       description={t("journey.introSummary")}
       footer={
