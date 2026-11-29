@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/inquiry/$id")({
     search["intent"] === "offer" ? { intent: "offer" as const } : {},
   head: () => ({
     meta: [
-      { title: "Send an inquiry — ShipSeetu Exchange" },
+      { title: "Send an inquiry — ShilpSetu" },
       {
         name: "description",
         content: "Message the artisan directly about this handmade product.",

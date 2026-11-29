@@ -5,7 +5,7 @@ import { JourneyScreen } from "@/components/shilp/JourneyScreen";
 import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/onboarding")({
-  head: () => ({ meta: [{ title: "Get started · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Get started · ShilpSetu" }] }),
   component: Onboarding,
 });
 

@@ -25,7 +25,7 @@ export function errorPageResponse(request: Request, status: number, originalHead
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="stylesheet" href={appCss} />
-        <title>{errorMessage(status, locale).title} · ShipSeetu Exchange</title>
+        <title>{errorMessage(status, locale).title} · ShilpSetu</title>
       </head>
       <body style={{ margin: 0 }}>
         <ErrorScreen status={status} locale={locale} />

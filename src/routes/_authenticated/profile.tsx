@@ -16,7 +16,7 @@ import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/profile")({
-  head: () => ({ meta: [{ title: "Your profile · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Your profile · ShilpSetu" }] }),
   component: ProfileScreen,
 });
 

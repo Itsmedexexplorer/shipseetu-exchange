@@ -20,7 +20,7 @@ import { useVoiceNote } from "@/lib/use-voice-note";
 export const Route = createFileRoute("/_authenticated/negotiate/$id")({
   head: () => ({
     meta: [
-      { title: "AI Bargain Coach — ShipSeetu Exchange" },
+      { title: "AI Bargain Coach — ShilpSetu" },
       {
         name: "description",
         content:

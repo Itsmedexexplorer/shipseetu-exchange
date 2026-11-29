@@ -11,7 +11,7 @@ export const Route = createFileRoute("/language")({
     const from = search["from"];
     return from === "market" || from === "profile" ? { from } : {};
   },
-  head: () => ({ meta: [{ title: "Choose your language · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Choose your language · ShilpSetu" }] }),
   component: LanguageScreen,
 });
 

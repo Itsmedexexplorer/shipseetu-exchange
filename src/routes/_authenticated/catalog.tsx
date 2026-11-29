@@ -9,7 +9,7 @@ import { rupees, useShilp } from "@/lib/shilp-store";
 export const Route = createFileRoute("/_authenticated/catalog")({
   head: () => ({
     meta: [
-      { title: "My Catalog — ShipSeetu Exchange" },
+      { title: "My Catalog — ShilpSetu" },
       {
         name: "description",
         content: "Your own digital storefront: published listings and drafts in one place.",

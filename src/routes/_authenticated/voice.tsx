@@ -10,7 +10,7 @@ import { LIMITS } from "@/lib/validate";
 export const Route = createFileRoute("/_authenticated/voice")({
   head: () => ({
     meta: [
-      { title: "Describe your product by voice — ShipSeetu Exchange" },
+      { title: "Describe your product by voice — ShilpSetu" },
       {
         name: "description",
         content: "Just speak naturally in your language. No typing required.",

@@ -45,13 +45,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ShipSeetu Exchange — From Craft to Commerce in 60 Seconds" },
+      { title: "ShilpSetu — From Craft to Commerce in 60 Seconds" },
       {
         name: "description",
         content:
           "AI-powered catalog, fair pricing and buyer reach for Indian artisans.",
       },
-      { property: "og:title", content: "ShipSeetu Exchange" },
+      { property: "og:title", content: "ShilpSetu" },
       {
         property: "og:description",
         content: "From Craft to Commerce in 60 Seconds.",
@@ -62,7 +62,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "ShipSeetu Exchange" },
+      { name: "apple-mobile-web-app-title", content: "ShilpSetu" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

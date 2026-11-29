@@ -43,7 +43,7 @@ export const Route = createFileRoute("/market")({
   validateSearch: validateMarketSearch,
   head: () => ({
     meta: [
-      { title: "Marketplace · ShipSeetu Exchange" },
+      { title: "Marketplace · ShilpSetu" },
       { name: "description", content: "Find handmade crafts and contact the maker directly." },
     ],
   }),

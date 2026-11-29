@@ -38,7 +38,7 @@ export function JourneyScreen({
           to="/"
           className="flex min-h-11 items-center justify-center gap-1.5 font-brand text-xl"
         >
-          <img src="/favicon.png" alt="" width={27} height={27} /> ShipSeetu Exchange
+          <img src="/favicon.png" alt="" width={27} height={27} /> ShilpSetu
         </Link>
         {showSignIn && !signedIn ? (
           <Link

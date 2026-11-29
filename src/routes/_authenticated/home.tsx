@@ -13,7 +13,7 @@ import { useT } from "@/lib/i18n";
 import { rupees, useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/home")({
-  head: () => ({ meta: [{ title: "Your studio · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Your studio · ShilpSetu" }] }),
   component: HomeScreen,
 });
 

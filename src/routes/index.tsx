@@ -8,13 +8,13 @@ import { SITE_URL } from "@/lib/share";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ShipSeetu Exchange — Sell Your Craft Online" },
+      { title: "ShilpSetu — Sell Your Craft Online" },
       {
         name: "description",
         content:
-          "ShipSeetu Exchange helps Indian artisans list their crafts and reach buyers in minutes.",
+          "ShilpSetu helps Indian artisans list their crafts and reach buyers in minutes.",
       },
-      { property: "og:title", content: "ShipSeetu Exchange" },
+      { property: "og:title", content: "ShilpSetu" },
       {
         property: "og:description",
         content: "Sell your craft online. Simple, fast, in your language.",
@@ -60,7 +60,7 @@ function Splash() {
           className="h-22 w-22 object-contain"
         />
         <h1 className="mt-5 font-brand text-[clamp(3.35rem,10vw,6rem)] leading-[.96]">
-          ShipSeetu Exchange
+          ShilpSetu
         </h1>
         <p className="mt-3 text-lg text-ivory/75">
           {hindi ? "आपका शिल्प, ऑनलाइन।" : "Your craft, online."}

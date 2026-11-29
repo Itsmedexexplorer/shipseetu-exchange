@@ -1,6 +1,6 @@
-# ShipSeetu Exchange design and UX
+# ShilpSetu design and UX
 
-ShipSeetu Exchange keeps its original craft icon. Anek carries the wordmark, headings, and interface text across Latin, Devanagari, Tamil, Kannada, and Telugu. Hindi and Marathi share the Devanagari family.
+ShilpSetu keeps its original craft icon. Anek carries the wordmark, headings, and interface text across Latin, Devanagari, Tamil, Kannada, and Telugu. Hindi and Marathi share the Devanagari family.
 
 | Color   | Use                                             |
 | ------- | ----------------------------------------------- |

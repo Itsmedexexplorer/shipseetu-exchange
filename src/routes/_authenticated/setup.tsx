@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/setup")({
       ...(search["add"] === true ? { add: true } : {}),
     };
   },
-  head: () => ({ meta: [{ title: "Your profile · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Your profile · ShilpSetu" }] }),
   component: SetupScreen,
 });
 

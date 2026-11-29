@@ -9,7 +9,7 @@ import { cleanText, hasListingDetails, LIMITS } from "@/lib/validate";
 export const Route = createFileRoute("/_authenticated/edit")({
   head: () => ({
     meta: [
-      { title: "Edit your listing — ShipSeetu Exchange" },
+      { title: "Edit your listing — ShilpSetu" },
       {
         name: "description",
         content: "Change the title, story, category, material and tags before publishing.",

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/orders")({
     search["view"] === "sent" || search["view"] === "received" ? { view: search["view"] } : {},
   head: () => ({
     meta: [
-      { title: "Orders & Inquiries — ShipSeetu Exchange" },
+      { title: "Orders & Inquiries — ShilpSetu" },
       {
         name: "description",
         content: "Track buyer inquiries from new to contacted to completed.",

@@ -42,8 +42,8 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in · ShipSeetu Exchange" },
-      { name: "description", content: "Sign in to ShipSeetu Exchange with email or Google." },
+      { title: "Sign in · ShilpSetu" },
+      { name: "description", content: "Sign in to ShilpSetu with email or Google." },
     ],
   }),
   component: AuthScreen,
@@ -363,7 +363,7 @@ function AuthScreen() {
       <header className="shilp-auth__header">
         <Link className="shilp-auth__brand" to="/">
           <img src="/favicon.png" alt="" width="34" height="34" />
-          <span>ShipSeetu Exchange</span>
+          <span>ShilpSetu</span>
         </Link>
         <button
           type="button"

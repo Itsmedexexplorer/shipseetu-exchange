@@ -9,7 +9,7 @@ import { shrinkDataUrl } from "@/lib/market-sync";
 export const Route = createFileRoute("/_authenticated/studio")({
   head: () => ({
     meta: [
-      { title: "AI Image Studio — ShipSeetu Exchange" },
+      { title: "AI Image Studio — ShilpSetu" },
       {
         name: "description",
         content: "Clean background, better lighting and studio framing for your product photo.",

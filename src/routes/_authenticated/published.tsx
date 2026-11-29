@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/published")({
   validateSearch: (search: Record<string, unknown>) => ({
     id: typeof search["id"] === "string" ? search["id"] : "",
   }),
-  head: () => ({ meta: [{ title: "Listing complete · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Listing complete · ShilpSetu" }] }),
   component: PublishedScreen,
 });
 

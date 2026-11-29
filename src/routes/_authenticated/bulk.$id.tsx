@@ -9,7 +9,7 @@ import { isContact, LIMITS, toAmount } from "@/lib/validate";
 export const Route = createFileRoute("/_authenticated/bulk/$id")({
   head: () => ({
     meta: [
-      { title: "Place a bulk order — ShipSeetu Exchange" },
+      { title: "Place a bulk order — ShilpSetu" },
       {
         name: "description",
         content:

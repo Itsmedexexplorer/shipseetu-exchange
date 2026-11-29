@@ -6,7 +6,7 @@ import { rupees, useShilp } from "@/lib/shilp-store";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/review")({
-  head: () => ({ meta: [{ title: "Review listing · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Review listing · ShilpSetu" }] }),
   component: ReviewScreen,
 });
 

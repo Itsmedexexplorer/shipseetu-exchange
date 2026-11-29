@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src/assets/shilpsetu-mark.png" alt="ShipSeetu Exchange logo" width="96" height="96" />
+  <img src="src/assets/shilpsetu-mark.png" alt="ShilpSetu logo" width="96" height="96" />
 </p>
 
-<h1 align="center">ShipSeetu Exchange</h1>
+<h1 align="center">ShilpSetu</h1>
 
 <p align="center">
   <strong>From craft to commerce in 60 seconds.</strong><br/>
@@ -78,7 +78,7 @@ Open http://localhost:5173. For a production build, run `bun run build` and `bun
 Create a Google OAuth **Web application** client with `http://localhost:5174` under
 **Authorized JavaScript origins** and
 `https://mabtrkwtmndnttannaxp.supabase.co/auth/v1/callback` under **Authorized redirect URIs**
-for the Exchange Supabase project. For another Supabase project, use the callback shown in its
+for the ShilpSetu Supabase project. For another Supabase project, use the callback shown in its
 Google provider settings.
 
 The project owner enables Google in Supabase Auth, enters the Client ID and Secret there, and
@@ -104,7 +104,7 @@ For Docker, the Supabase URL, publishable key, and optional `VITE_PUBLIC_SITE_UR
 
 ## Connect services you control
 
-1. Open [the Exchange Supabase project](https://supabase.com/dashboard/project/mabtrkwtmndnttannaxp). For a separate environment, create a project and apply `supabase/migrations` in order before running the app.
+1. Open [the ShilpSetu Supabase project](https://supabase.com/dashboard/project/mabtrkwtmndnttannaxp). For a separate environment, create a project and apply `supabase/migrations` in order before running the app.
 2. Copy `.env.example` to `.env.local` for development. Add the new project’s URL and publishable key. Put its Supabase server secret in `SUPABASE_SERVICE_ROLE_KEY` and a [Google AI Studio key](https://aistudio.google.com/app/apikey) in `GEMINI_API_KEY`. Keep both secrets out of Git and out of every `VITE_` variable.
 3. Enable email and configure [Google sign-in in Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google). Set the public Site URL and allowed redirect URLs for local and hosted `/auth`. The flow can return to a protected route using the `next` query parameter. Set up a production SMTP provider if you enable email confirmation.
 4. On the host, set the same server variables and set `VITE_PUBLIC_SITE_URL` to the public origin before building. Build and run the Node output. `GEMINI_TEXT_MODEL` and `GEMINI_IMAGE_MODEL` can override the model defaults.
@@ -143,7 +143,7 @@ src/
   routes/        # one file per screen (splash, capture, voice, listing, market, negotiate, ...)
   routes/api/    # server endpoints (photo enhancement)
   lib/           # store, i18n, AI functions, validation, realtime sync, share utils
-  components/    # shadcn/ui + ShipSeetu Exchange UI primitives
+  components/    # shadcn/ui + ShilpSetu UI primitives
 public/          # PWA manifest, icons, favicon
 supabase/        # database migrations
 ```
