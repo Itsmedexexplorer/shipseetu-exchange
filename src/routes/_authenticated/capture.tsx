@@ -36,10 +36,7 @@ function CaptureScreen() {
   const pending = useRef<{ id: string; image: string } | null>(null);
   const active = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches) setMode("photo");
-    return () => active.current?.abort();
-  }, []);
+  useEffect(() => () => active.current?.abort(), []);
 
   useEffect(() => {
     if (guestPreview) return;

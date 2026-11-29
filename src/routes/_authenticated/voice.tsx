@@ -5,6 +5,7 @@ import { AreaField, Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { useVoiceNote } from "@/lib/use-voice-note";
 import { DEMO_TRANSCRIPT } from "@/lib/ai-demo";
 import { useShilp } from "@/lib/shilp-store";
+import { LIMITS } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/voice")({
   head: () => ({
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/voice")({
 });
 
 function VoiceScreen() {
-  const { draft, patchDraft, language, guestPreview } = useShilp();
+  const { draft, patchDraft, language, guestPreview, ready } = useShilp();
   const navigate = useNavigate();
   const [editedText, setText] = useState<string | null>(null);
   const [showEditor, setShowEditor] = useState(false);
@@ -34,6 +35,18 @@ function VoiceScreen() {
   });
   const { recording, busy, starting, error, audioUrl, start, stop, retry } = voice;
   const hindi = language === "hi";
+  const transcript = text.trim();
+  const canContinue = ready && !busy && !recording && !starting;
+  const manualLabel = hindi ? "लिस्टिंग खुद लिखें" : "Write listing manually";
+  const nextLabel = draft.photo
+    ? transcript
+      ? hindi
+        ? "ड्राफ़्ट बनाएँ"
+        : "Create draft"
+      : manualLabel
+    : hindi
+      ? "फ़ोटो जोड़ें"
+      : "Add a photo";
   const label = recording
     ? hindi
       ? "रिकॉर्डिंग रोकें"
@@ -42,9 +55,17 @@ function VoiceScreen() {
       ? "रिकॉर्ड करें"
       : "Record your story";
 
+  const continueManually = () => {
+    patchDraft({
+      transcript,
+      description: draft.description || transcript.slice(0, LIMITS.description),
+    });
+    void navigate({ to: "/edit" });
+  };
+
   const next = () => {
-    if (!text.trim()) return;
-    patchDraft({ transcript: text.trim() });
+    if (draft.photo && !transcript) return continueManually();
+    patchDraft({ transcript });
     void navigate({ to: draft.photo ? "/processing" : "/capture" });
   };
 
@@ -119,13 +140,22 @@ function VoiceScreen() {
           </button>
         ) : null}
         {showEditor || text || error ? (
-          <AreaField
-            label={hindi ? "अपनी बात जाँचें" : "Your words"}
-            value={text}
-            onChange={setText}
-            rows={4}
-            maxLength={2000}
-          />
+          <div>
+            <AreaField
+              label={hindi ? "अपनी बात जाँचें" : "Your words"}
+              value={text}
+              onChange={setText}
+              rows={4}
+              maxLength={2000}
+            />
+            {!text ? (
+              <p className="mt-1 text-sm text-forest/75">
+                {hindi
+                  ? "कीबोर्ड के माइक से बोलें या अपनी कहानी पेस्ट करें।"
+                  : "Use your keyboard mic or paste your story."}
+              </p>
+            ) : null}
+          </div>
         ) : null}
         {guestPreview && !text && !busy && !recording && !starting ? (
           <button
@@ -141,22 +171,21 @@ function VoiceScreen() {
         ) : null}
       </div>
 
-      <div className="mx-auto mt-auto w-full max-w-lg px-6 pt-6 pb-8">
+      <div className="mx-auto mt-auto w-full max-w-lg space-y-2 px-6 pt-6 pb-8">
         <Btn
           variant="forest"
           className="disabled:opacity-55"
-          disabled={!text.trim() || busy || recording || starting}
+          disabled={!canContinue}
           onClick={next}
           icon={draft.photo ? undefined : <Camera size={20} aria-hidden="true" />}
         >
-          {draft.photo
-            ? hindi
-              ? "ड्राफ़्ट बनाएँ"
-              : "Create draft"
-            : hindi
-              ? "फ़ोटो जोड़ें"
-              : "Add a photo"}
+          {nextLabel}
         </Btn>
+        {draft.photo && transcript ? (
+          <Btn variant="outline" disabled={!canContinue} onClick={continueManually}>
+            {manualLabel}
+          </Btn>
+        ) : null}
       </div>
     </Screen>
   );
