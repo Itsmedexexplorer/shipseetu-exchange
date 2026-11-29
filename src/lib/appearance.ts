@@ -18,7 +18,7 @@ export function useAppearance() {
 
 export const appearanceStorageKey = "shilpsetu.appearance";
 export const systemAppearanceQuery = "(prefers-color-scheme: dark)";
-export const browserThemeColors = { light: "#f8f3e9", dark: "#18231d" };
+export const browserThemeColors = { light: "#f8f3e9", dark: "#211d1a" };
 
 export function isAppearance(value: unknown): value is Appearance {
   return value === "system" || value === "light" || value === "dark";

@@ -35,8 +35,8 @@
   --auth-paper: var(--color-ivory);
   --auth-forest: var(--color-forest);
   --auth-clay: var(--color-terracotta);
-  --auth-muted: oklch(0.769 0.031 147);
-  --auth-line: oklch(0.47 0.034 153);
+  --auth-muted: var(--muted-foreground);
+  --auth-line: var(--input);
   --auth-field: var(--color-surface);
   --auth-feedback: var(--destructive);
   --auth-action-ink: var(--color-on-clay);

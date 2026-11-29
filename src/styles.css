@@ -135,19 +135,19 @@
 
 .dark {
   color-scheme: dark;
-  --color-forest: oklch(0.898 0.036 146);
-  --color-forest-deep: oklch(0.834 0.055 149);
-  --color-forest-soft: oklch(0.69 0.045 149);
+  --color-forest: oklch(0.925 0.018 73);
+  --color-forest-deep: oklch(0.868 0.028 69);
+  --color-forest-soft: oklch(0.69 0.027 66);
   --color-terracotta: oklch(0.77 0.11 51);
   --color-terracotta-deep: oklch(0.81 0.101 52);
-  --color-ivory: oklch(0.244 0.019 153);
-  --color-sand: oklch(0.312 0.026 92);
-  --color-patina: oklch(0.309 0.033 153);
+  --color-ivory: oklch(0.234 0.01 56);
+  --color-sand: oklch(0.315 0.018 58);
+  --color-patina: oklch(0.296 0.014 54);
   --color-charcoal: oklch(0.936 0.014 87);
-  --color-sage: oklch(0.72 0.063 148);
-  --color-surface: oklch(0.302 0.024 153);
+  --color-sage: oklch(0.726 0.032 64);
+  --color-surface: oklch(0.281 0.01 57);
   --color-on-clay: oklch(0.219 0.037 42);
-  --color-splash: oklch(0.186 0.024 162);
+  --color-splash: oklch(0.193 0.009 52);
 
   --background: var(--color-ivory);
   --foreground: var(--color-charcoal);
@@ -160,13 +160,13 @@
   --secondary: var(--color-patina);
   --secondary-foreground: var(--color-forest);
   --muted: var(--color-sand);
-  --muted-foreground: oklch(0.77 0.03 103);
-  --accent: oklch(0.38 0.043 153);
+  --muted-foreground: oklch(0.78 0.02 68);
+  --accent: oklch(0.376 0.021 56);
   --accent-foreground: var(--color-forest);
   --destructive: oklch(0.766 0.139 28);
   --destructive-foreground: var(--background);
-  --border: oklch(0.43 0.022 152);
-  --input: oklch(0.49 0.024 152);
+  --border: oklch(0.432 0.016 61);
+  --input: oklch(0.49 0.018 61);
   --ring: var(--color-forest-deep);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
