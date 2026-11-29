@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/inquiry/$id")({
     search["intent"] === "offer" ? { intent: "offer" as const } : {},
   head: () => ({
     meta: [
-      { title: "Send an inquiry — ShipSeetu Exchange" },
+      { title: "Send an inquiry — ShilpSetu" },
       {
         name: "description",
         content: "Message the artisan directly about this handmade product.",
@@ -135,7 +135,7 @@ function InquiryScreen() {
           className={`rounded-3xl border-2 p-4 transition-colors ${
             form.offer.replace(/[^\d]/g, "")
               ? "border-saffron bg-saffron/15"
-              : "border-dashed border-charcoal/15 bg-white"
+              : "border-dashed border-charcoal/15 bg-surface"
           }`}
         >
           <p className="text-sm font-extrabold">✦ {t("coach.title")}</p>

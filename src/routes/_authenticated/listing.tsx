@@ -5,7 +5,7 @@ import { useShilp } from "@/lib/shilp-store";
 export const Route = createFileRoute("/_authenticated/listing")({
   head: () => ({
     meta: [
-      { title: "Your product story is ready — ShipSeetu Exchange" },
+      { title: "Your product story is ready — ShilpSetu" },
       {
         name: "description",
         content: "An editable title, description and keywords written from your voice.",

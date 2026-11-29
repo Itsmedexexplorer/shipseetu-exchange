@@ -6,7 +6,7 @@ import { useState } from "react";
 export const Route = createFileRoute("/_authenticated/costs")({
   head: () => ({
     meta: [
-      { title: "Know your real cost — ShipSeetu Exchange" },
+      { title: "Know your real cost — ShilpSetu" },
       {
         name: "description",
         content: "Add material, labour and packaging costs to get a fair price.",

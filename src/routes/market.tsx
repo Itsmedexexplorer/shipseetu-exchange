@@ -17,6 +17,7 @@ import {
 import { useMemo, useState, type ReactNode } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { MarketplaceVoice } from "@/components/shilp/MarketplaceVoice";
+import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { rupees, useShilp } from "@/lib/shilp-store";
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/market")({
   validateSearch: validateMarketSearch,
   head: () => ({
     meta: [
-      { title: "Marketplace · ShipSeetu Exchange" },
+      { title: "Marketplace · ShilpSetu" },
       { name: "description", content: "Find handmade crafts and contact the maker directly." },
     ],
   }),
@@ -149,11 +150,12 @@ function MarketScreen() {
             >
               <Languages size={19} strokeWidth={1.75} aria-hidden="true" />
             </Link>
+            <AppearanceControl compact />
           </div>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2 sm:flex-nowrap">
-          <div className="relative flex min-h-[3.125rem] min-w-0 flex-1 items-center gap-2 rounded-full border border-forest/24 bg-white px-2.5 focus-within:border-forest">
+          <div className="relative flex min-h-[3.125rem] min-w-0 flex-1 items-center gap-2 rounded-full border border-forest/24 bg-surface px-2.5 focus-within:border-forest">
             <Search size={19} strokeWidth={1.75} aria-hidden="true" className="ml-1 shrink-0" />
             <input
               type="search"
@@ -184,7 +186,7 @@ function MarketScreen() {
             aria-expanded={openFilters}
             aria-label={t("market.filters")}
             title={t("market.filters")}
-            className={`press inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full border px-2.5 font-semibold sm:px-4 desktop:hidden ${openFilters || activeCount ? "border-forest bg-forest text-ivory" : "border-forest/28 bg-white text-forest"}`}
+            className={`press inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full border px-2.5 font-semibold sm:px-4 desktop:hidden ${openFilters || activeCount ? "border-forest bg-forest text-ivory" : "border-forest/28 bg-surface text-forest"}`}
           >
             <SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden="true" />
             <span className="hidden sm:inline">{t("market.filters")}</span>
@@ -196,7 +198,7 @@ function MarketScreen() {
         <aside
           id="market-filters"
           aria-label={t("market.filters")}
-          className={`${openFilters ? "block" : "hidden"} mt-3 rounded-2xl border border-forest/15 bg-white/55 p-4 desktop:sticky desktop:top-5 desktop:mt-0 desktop:block desktop:p-5`}
+          className={`${openFilters ? "block" : "hidden"} mt-3 rounded-2xl border border-forest/15 bg-surface/55 p-4 desktop:sticky desktop:top-5 desktop:mt-0 desktop:block desktop:p-5`}
         >
           <h2 className="mb-4 hidden text-lg font-bold desktop:block">{t("market.filters")}</h2>
           <div className="grid gap-3 min-[360px]:grid-cols-2 desktop:grid-cols-1">
@@ -278,7 +280,7 @@ function MarketScreen() {
                   type="button"
                   aria-pressed={craft === item}
                   onClick={() => chooseCraft(item)}
-                  className={`press min-h-11 max-w-[13rem] shrink-0 truncate rounded-full border px-3.5 text-sm font-semibold ${craft === item ? "border-forest bg-forest text-ivory" : "border-forest/24 bg-white/55"}`}
+                  className={`press min-h-11 max-w-[13rem] shrink-0 truncate rounded-full border px-3.5 text-sm font-semibold ${craft === item ? "border-forest bg-forest text-ivory" : "border-forest/24 bg-surface/55"}`}
                 >
                   {item || t("market.allCrafts")}
                 </button>
@@ -341,7 +343,7 @@ function MarketScreen() {
                   <Link
                     to="/product/$id"
                     params={{ id: product.id }}
-                    className="press group flex h-full flex-col overflow-hidden rounded-2xl border border-forest/15 bg-white/62 hover:border-forest/32"
+                    className="press group flex h-full flex-col overflow-hidden rounded-2xl border border-forest/15 bg-surface/62 hover:border-forest/32"
                   >
                     <div className="relative grid aspect-square place-items-center overflow-hidden bg-sand desktop:aspect-[4/3]">
                       {product.image ? (
@@ -429,7 +431,7 @@ function FilterSelect({
           value={value}
           aria-label={label}
           onChange={(event) => onValue(event.target.value)}
-          className="min-h-11 w-full appearance-none truncate rounded-xl border border-forest/25 bg-white px-2.5 pr-7 text-sm text-forest"
+          className="min-h-11 w-full appearance-none truncate rounded-xl border border-forest/25 bg-surface px-2.5 pr-7 text-sm text-forest"
         >
           {children}
         </select>

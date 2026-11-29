@@ -10,7 +10,7 @@ import { emptyProfile, useShilp, type Role } from "@/lib/shilp-store";
 export const Route = createFileRoute("/role")({
   validateSearch: (search: Record<string, unknown>) =>
     search["add"] === true ? { add: true } : {},
-  head: () => ({ meta: [{ title: "Choose how to use ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Choose how to use ShilpSetu" }] }),
   component: RoleScreen,
 });
 

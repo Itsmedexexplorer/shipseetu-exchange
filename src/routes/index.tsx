@@ -8,12 +8,12 @@ import { SITE_URL } from "@/lib/share";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ShipSeetu Exchange — Sell Your Craft Online" },
+      { title: "ShilpSetu — Sell Your Craft Online" },
       {
         name: "description",
-        content: "ShipSeetu Exchange helps Indian artisans list their crafts and reach buyers in minutes.",
+        content: "ShilpSetu helps Indian artisans list their crafts and reach buyers in minutes.",
       },
-      { property: "og:title", content: "ShipSeetu Exchange" },
+      { property: "og:title", content: "ShilpSetu" },
       {
         property: "og:description",
         content: "Sell your craft online. Simple, fast, in your language.",
@@ -36,7 +36,7 @@ function Splash() {
   const destination = returning ? (role === "artisan" ? "/home" : "/market") : "/onboarding";
 
   return (
-    <main className="shilp-splash grid min-h-dvh grid-rows-[1fr_auto] bg-forest-deep text-ivory">
+    <main className="shilp-splash grid min-h-dvh grid-rows-[1fr_auto] bg-splash text-splash-ink">
       <div className="grid place-content-center place-items-center px-6 pt-9 text-center">
         <img
           src={markImg}
@@ -46,8 +46,8 @@ function Splash() {
           fetchPriority="high"
           className="h-22 w-22 object-contain"
         />
-        <h1 className="mt-5 font-brand text-[clamp(3.35rem,10vw,6rem)] leading-[.96]">ShipSeetu Exchange</h1>
-        <p className="mt-3 text-lg text-ivory/75">
+        <h1 className="mt-5 font-brand text-[clamp(3.35rem,10vw,6rem)] leading-[.96]">ShilpSetu</h1>
+        <p className="mt-3 text-lg text-splash-ink/75">
           {hindi ? "आपका शिल्प, ऑनलाइन।" : "Your craft, online."}
         </p>
       </div>
@@ -55,19 +55,19 @@ function Splash() {
       <div className="mx-auto w-full max-w-94 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] desktop:pb-16">
         <Link
           to={destination}
-          className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-ivory px-5 text-lg font-bold text-forest-deep desktop:hidden"
+          className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-splash-ink px-5 text-lg font-bold text-splash desktop:hidden"
         >
           {returning ? t("splash.continue") : hindi ? "शुरू करें" : "Get started"}
           <ArrowRight size={19} aria-hidden="true" />
         </Link>
         <Link
           to="/market"
-          className="press hidden min-h-14 w-full items-center justify-center gap-2 rounded-full bg-ivory px-5 text-lg font-bold text-forest-deep desktop:flex"
+          className="press hidden min-h-14 w-full items-center justify-center gap-2 rounded-full bg-splash-ink px-5 text-lg font-bold text-splash desktop:flex"
         >
           {hindi ? "बाज़ार देखें" : "Browse marketplace"}{" "}
           <ArrowRight size={19} aria-hidden="true" />
         </Link>
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 text-sm text-ivory/85">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 text-sm text-splash-ink/85">
           <Link to="/language" className="flex min-h-11 items-center underline underline-offset-4">
             {hindi ? "भाषा" : "Language"}
           </Link>

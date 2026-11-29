@@ -10,7 +10,7 @@ import { listingPhotoRequest } from "@/lib/listing-photos";
 export const Route = createFileRoute("/_authenticated/capture")({
   head: () => ({
     meta: [
-      { title: "Capture your product — ShipSeetu Exchange" },
+      { title: "Capture your product — ShilpSetu" },
       {
         name: "description",
         content: "Take or upload one clear photo of your handmade product.",

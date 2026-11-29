@@ -7,7 +7,7 @@ import { DEMO_ACCOUNTS, useShilp, type Role } from "@/lib/shilp-store";
 export const Route = createFileRoute("/_authenticated/accounts")({
   head: () => ({
     meta: [
-      { title: "Switch profile — ShipSeetu Exchange" },
+      { title: "Switch profile — ShilpSetu" },
       {
         name: "description",
         content:
@@ -63,7 +63,7 @@ function AccountsScreen() {
             <div
               key={a.id}
               className={`flex items-center gap-3 rounded-2xl border p-3 ${
-                active ? "border-forest/35 bg-patina" : "border-forest/16 bg-white/60"
+                active ? "border-forest/35 bg-patina" : "border-forest/16 bg-surface/60"
               }`}
             >
               <button
@@ -132,7 +132,7 @@ function AccountsScreen() {
                   startDemo(d.id);
                   open(d.role);
                 }}
-                className="press flex w-full items-center gap-3 rounded-2xl border border-forest/16 bg-white/60 p-3 text-left"
+                className="press flex w-full items-center gap-3 rounded-2xl border border-forest/16 bg-surface/60 p-3 text-left"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-forest text-ivory">
                   <Icon size={18} />

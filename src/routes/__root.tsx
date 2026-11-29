@@ -17,6 +17,8 @@ import { ShilpProvider, useShilpLanguage } from "../lib/shilp-store";
 import { PhoneCanvas } from "../components/shilp/PhoneCanvas";
 
 import { ErrorScreen } from "@/components/shilp/ErrorScreen";
+import { AppearanceProvider } from "@/components/shilp/AppearanceProvider";
+import { appearanceScript, browserThemeColors, useAppearance } from "@/lib/appearance";
 import { httpErrorStatus } from "@/lib/http-errors";
 
 function NotFoundComponent() {
@@ -44,24 +46,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ShipSeetu Exchange — From Craft to Commerce in 60 Seconds" },
+      { title: "ShilpSetu — From Craft to Commerce in 60 Seconds" },
       {
         name: "description",
-        content:
-          "AI-powered catalog, fair pricing and buyer reach for Indian artisans.",
+        content: "AI-powered catalog, fair pricing and buyer reach for Indian artisans.",
       },
-      { property: "og:title", content: "ShipSeetu Exchange" },
+      { property: "og:title", content: "ShilpSetu" },
       {
         property: "og:description",
         content: "From Craft to Commerce in 60 Seconds.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#18372c" },
+      { name: "theme-color", content: browserThemeColors.light },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "ShipSeetu Exchange" },
+      { name: "apple-mobile-web-app-title", content: "ShilpSetu" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -79,8 +80,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
         <HeadContent />
       </head>
       <body>
@@ -106,13 +108,20 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ShilpProvider>
-        <PhoneCanvas>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </PhoneCanvas>
-        <Toaster position="top-center" richColors />
-      </ShilpProvider>
+      <AppearanceProvider>
+        <ShilpProvider>
+          <PhoneCanvas>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </PhoneCanvas>
+          <ThemedToaster />
+        </ShilpProvider>
+      </AppearanceProvider>
     </QueryClientProvider>
   );
+}
+
+function ThemedToaster() {
+  const { resolved } = useAppearance();
+  return <Toaster position="top-center" richColors theme={resolved} />;
 }

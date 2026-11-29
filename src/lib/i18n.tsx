@@ -4,6 +4,10 @@ import { useShilp, type LangCode } from "@/lib/shilp-store";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "appearance.label": "Appearance",
+  "appearance.system": "System",
+  "appearance.light": "Light",
+  "appearance.dark": "Dark",
   "market.searchHint": "Search crafts",
   "journey.saveProfile": "Save profile",
   "detail.material": "Material",
@@ -34,7 +38,7 @@ const en: Dict = {
   "journey.photo": "Add a photo",
   "journey.review": "Review",
   "journey.browse": "Browse marketplace",
-  "journey.roleTitle": "How will you use ShipSeetu Exchange?",
+  "journey.roleTitle": "How will you use ShilpSetu?",
   "journey.role.artisan": "Sell my handmade work",
   "journey.role.buyer": "Shop from makers",
   "journey.role.org": "Source in bulk",
@@ -80,8 +84,8 @@ const en: Dict = {
   "app.line1": "Same hands.",
   "app.line2": "Bigger markets.",
   "splash.badge": "Made for Indian artisans",
-  "splash.start": "Get Started with ShipSeetu Exchange",
-  "splash.continue": "Continue with ShipSeetu Exchange",
+  "splash.start": "Get Started with ShilpSetu",
+  "splash.continue": "Continue with ShilpSetu",
   "splash.language": "Change language",
   "splash.step1": "Snap a photo",
   "splash.step2": "Speak in your language",
@@ -157,7 +161,7 @@ const en: Dict = {
   "profile.language": "Language Settings",
   "profile.help": "Help & Support",
   "profile.logout": "Log out",
-  "profile.about": "About ShipSeetu Exchange",
+  "profile.about": "About ShilpSetu",
   "profile.listed": "listed",
 
   "logout.title": "Log out?",
@@ -188,7 +192,7 @@ const en: Dict = {
   "market.title": "Handmade, straight from the maker",
   "market.sub": "Browse live listings and contact the artisan directly.",
   "market.search": "Search craft, material or place",
-  "market.anArtisan": "A SHILPSETU artisan",
+  "market.anArtisan": "A ShilpSetu artisan",
   "market.emptyTitle": "No listings yet",
   "market.emptyBody": "As soon as an artisan publishes a craft anywhere, it shows up here.",
   "market.filters": "Filters",
@@ -293,6 +297,10 @@ const en: Dict = {
 };
 
 const hi: Dict = {
+  "appearance.label": "स्क्रीन का रंग",
+  "appearance.system": "डिवाइस के अनुसार",
+  "appearance.light": "हल्का",
+  "appearance.dark": "गहरा",
   "market.searchHint": "शिल्प खोजें",
   "journey.saveProfile": "प्रोफ़ाइल सहेजें",
   "detail.material": "सामग्री",
@@ -369,8 +377,8 @@ const hi: Dict = {
   "app.line1": "वही हाथ।",
   "app.line2": "बड़ा बाज़ार।",
   "splash.badge": "भारतीय कारीगरों के लिए",
-  "splash.start": "ShipSeetu Exchange के साथ शुरू करें",
-  "splash.continue": "ShipSeetu Exchange जारी रखें",
+  "splash.start": "ShilpSetu के साथ शुरू करें",
+  "splash.continue": "ShilpSetu जारी रखें",
   "splash.language": "भाषा बदलें",
   "splash.step1": "फ़ोटो खींचिए",
   "splash.step2": "अपनी भाषा में बोलिए",
@@ -577,6 +585,10 @@ const hi: Dict = {
 };
 
 const kn: Dict = {
+  "appearance.label": "ಗೋಚರತೆ",
+  "appearance.system": "ಸಾಧನದಂತೆ",
+  "appearance.light": "ತಿಳಿ",
+  "appearance.dark": "ಗಾಢ",
   ...en,
   "market.searchHint": "ಕಲಾಕೃತಿ ಹುಡುಕಿ",
   "common.back": "ಹಿಂದೆ",
@@ -600,8 +612,8 @@ const kn: Dict = {
   "app.line1": "ಅದೇ ಕೈಗಳು.",
   "app.line2": "ದೊಡ್ಡ ಮಾರುಕಟ್ಟೆ.",
   "splash.badge": "ಭಾರತೀಯ ಕುಶಲಕರ್ಮಿಗಳಿಗಾಗಿ",
-  "splash.start": "ShipSeetu Exchange ಪ್ರಾರಂಭಿಸಿ",
-  "splash.continue": "ShipSeetu Exchange ಮುಂದುವರಿಸಿ",
+  "splash.start": "ShilpSetu ಪ್ರಾರಂಭಿಸಿ",
+  "splash.continue": "ShilpSetu ಮುಂದುವರಿಸಿ",
   "splash.language": "ಭಾಷೆ ಬದಲಿಸಿ",
   "splash.step1": "ಫೋಟೋ ತೆಗೆಯಿರಿ",
   "splash.step2": "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ",
@@ -645,6 +657,10 @@ const kn: Dict = {
 };
 
 const ta: Dict = {
+  "appearance.label": "தோற்றம்",
+  "appearance.system": "சாதனத்தின்படி",
+  "appearance.light": "ஒளிர்",
+  "appearance.dark": "இருள்",
   ...en,
   "market.searchHint": "கைவினையைத் தேடுங்கள்",
   "common.back": "பின்செல்",
@@ -668,8 +684,8 @@ const ta: Dict = {
   "app.line1": "அதே கைகள்.",
   "app.line2": "பெரிய சந்தை.",
   "splash.badge": "இந்திய கைவினைஞர்களுக்காக",
-  "splash.start": "ShipSeetu Exchange தொடங்கு",
-  "splash.continue": "ShipSeetu Exchange தொடரவும்",
+  "splash.start": "ShilpSetu தொடங்கு",
+  "splash.continue": "ShilpSetu தொடரவும்",
   "splash.language": "மொழியை மாற்று",
   "splash.step1": "புகைப்படம் எடுங்கள்",
   "splash.step2": "உங்கள் மொழியில் பேசுங்கள்",
@@ -713,6 +729,10 @@ const ta: Dict = {
 };
 
 const te: Dict = {
+  "appearance.label": "రూపం",
+  "appearance.system": "పరికరం ప్రకారం",
+  "appearance.light": "లేత",
+  "appearance.dark": "ముదురు",
   ...en,
   "market.searchHint": "కళాఖండాలు వెతకండి",
   "common.back": "వెనుకకు",
@@ -736,8 +756,8 @@ const te: Dict = {
   "app.line1": "అవే చేతులు.",
   "app.line2": "పెద్ద మార్కెట్.",
   "splash.badge": "భారతీయ కళాకారుల కోసం",
-  "splash.start": "ShipSeetu Exchange ప్రారంభించండి",
-  "splash.continue": "ShipSeetu Exchange కొనసాగించండి",
+  "splash.start": "ShilpSetu ప్రారంభించండి",
+  "splash.continue": "ShilpSetu కొనసాగించండి",
   "splash.language": "భాష మార్చండి",
   "splash.step1": "ఫోటో తీయండి",
   "splash.step2": "మీ భాషలో మాట్లాడండి",
@@ -781,6 +801,10 @@ const te: Dict = {
 };
 
 const mr: Dict = {
+  "appearance.label": "देखावा",
+  "appearance.system": "डिव्हाइसप्रमाणे",
+  "appearance.light": "फिकट",
+  "appearance.dark": "गडद",
   ...en,
   "market.searchHint": "कलाकुसर शोधा",
   "common.back": "मागे",
@@ -804,8 +828,8 @@ const mr: Dict = {
   "app.line1": "तेच हात.",
   "app.line2": "मोठा बाजार.",
   "splash.badge": "भारतीय कारागिरांसाठी",
-  "splash.start": "ShipSeetu Exchange सुरू करा",
-  "splash.continue": "ShipSeetu Exchange पुढे चालू ठेवा",
+  "splash.start": "ShilpSetu सुरू करा",
+  "splash.continue": "ShilpSetu पुढे चालू ठेवा",
   "splash.language": "भाषा बदला",
   "splash.step1": "फोटो काढा",
   "splash.step2": "तुमच्या भाषेत बोला",

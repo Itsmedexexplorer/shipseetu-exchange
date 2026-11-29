@@ -5,7 +5,7 @@ import { Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { rupees, useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/review")({
-  head: () => ({ meta: [{ title: "Review listing · ShipSeetu Exchange" }] }),
+  head: () => ({ meta: [{ title: "Review listing · ShilpSetu" }] }),
   component: ReviewScreen,
 });
 

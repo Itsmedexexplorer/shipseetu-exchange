@@ -5,7 +5,7 @@ import css from "./error-screen.css?inline";
 
 const actions = {
   market: { href: "/market", en: "Explore the marketplace", hi: "बाज़ार देखें" },
-  home: { href: "/", en: "Back to ShipSeetu Exchange", hi: "शिल्पसेतु पर लौटें" },
+  home: { href: "/", en: "Back to ShilpSetu", hi: "शिल्पसेतु पर लौटें" },
   signin: { href: "/auth", en: "Sign in", hi: "साइन इन करें" },
   retry: { href: "", en: "Try again", hi: "फिर कोशिश करें" },
 };
@@ -33,7 +33,7 @@ export function ErrorScreen({
       <header className="shilp-error__header">
         <a className="shilp-error__brand" href="/">
           <img src="/favicon.png" alt="" width="34" height="34" />
-          <span>ShipSeetu Exchange</span>
+          <span>ShilpSetu</span>
         </a>
       </header>
       <div className="shilp-error__content">

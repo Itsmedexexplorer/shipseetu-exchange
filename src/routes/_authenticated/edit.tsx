@@ -9,7 +9,7 @@ import { cleanText, LIMITS } from "@/lib/validate";
 export const Route = createFileRoute("/_authenticated/edit")({
   head: () => ({
     meta: [
-      { title: "Edit your listing — ShipSeetu Exchange" },
+      { title: "Edit your listing — ShilpSetu" },
       {
         name: "description",
         content: "Change the title, story, category, material and tags before publishing.",
@@ -106,7 +106,7 @@ function EditScreen() {
               onChange={(e) => setTagInput(cleanText(e.target.value, LIMITS.tag))}
               onKeyDown={(e) => e.key === "Enter" && addTag()}
               placeholder="Add a tag"
-              className="min-h-12 min-w-0 flex-1 rounded-xl border border-forest/25 bg-white px-3.5 font-medium"
+              className="min-h-12 min-w-0 flex-1 rounded-xl border border-forest/25 bg-surface px-3.5 font-medium"
             />
             <button
               onClick={addTag}

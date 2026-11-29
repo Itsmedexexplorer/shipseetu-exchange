@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ErrorScreen } from "@/components/shilp/ErrorScreen";
 import appCss from "../styles.css?url";
 import { errorMessage } from "./http-errors";
+import { appearanceScript } from "./appearance";
 
 export function isDocumentRequest(request: Request) {
   const path = new URL(request.url).pathname;
@@ -24,8 +25,9 @@ export function errorPageResponse(request: Request, status: number, originalHead
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
         <link rel="stylesheet" href={appCss} />
-        <title>{errorMessage(status, locale).title} · ShipSeetu Exchange</title>
+        <title>{errorMessage(status, locale).title} · ShilpSetu</title>
       </head>
       <body style={{ margin: 0 }}>
         <ErrorScreen status={status} locale={locale} />

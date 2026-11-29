@@ -9,7 +9,7 @@ import { isContact, LIMITS, toAmount } from "@/lib/validate";
 export const Route = createFileRoute("/_authenticated/bulk/$id")({
   head: () => ({
     meta: [
-      { title: "Place a bulk order — ShipSeetu Exchange" },
+      { title: "Place a bulk order — ShilpSetu" },
       {
         name: "description",
         content:
@@ -113,7 +113,7 @@ function BulkScreen() {
 
       <div className="space-y-4 px-5">
         {product ? (
-          <div className="flex items-center gap-3 rounded-3xl bg-white p-3 ring-1 ring-charcoal/8">
+          <div className="flex items-center gap-3 rounded-3xl bg-surface p-3 ring-1 ring-charcoal/8">
             {product.image ? (
               <img
                 src={product.image}

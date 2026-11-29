@@ -20,11 +20,28 @@
   --auth-muted: #4a5d51;
   --auth-line: #92a393;
   --auth-field: #f7faf4;
+  --auth-feedback: #792e21;
+  --auth-action-ink: #fffaf4;
+  --auth-disabled: #cdd8c9;
+  --auth-disabled-ink: #51664f;
 
   min-height: 100dvh;
   background: var(--auth-paper);
   color: var(--auth-forest);
   font: 500 1rem/1.5 var(--shilp-sans);
+}
+
+.dark .shilp-auth {
+  --auth-paper: var(--color-ivory);
+  --auth-forest: var(--color-forest);
+  --auth-clay: var(--color-terracotta);
+  --auth-muted: var(--muted-foreground);
+  --auth-line: var(--input);
+  --auth-field: var(--color-surface);
+  --auth-feedback: var(--destructive);
+  --auth-action-ink: var(--color-on-clay);
+  --auth-disabled: var(--color-patina);
+  --auth-disabled-ink: var(--auth-muted);
 }
 
 .shilp-auth[lang="hi"] {
@@ -162,7 +179,7 @@
 }
 
 .shilp-auth__feedback {
-  color: #792e21;
+  color: var(--auth-feedback);
 }
 
 .shilp-auth__main {
@@ -175,15 +192,15 @@
   margin-top: 14px;
   border-radius: 999px;
   background: var(--auth-clay);
-  color: #fffaf4;
+  color: var(--auth-action-ink);
   padding: 0 16px;
   font-size: 1.035rem;
   font-weight: 650;
 }
 
 .shilp-auth__main:disabled {
-  background: #cdd8c9;
-  color: #51664f;
+  background: var(--auth-disabled);
+  color: var(--auth-disabled-ink);
 }
 
 .shilp-auth button:not(:disabled) {
