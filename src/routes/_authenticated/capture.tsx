@@ -30,17 +30,19 @@ function CaptureScreen() {
   const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const nativeRef = useRef<HTMLInputElement>(null);
+  const [handheld, setHandheld] = useState(false);
   const [mode, setMode] = useState<"photo" | "upload">("upload");
   const [review, setReview] = useState<{
     id: string;
     image: string;
-    source: "camera" | "gallery";
+    source: "camera" | "native" | "gallery";
   } | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [cameraAttempt, setCameraAttempt] = useState(0);
   const [cameraReady, setCameraReady] = useState(false);
   const [camError, setCamError] = useState(false);
-  const [zoom, setZoom] = useState(1);
+
   const [cameraId, setCameraId] = useState("");
   const [activeCameraId, setActiveCameraId] = useState("");
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
@@ -52,7 +54,7 @@ function CaptureScreen() {
   useEffect(() => () => active.current?.abort(), []);
 
   useEffect(() => {
-    if (window.matchMedia("(pointer: coarse) and (max-width: 767px)").matches) setMode("photo");
+    setHandheld(window.matchMedia("(any-pointer: coarse)").matches);
   }, []);
 
   useEffect(() => {
@@ -74,16 +76,19 @@ function CaptureScreen() {
     let stream: MediaStream | null = null;
     setCamError(false);
     setCameraReady(false);
-    setZoom(1);
     if (!navigator.mediaDevices?.getUserMedia) {
       setCamError(true);
       return;
     }
     navigator.mediaDevices
       .getUserMedia({
-        video: cameraId
-          ? { deviceId: { exact: cameraId } }
-          : { facingMode: { ideal: "environment" } },
+        video: {
+          ...(cameraId
+            ? { deviceId: { exact: cameraId } }
+            : { facingMode: { ideal: "environment" } }),
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
       })
       .then((value) => {
         if (!active) {
@@ -92,7 +97,14 @@ function CaptureScreen() {
         }
         stream = value;
         if (videoRef.current) videoRef.current.srcObject = value;
-        setActiveCameraId(value.getVideoTracks()[0]?.getSettings().deviceId ?? cameraId);
+        const track = value.getVideoTracks()[0];
+        setActiveCameraId(track?.getSettings().deviceId ?? cameraId);
+        const capabilities = track?.getCapabilities?.() as
+          (MediaTrackCapabilities & { focusMode?: string[] }) | undefined;
+        if (track && capabilities?.focusMode?.includes("continuous")) {
+          const autofocus = { focusMode: "continuous" } as MediaTrackConstraintSet;
+          void track.applyConstraints({ advanced: [autofocus] }).catch(() => {});
+        }
         void navigator.mediaDevices
           .enumerateDevices()
           .then((devices) => {
@@ -156,7 +168,7 @@ function CaptureScreen() {
     try {
       setReview({
         id: crypto.randomUUID(),
-        image: listingPhotoJpeg(video, zoom, video.clientWidth / video.clientHeight),
+        image: listingPhotoJpeg(video),
         source: "camera",
       });
       haptic("capture");
@@ -165,13 +177,14 @@ function CaptureScreen() {
     }
   };
 
-  const onFile = async (file: File | undefined) => {
+  const onFile = async (file: File | undefined, source: "native" | "gallery") => {
     if (!file || preparing || busy) return;
     setPreparing(true);
     setError("");
     try {
       const image = await listingPhotoFromFile(file);
-      setReview({ id: crypto.randomUUID(), image, source: "gallery" });
+      setReview({ id: crypto.randomUUID(), image, source });
+      if (source === "native") haptic("capture");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("capture.openError"));
     } finally {
@@ -182,6 +195,10 @@ function CaptureScreen() {
   const retake = () => {
     haptic();
     setError("");
+    if (review?.source === "native") {
+      nativeRef.current?.click();
+      return;
+    }
     if (review?.source === "gallery") {
       fileRef.current?.click();
       return;
@@ -209,6 +226,7 @@ function CaptureScreen() {
 
   const camera = !review;
   const showVideo = mode === "photo" && !camError;
+  const useNativeShutter = handheld && !showVideo;
   const openCamera = () => {
     haptic();
     setCamError(false);
@@ -239,7 +257,7 @@ function CaptureScreen() {
             />
             <div className="mt-auto grid grid-cols-2 gap-3 pt-2">
               <Btn variant="outline" onClick={retake} disabled={busy || preparing}>
-                {review.source === "camera" ? t("capture.retake") : t("capture.another")}
+                {review.source === "gallery" ? t("capture.another") : t("capture.retake")}
               </Btn>
               <Btn
                 onClick={() => {
@@ -267,8 +285,7 @@ function CaptureScreen() {
                     autoPlay
                     playsInline
                     onCanPlay={() => setCameraReady(true)}
-                    className="size-full object-cover"
-                    style={{ transform: `scale(${zoom})` }}
+                    className="size-full object-contain"
                   />
                   {!cameraReady ? (
                     <p
@@ -292,42 +309,24 @@ function CaptureScreen() {
                   {camError ? <p role="status">{t("capture.unavailable")}</p> : null}
                   <button
                     type="button"
-                    disabled={preparing || atLimit}
+                    disabled={preparing}
                     className="press min-h-11 rounded-full bg-[#faf4ea] px-5 font-semibold text-neutral-900 disabled:opacity-45"
-                    onClick={openCamera}
+                    onClick={handheld ? () => nativeRef.current?.click() : openCamera}
                   >
-                    {camError ? t("capture.retryCamera") : t("capture.openCamera")}
+                    {handheld
+                      ? t("capture.native")
+                      : camError
+                        ? t("capture.retryCamera")
+                        : t("capture.openCamera")}
                   </button>
                 </div>
               )}
-              {showVideo ? (
-                <fieldset
-                  aria-label={t("capture.zoom")}
-                  disabled={!cameraReady || preparing}
-                  className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-black/80 p-1"
-                >
-                  {[1, 2, 3].map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      aria-pressed={zoom === level}
-                      className={`press grid size-11 place-items-center rounded-full text-sm font-semibold ${zoom === level ? "bg-[#faf4ea] text-neutral-900" : "text-white"}`}
-                      onClick={() => {
-                        if (level !== zoom) haptic();
-                        setZoom(level);
-                      }}
-                    >
-                      {level}×
-                    </button>
-                  ))}
-                </fieldset>
-              ) : null}
             </div>
             <div className="grid grid-cols-3 items-center justify-items-center">
               <button
                 type="button"
                 className="press flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-xs"
-                disabled={preparing || atLimit}
+                disabled={preparing}
                 onClick={() => fileRef.current?.click()}
               >
                 <Images size={23} aria-hidden="true" />
@@ -336,8 +335,8 @@ function CaptureScreen() {
               <button
                 type="button"
                 aria-label={t("capture.take")}
-                disabled={!showVideo || !cameraReady || preparing || atLimit}
-                onClick={shoot}
+                disabled={preparing || (!useNativeShutter && !cameraReady)}
+                onClick={useNativeShutter ? () => nativeRef.current?.click() : shoot}
                 className="press grid size-[4.5rem] place-items-center rounded-full border-2 border-white disabled:opacity-40"
               >
                 <span aria-hidden="true" className="size-[3.65rem] rounded-full bg-[#faf4ea]" />
@@ -352,8 +351,30 @@ function CaptureScreen() {
                 >
                   <SwitchCamera size={24} aria-hidden="true" />
                 </button>
+              ) : handheld && !showVideo ? (
+                <button
+                  type="button"
+                  className="press min-h-11 px-2 text-xs underline underline-offset-4"
+                  disabled={preparing}
+                  onClick={openCamera}
+                >
+                  {t("capture.livePreview")}
+                </button>
               ) : null}
             </div>
+            {handheld && showVideo ? (
+              <button
+                type="button"
+                className="press min-h-11 text-sm underline underline-offset-4"
+                disabled={preparing}
+                onClick={() => {
+                  setMode("upload");
+                  nativeRef.current?.click();
+                }}
+              >
+                {t("capture.native")}
+              </button>
+            ) : null}
           </>
         )}
         {atLimit ? (
@@ -384,7 +405,18 @@ function CaptureScreen() {
         accept="image/*"
         hidden
         onChange={(event) => {
-          void onFile(event.currentTarget.files?.[0]);
+          void onFile(event.currentTarget.files?.[0], "gallery");
+          event.currentTarget.value = "";
+        }}
+      />
+      <input
+        ref={nativeRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(event) => {
+          void onFile(event.currentTarget.files?.[0], "native");
           event.currentTarget.value = "";
         }}
       />

@@ -4,6 +4,8 @@ import { useShilp, type LangCode } from "@/lib/shilp-store";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "capture.native": "Open phone camera",
+  "capture.livePreview": "Live preview",
   "publishReview.heading": "Review your listing",
   "publishReview.title": "Title",
   "publishReview.description": "Description",
@@ -374,6 +376,8 @@ const en: Dict = {
 };
 
 const hi: Dict = {
+  "capture.native": "फ़ोन का कैमरा खोलें",
+  "capture.livePreview": "लाइव पूर्वावलोकन",
   "voiceFlow.manual": "लिस्टिंग खुद लिखें",
   "voiceFlow.create": "ड्राफ़्ट बनाएँ",
   "voiceFlow.addPhoto": "फ़ोटो जोड़ें",
@@ -678,6 +682,8 @@ const hi: Dict = {
 
 const kn: Dict = {
   ...en,
+  "capture.native": "ಫೋನ್ ಕ್ಯಾಮೆರಾ ತೆರೆಯಿರಿ",
+  "capture.livePreview": "ಲೈವ್ ಮುನ್ನೋಟ",
   "publishReview.heading": "ನಿಮ್ಮ ಉತ್ಪನ್ನ ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಿ",
   "publishReview.title": "ಶೀರ್ಷಿಕೆ",
   "publishReview.description": "ವಿವರಣೆ",
@@ -956,6 +962,8 @@ const kn: Dict = {
 
 const ta: Dict = {
   ...en,
+  "capture.native": "ஃபோன் கேமராவைத் திற",
+  "capture.livePreview": "நேரடி முன்னோட்டம்",
   "market.searchHint": "கைவினையைத் தேடுங்கள்",
   "common.back": "பின்செல்",
   "journey.introTitle": "உங்கள் குரல். உங்கள் கைவினை.",
@@ -1024,6 +1032,8 @@ const ta: Dict = {
 
 const te: Dict = {
   ...en,
+  "capture.native": "ఫోన్ కెమెరా తెరవండి",
+  "capture.livePreview": "ప్రత్యక్ష ప్రివ్యూ",
   "market.searchHint": "కళాఖండాలు వెతకండి",
   "common.back": "వెనుకకు",
   "journey.introTitle": "మీ గొంతు. మీ కళ.",
@@ -1092,6 +1102,8 @@ const te: Dict = {
 
 const mr: Dict = {
   ...en,
+  "capture.native": "फोनचा कॅमेरा उघडा",
+  "capture.livePreview": "थेट पूर्वदृश्य",
   "market.searchHint": "कलाकुसर शोधा",
   "common.back": "मागे",
   "journey.introTitle": "तुमचा आवाज. तुमची कला.",
