@@ -73,6 +73,16 @@ bun run dev
 
 Open http://localhost:5173. For a production build, run `bun run build` and `bun run start`.
 
+### Docker
+
+With Docker and Compose 2.24+, run `docker compose up --build` from the checkout and open
+`http://localhost:5173`. The development container supports the guest preview without an env file.
+If you add `.env.local` later, rerun `docker compose up --build --force-recreate` to load it.
+
+The `production` Dockerfile target runs the Nitro Node server on port 3000. Pass
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_PUBLIC_SITE_URL` as build arguments.
+Pass server secrets as runtime environment variables. The Docker build excludes local dotenv files.
+
 ### Google sign-in
 
 Create a Google OAuth **Web application** client with `http://localhost:5174` under
@@ -97,6 +107,20 @@ protected page returns to that page after Google sign-in.
 4. On the host, set the same server variables and set `VITE_PUBLIC_SITE_URL` to the public origin before building. Build and run the Node output. `GEMINI_TEXT_MODEL` and `GEMINI_IMAGE_MODEL` can override the model defaults.
 
 Supabase hashes email passwords. The app does not store passwords. Private app routes verify sessions on the server and in the browser. Database policies and ownership RPCs control access to private records independently of the UI.
+
+### Speech and AI setup
+
+- Set `BHASHINI_INFERENCE_KEY` and the `BHASHINI_ASR_*` service IDs your project is approved to use. Follow the [BHASHINI streaming ASR guide](https://bhashini-developer-portal.bhashini.co.in/docs/api/websocket-asr-api) to select models for each enabled language. Run the streaming service on one Node instance or use sticky routing so each audio chunk reaches the instance that opened its provider socket.
+- Use localhost or HTTPS and allow microphone access. Languages without configured BHASHINI service IDs can use the browser’s speech recognition when available. Typing and the original voice-note flow remain available. Some browsers send speech to their own recognition service.
+- Gemini powers listing extraction, photo cleanup, assistant intent parsing, story drafts and chat translation. The assistant, story and translation share the coach request budget. Provider availability and API quotas depend on your account.
+- Apply all Supabase migrations, including `20261129180000_artisan_draft_sync.sql`, to enable signed-in draft backup and restore. An open studio tab keeps draft edits locally during a connection loss and retries synchronization when connectivity returns. Open the app while connected first.
+
+### Try the upgraded flows
+
+1. Take or upload a photo, then dictate in your chosen language on the voice screen. Review the editable title, category, craft, materials, description, price and quantity. The price step can compare cost and margin with matching marketplace asking prices when comparable listings exist. Review and confirm before publishing.
+2. In Studio, open **Artisan assistant**. Ask about inventory, orders and the value of accepted orders. Confirm a proposed stock change to save it. The app tracks agreed order values and does not track payments.
+3. On the marketplace, use **Search by photo** to rank available listing photos by visual similarity. The query photo is processed in the browser. A published product’s craft passport link and QR open its details, including the recorded origin and maker information.
+4. In Profile, open **Artisan story** to draft or edit a story, then save it. Inquiry messages can be translated on demand and read aloud. Save a signed-in listing draft, disconnect, edit it, then reconnect to see its backup status.
 
 ## How publishing works
 

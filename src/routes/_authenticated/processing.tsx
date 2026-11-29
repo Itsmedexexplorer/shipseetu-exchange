@@ -54,7 +54,7 @@ function ProcessingScreen() {
             photoId: draft.photoId,
             useStudio: draft.enhanced,
             transcript: draft.transcript,
-            language: language ?? "en",
+            language: draft.spokenLanguage ?? language ?? "en",
           },
         }),
       };
@@ -62,7 +62,12 @@ function ProcessingScreen() {
     void running.current.promise
       .then((listing) => {
         if (cancelled) return;
-        patchDraft(listing);
+        const { price, quantity, ...details } = listing;
+        patchDraft({
+          ...details,
+          ...(price && !draft.price ? { price } : {}),
+          ...(quantity && draft.stockCount == null ? { stockCount: Number(quantity) } : {}),
+        });
         void navigate({ to: "/listing", replace: true });
       })
       .catch((err: unknown) => {

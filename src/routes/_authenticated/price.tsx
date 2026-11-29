@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, IndianRupee } from "lucide-react";
-import { Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
-import { advisePrice } from "@/lib/ai-demo";
+import { useState } from "react";
+import { Btn, Field, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { rupees, useShilp } from "@/lib/shilp-store";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
 
@@ -21,12 +21,37 @@ export const Route = createFileRoute("/_authenticated/price")({
 });
 
 function PriceScreen() {
-  const { draft, patchDraft, ready } = useShilp();
+  const { draft, patchDraft, ready, marketProducts } = useShilp();
   const navigate = useNavigate();
+  const [margin, setMargin] = useState("25");
+  const [override, setOverride] = useState<string | null>(null);
   const c = draft.costs;
   const total = (Number(c.material) || 0) + (Number(c.labour) || 0) + (Number(c.other) || 0);
-  const advice = advisePrice(total);
-  const price = String(advice.target);
+  const marginRate = Math.min(80, Number(margin)) / 100;
+  const floor = Math.ceil(total / (1 - marginRate));
+  const matches = [draft.craft, draft.category]
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  const comparable = marketProducts
+    .filter(
+      (product) =>
+        product.id !== draft.listingId &&
+        [product.craft, product.category].some((value) =>
+          matches.includes(value.trim().toLowerCase()),
+        ),
+    )
+    .map((item) => Number(item.price))
+    .filter((value) => Number.isSafeInteger(value) && value > 0)
+    .sort((a, b) => a - b);
+  const middle = Math.floor(comparable.length / 2);
+  const median =
+    comparable.length % 2
+      ? comparable[middle]
+      : comparable.length
+        ? Math.round(((comparable[middle - 1] ?? 0) + (comparable[middle] ?? 0)) / 2)
+        : undefined;
+  const suggested = total > 0 ? Math.max(floor, median ?? 0) : (median ?? 0);
+  const price = override ?? (draft.price || (suggested > 0 ? String(suggested) : ""));
   const hasDetails = ready && hasListingDetails(draft.title, draft.description);
 
   return (
@@ -39,38 +64,67 @@ function PriceScreen() {
             <IndianRupee size={17} strokeWidth={1.75} aria-hidden="true" /> Suggested price
           </p>
           <p className="mt-2 text-5xl leading-none font-bold tabular-nums">
-            {rupees(advice.target)}
+            {suggested ? rupees(suggested) : "—"}
           </p>
           <p className="mt-2 text-sm text-forest/78">
-            {rupees(advice.low)} to {rupees(advice.high)}
+            {median !== undefined
+              ? `${comparable.length} comparable asking prices · median ${rupees(median)}`
+              : "No comparable listings for this craft yet."}
           </p>
         </div>
         <dl className="divide-y divide-forest/13 border-y border-forest/13 text-forest">
           <div className="flex justify-between gap-3 py-3">
             <dt>Total cost</dt>
-            <dd className="font-bold tabular-nums">{rupees(advice.total)}</dd>
+            <dd className="font-bold tabular-nums">{rupees(total)}</dd>
           </div>
           <div className="flex justify-between gap-3 py-3">
-            <dt>Estimated margin</dt>
-            <dd className="font-bold tabular-nums">{rupees(advice.profit)}</dd>
+            <dt>Price to meet target margin</dt>
+            <dd className="font-bold tabular-nums">{rupees(floor)}</dd>
           </div>
         </dl>
+        <Field
+          label="Target profit margin (%)"
+          inputMode="numeric"
+          maxLength={2}
+          value={margin}
+          hint="Enter 0–80%."
+          onChange={(event) =>
+            setMargin(
+              event.target.value === "" ? "" : String(Math.min(80, Number(event.target.value))),
+            )
+          }
+        />
+        <Field
+          label="Your price per piece (₹)"
+          inputMode="numeric"
+          value={price}
+          onChange={(event) => setOverride(event.target.value)}
+        />
+        {suggested > 0 ? (
+          <button
+            type="button"
+            className="min-h-11 text-sm font-bold underline"
+            onClick={() => setOverride(String(suggested))}
+          >
+            Use suggested price
+          </button>
+        ) : null}
       </div>
       <div className="mt-auto px-5 pt-6 pb-7">
         <Btn
           variant="forest"
-          disabled={!ready || (hasDetails && (total <= 0 || !isListingPrice(price)))}
+          disabled={!ready || (hasDetails && !isListingPrice(price))}
           onClick={() => {
             if (!hasDetails) {
               void navigate({ to: "/edit" });
               return;
             }
-            if (total <= 0 || !isListingPrice(price)) return;
+            if (!isListingPrice(price)) return;
             patchDraft({ price });
             void navigate({ to: "/review" });
           }}
         >
-          {hasDetails ? `Use ${rupees(advice.target)}` : "Add listing details"}{" "}
+          {hasDetails ? "Confirm price for review" : "Add listing details"}{" "}
           <ArrowRight size={18} aria-hidden="true" />
         </Btn>
       </div>

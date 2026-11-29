@@ -19,7 +19,8 @@ import { toast } from "sonner";
 import { Btn, Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { validateListingSearch } from "@/lib/listing-search";
-import { prettyUrl, productUrl, qrUrl } from "@/lib/share";
+import { prettyUrl, productUrl } from "@/lib/share";
+import { CraftQr } from "@/components/shilp/CraftQr";
 import { rupees, useShilp } from "@/lib/shilp-store";
 import { useStockStatus } from "@/lib/use-stock-status";
 
@@ -232,13 +233,7 @@ function BuyerView() {
           >
             {qr && canShare ? (
               <>
-                <img
-                  src={qrUrl(url, 180)}
-                  alt={t("detail.qr")}
-                  width={180}
-                  height={180}
-                  className="mx-auto rounded-xl"
-                />
+                <CraftQr url={`${url}#craft-passport`} label="QR code for the craft passport" />
                 <a
                   href={url}
                   className="mt-2 block break-all text-sm font-semibold underline underline-offset-4"
@@ -299,6 +294,37 @@ function BuyerView() {
               ) : null}
             </div>
           </div>
+
+          {product.status !== "draft" ? (
+            <section
+              id="craft-passport"
+              aria-labelledby="passport-heading"
+              className="scroll-mt-4 rounded-2xl border border-forest/18 bg-surface p-4"
+            >
+              <h2 id="passport-heading" className="font-brand text-xl">
+                Craft passport
+              </h2>
+              <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+                {[
+                  ["Artisan", seller?.name],
+                  ["Product origin", seller?.productOrigin],
+                  ["Material", product.material],
+                  ["Craftsmanship", product.craft],
+                  ["Verification", "Artisan-provided · not independently verified"],
+                ].map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="text-forest/75">{label}</dt>
+                    <dd className="font-semibold wrap-anywhere">{value || "Not provided"}</dd>
+                  </div>
+                ))}
+              </dl>
+              {seller?.story ? (
+                <p className="mt-3 border-t border-forest/15 pt-3 text-sm whitespace-pre-wrap wrap-anywhere">
+                  {seller.story}
+                </p>
+              ) : null}
+            </section>
+          ) : null}
 
           <div className="space-y-2">
             {isMine ? (

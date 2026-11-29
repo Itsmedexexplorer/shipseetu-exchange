@@ -5,6 +5,7 @@ import {
   AudioLines,
   ChevronDown,
   ImageOff,
+  ImagePlus,
   IndianRupee,
   Languages,
   MapPin,
@@ -14,7 +15,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { rankByPhoto } from "@/lib/visual-search";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { MarketplaceVoice } from "@/components/shilp/MarketplaceVoice";
 import { AppearanceControl } from "@/components/shilp/AppearanceControl";
@@ -43,6 +45,34 @@ function MarketScreen() {
   const filters = Route.useSearch();
   const { q = "", craft = "", place = "", maxPrice = 0, sort = "new" } = filters;
   const [openFilters, setOpenFilters] = useState(false);
+  const [imageScores, setImageScores] = useState<Map<string, number> | null>(null);
+  const [imageStatus, setImageStatus] = useState("");
+  const imageSearch = useRef<AbortController | null>(null);
+  useEffect(() => () => imageSearch.current?.abort(), []);
+  async function searchImage(file: File) {
+    imageSearch.current?.abort();
+    const controller = new AbortController();
+    imageSearch.current = controller;
+    setImageScores(null);
+    if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
+      setImageStatus("Choose an image under 10 MB.");
+      return;
+    }
+    setImageStatus("Comparing listing photos…");
+    try {
+      const scores = await rankByPhoto(file, marketProducts, controller.signal);
+      if (controller.signal.aborted) return;
+      setImageScores(scores.size ? scores : null);
+      setImageStatus(
+        scores.size
+          ? "Sorted by visual similarity to your photo."
+          : "No listing photos could be compared.",
+      );
+    } catch {
+      if (!controller.signal.aborted)
+        setImageStatus("Couldn’t open that image. Try a different photo.");
+    }
+  }
   const filterButton = useRef<HTMLButtonElement>(null);
   const changeSearch = (patch: MarketSearch) =>
     void navigate({
@@ -85,10 +115,14 @@ function MarketScreen() {
         .toLocaleLowerCase();
       return term.split(/\s+/).every((word) => index.includes(word));
     });
+    if (imageScores)
+      return matches
+        .filter((product) => imageScores.has(product.id))
+        .sort((a, b) => imageScores.get(a.id)! - imageScores.get(b.id)!);
     if (sort === "low") return matches.sort((a, b) => Number(a.price) - Number(b.price));
     if (sort === "high") return matches.sort((a, b) => Number(b.price) - Number(a.price));
     return matches.sort((a, b) => b.createdAt - a.createdAt);
-  }, [marketProducts, term, craft, place, maxPrice, sort]);
+  }, [marketProducts, term, craft, place, maxPrice, sort, imageScores]);
 
   const activeCount =
     Number(Boolean(craft)) +
@@ -184,6 +218,38 @@ function MarketScreen() {
               <span className="text-sm font-bold tabular-nums">({activeCount})</span>
             ) : null}
           </button>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3">
+          <label className="press inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold underline underline-offset-4 focus-within:outline focus-within:outline-2">
+            <ImagePlus size={18} aria-hidden="true" /> Search by photo
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void searchImage(file);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
+          {imageScores ? (
+            <button
+              className="min-h-11 text-sm font-semibold underline"
+              type="button"
+              onClick={() => {
+                setImageScores(null);
+                setImageStatus("");
+              }}
+            >
+              Clear photo search
+            </button>
+          ) : null}
+          {imageStatus ? (
+            <p role="status" className="text-sm text-forest/80">
+              {imageStatus}
+            </p>
+          ) : null}
         </div>
       </header>
       <div className="market-layout">

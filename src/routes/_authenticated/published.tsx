@@ -11,7 +11,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { Btn, Screen } from "@/components/shilp/ui";
-import { prettyUrl, productUrl, qrUrl } from "@/lib/share";
+import { prettyUrl, productUrl } from "@/lib/share";
+import { CraftQr } from "@/components/shilp/CraftQr";
 import { rupees, useShilp } from "@/lib/shilp-store";
 
 export const Route = createFileRoute("/_authenticated/published")({
@@ -108,13 +109,9 @@ ${url}`;
               </ShareAction>
             </div>
             {showQr ? (
-              <img
-                src={qrUrl(url, 180)}
-                alt="Listing QR code"
-                width={180}
-                height={180}
-                className="mx-auto mt-3 rounded-xl"
-              />
+              <div className="mt-3">
+                <CraftQr url={`${url}#craft-passport`} label="QR code for the craft passport" />
+              </div>
             ) : null}
           </div>
         ) : null}

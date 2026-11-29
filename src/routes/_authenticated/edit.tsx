@@ -46,6 +46,15 @@ function EditScreen() {
     <Screen>
       <TopBar title="Listing" />
       <Title>Edit your draft</Title>
+      <div className="px-5 pb-3">
+        <Field
+          label="Product origin"
+          hint="Where was this piece made?"
+          maxLength={LIMITS.location}
+          value={draft.origin ?? ""}
+          onChange={(event) => patchDraft({ origin: event.target.value })}
+        />
+      </div>
 
       <div className="space-y-5 px-5">
         <Field

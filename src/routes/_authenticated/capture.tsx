@@ -117,7 +117,7 @@ function CaptureScreen() {
         pending.current = null;
         const image = await prepare();
         if (controller.signal.aborted) return;
-        if (guestPreview) {
+        if (guestPreview || !navigator.onLine) {
           use(image);
           return;
         }
@@ -135,6 +135,10 @@ function CaptureScreen() {
       use(photo.image, result.id);
     } catch (err) {
       if (!controller.signal.aborted) {
+        if (!navigator.onLine && pending.current) {
+          use(pending.current.image);
+          return;
+        }
         setError(err instanceof Error ? err.message : "Couldn’t upload your photo. Try again.");
       }
     } finally {
