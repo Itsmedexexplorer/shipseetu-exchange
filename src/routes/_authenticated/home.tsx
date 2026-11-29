@@ -25,16 +25,30 @@ const shortcuts = [
 ] as const;
 
 function HomeScreen() {
-  const { artisanName, myProducts, resetDraft, role, ready } = useShilp();
+  const { artisanName, myProducts, draft, resetDraft, role, ready } = useShilp();
   const t = useT();
   const navigate = useNavigate();
 
   if (!ready) return null;
   if (role !== "artisan") return <Navigate to="/market" replace />;
 
-  const record = () => {
-    resetDraft();
-    void navigate({ to: "/voice" });
+  const published = myProducts.some(
+    (product) => product.id === draft.listingId && product.status !== "draft",
+  );
+  const canResume =
+    !published &&
+    Boolean(
+      draft.title.trim() || draft.description.trim() || draft.transcript.trim() || draft.photo,
+    );
+  const resumeDraft = () => {
+    if (!canResume) resetDraft();
+    const to =
+      canResume && (draft.title.trim() || draft.description.trim())
+        ? "/edit"
+        : canResume && draft.transcript.trim() && !draft.photo
+          ? "/capture"
+          : "/voice";
+    void navigate({ to });
   };
 
   return (
@@ -52,18 +66,26 @@ function HomeScreen() {
 
       <button
         type="button"
-        onClick={record}
+        onClick={resumeDraft}
         className="press flex min-h-24 w-full items-center gap-3.5 rounded-[1.5rem] bg-forest p-4 text-left text-ivory sm:p-5"
       >
         <span
           className="grid size-12 shrink-0 place-items-center rounded-full bg-ivory/13"
           aria-hidden="true"
         >
-          <AudioLines size={27} strokeWidth={1.75} />
+          {canResume && draft.photo ? (
+            <img className="size-full rounded-full object-cover" src={draft.photo} alt="" />
+          ) : (
+            <AudioLines size={27} strokeWidth={1.75} />
+          )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-xl leading-tight font-bold">{t("studio.newListing")}</span>
-          <span className="block text-sm text-ivory/83">{t("studio.speak")}</span>
+          <span className="block text-xl leading-tight font-bold">
+            {t(canResume ? "studio.resume" : "studio.newListing")}
+          </span>
+          <span className="block text-sm text-ivory/83">
+            {canResume ? draft.title.trim() || t("studio.resumeHint") : t("studio.speak")}
+          </span>
         </span>
         <ArrowRight size={20} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
       </button>
@@ -76,10 +98,11 @@ function HomeScreen() {
           <Link
             key={to}
             to={to}
-            onClick={to === "/capture" ? resetDraft : undefined}
+            onClick={to === "/capture" && !canResume ? resetDraft : undefined}
             className="press flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border border-forest/18 bg-white/58 px-3 py-2 text-sm font-semibold"
           >
-            <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" /> {t(label)}
+            <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />{" "}
+            {t(to === "/capture" && canResume ? "voiceFlow.addPhoto" : label)}
           </Link>
         ))}
       </nav>

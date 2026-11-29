@@ -34,7 +34,7 @@ export function BottomNav() {
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))]"
-      aria-label="Main"
+      aria-label={t("nav.main")}
       data-mobile-nav
     >
       <div className="flex w-full max-w-[28rem] items-center justify-between gap-1 rounded-[1.45rem] border border-forest/15 bg-ivory/96 p-1.5 shadow-[0_8px_28px_-20px_rgba(24,55,44,.45)] backdrop-blur-lg">
