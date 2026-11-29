@@ -97,9 +97,9 @@ With Docker and Compose 2.24 or later, run the following from the repository roo
 docker compose up --build
 ```
 
-Open [ShilpSetu](http://localhost:3000) or check [service health](http://localhost:3000/api/health). Compose binds to localhost and runs the production build. Copy `.env.example` to `.env.local` and configure the services below to enable sign-in and AI. Without an environment file, you can open the public screens.
+Open [ShilpSetu](http://localhost:3000) or check [service health](http://localhost:3000/api/health). `docker-compose.yml` publishes port 3000 and starts the production build without any API keys or dotenv file. On the landing screen choose **Try the studio as a guest**, then **Continue as guest** and **Load sample workspace**. The sample lists and orders stay in your browser.
 
-If port 3000 is in use, set `SHILPSETU_HOST_PORT=3001` in the shell before starting Compose. In PowerShell, run `$env:SHILPSETU_HOST_PORT = '3001'`. Then open `http://localhost:3001`.
+If port 3000 is in use, set `SHILPSETU_HOST_PORT=3001` in the shell before starting Compose. In PowerShell, run `$env:SHILPSETU_HOST_PORT = '3001'`. Then open `http://localhost:3001`. Set `SHILPSETU_BIND_ADDRESS=127.0.0.1` for loopback access only.
 
 To run the image directly with a configured `.env.local` file, use these commands.
 
@@ -156,9 +156,9 @@ Open a pull request from your branch into `main`. Include what changed, how you 
 
 ## Local guest preview
 
-**Continue as guest** is available on localhost with the development server. It opens the same studio screens and keeps preview listings, profiles and inquiries in the browser tab. It can browse the public catalog and use the sample listing flow. Preview actions make no live listing, inquiry or AI requests.
+**Continue as guest** is available on localhost with the development server and in the unconfigured Docker demo. It opens the same studio screens and keeps preview listings, profiles and inquiries in the browser tab. It can browse the public catalog and use the sample listing flow. Preview actions make no live listing, inquiry or AI requests.
 
-Set `VITE_ENABLE_GUEST_LOGIN=false` to turn off the preview in development. Production builds always disable it.
+Set `VITE_ENABLE_GUEST_LOGIN=false` to turn off the preview in development. Compose enables the production demo with `SHILPSETU_DEMO_MODE=1`, which takes effect only when Supabase is unconfigured. Set `SHILPSETU_DEMO_MODE=0` in the shell to disable it. Copy `.env.example` to `.env.local` and configure the services above to enable sign-in and live AI features.
 
 ## Project structure
 

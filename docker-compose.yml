@@ -1,0 +1,12 @@
+services:
+  shilpsetu:
+    build: .
+    image: shilpsetu:local
+    ports:
+      - "${SHILPSETU_BIND_ADDRESS:-0.0.0.0}:${SHILPSETU_HOST_PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      SHILPSETU_DEMO_MODE: "${SHILPSETU_DEMO_MODE:-1}"
+    env_file:
+      - path: .env.local
+        required: false

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import markImg from "@/assets/shilpsetu-mark.png";
 import { useT } from "@/lib/i18n";
+import { guestPreviewEnabled } from "@/lib/guest-preview.functions";
 import { useShilp } from "@/lib/shilp-store";
 import { SITE_URL } from "@/lib/share";
 
@@ -95,6 +96,15 @@ function Splash() {
           >
             {returning ? t("splash.continue") : hindi ? "शुरू करें" : "Get started"}
           </Link>
+          {guestPreviewEnabled && !signedIn ? (
+            <Link
+              to="/auth"
+              search={{ next: "/home" }}
+              className="press flex min-h-11 items-center underline underline-offset-4"
+            >
+              {t("guest.tryStudio")}
+            </Link>
+          ) : null}
         </div>
       </div>
     </main>
