@@ -34,6 +34,7 @@ import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated/voice'
 import { Route as ApiEnhancePhotoRouteImport } from './routes/api/enhance-photo'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiListingPhotosRouteImport } from './routes/api/listing-photos'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as AuthenticatedBulkIdRouteImport } from './routes/_authenticated/bulk.$id'
@@ -165,6 +166,11 @@ const ApiEnhancePhotoRoute = ApiEnhancePhotoRouteImport.update({
   path: '/api/enhance-photo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiListingPhotosRoute = ApiListingPhotosRouteImport.update({
   id: '/api/listing-photos',
   path: '/api/listing-photos',
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof AuthenticatedStudioRoute
   '/voice': typeof AuthenticatedVoiceRoute
   '/api/enhance-photo': typeof ApiEnhancePhotoRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/listing-photos': typeof ApiListingPhotosRoute
   '/product/$id': typeof ProductIdRoute
   '/bulk/$id': typeof AuthenticatedBulkIdRoute
@@ -255,6 +262,7 @@ export interface FileRoutesByTo {
   '/studio': typeof AuthenticatedStudioRoute
   '/voice': typeof AuthenticatedVoiceRoute
   '/api/enhance-photo': typeof ApiEnhancePhotoRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/listing-photos': typeof ApiListingPhotosRoute
   '/product/$id': typeof ProductIdRoute
   '/bulk/$id': typeof AuthenticatedBulkIdRoute
@@ -289,6 +297,7 @@ export interface FileRoutesById {
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/_authenticated/voice': typeof AuthenticatedVoiceRoute
   '/api/enhance-photo': typeof ApiEnhancePhotoRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/listing-photos': typeof ApiListingPhotosRoute
   '/product/$id': typeof ProductIdRoute
   '/_authenticated/bulk/$id': typeof AuthenticatedBulkIdRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/voice'
     | '/api/enhance-photo'
+    | '/api/health'
     | '/api/listing-photos'
     | '/product/$id'
     | '/bulk/$id'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/voice'
     | '/api/enhance-photo'
+    | '/api/health'
     | '/api/listing-photos'
     | '/product/$id'
     | '/bulk/$id'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/_authenticated/studio'
     | '/_authenticated/voice'
     | '/api/enhance-photo'
+    | '/api/health'
     | '/api/listing-photos'
     | '/product/$id'
     | '/_authenticated/bulk/$id'
@@ -406,6 +418,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   RoleRoute: typeof RoleRoute
   ApiEnhancePhotoRoute: typeof ApiEnhancePhotoRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiListingPhotosRoute: typeof ApiListingPhotosRoute
   ProductIdRoute: typeof ProductIdRoute
   ApiListingPhotoIdVariantRoute: typeof ApiListingPhotoIdVariantRoute
@@ -588,6 +601,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEnhancePhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/listing-photos': {
       id: '/api/listing-photos'
       path: '/api/listing-photos'
@@ -690,6 +710,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   RoleRoute: RoleRoute,
   ApiEnhancePhotoRoute: ApiEnhancePhotoRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiListingPhotosRoute: ApiListingPhotosRoute,
   ProductIdRoute: ProductIdRoute,
   ApiListingPhotoIdVariantRoute: ApiListingPhotoIdVariantRoute,
