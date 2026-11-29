@@ -73,6 +73,22 @@ bun run dev
 
 Open http://localhost:5173. For a production build, run `bun run build` and `bun run start`.
 
+### Google sign-in
+
+Create a Google OAuth **Web application** client with `http://localhost:5174` under
+**Authorized JavaScript origins** and
+`https://mabtrkwtmndnttannaxp.supabase.co/auth/v1/callback` under **Authorized redirect URIs**
+for the Exchange Supabase project. For another Supabase project, use the callback shown in its
+Google provider settings.
+
+The project owner enables Google in Supabase Auth, enters the Client ID and Secret there, and
+adds `http://localhost:5174/auth` to Supabase's **Redirect URLs**. The app uses the Supabase URL
+and publishable key from `.env.local`. Keep the Google secret in Supabase.
+
+Run `bun run dev --host localhost --port 5174 --strictPort`, open
+`http://localhost:5174/auth`, and select **Continue with Google**. A login started from a
+protected page returns to that page after Google sign-in.
+
 ## Connect services you control
 
 1. Open [the Exchange Supabase project](https://supabase.com/dashboard/project/mabtrkwtmndnttannaxp). For a separate environment, create a project and apply `supabase/migrations` in order before running the app.

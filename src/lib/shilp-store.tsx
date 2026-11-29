@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.functions";
 import { listingPhotoUrl } from "@/lib/listing-photos";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
@@ -334,6 +334,10 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (guest === null) return;
+    if (!isSupabaseConfigured()) {
+      setMarketStatus("unavailable");
+      return;
+    }
     let alive = true;
     let userId: string | null | undefined = guest ? null : undefined;
     let request = 0;
