@@ -14,36 +14,22 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { MarketplaceVoice } from "@/components/shilp/MarketplaceVoice";
+import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { Empty } from "@/components/shilp/ui";
+import { isSupabaseConfigured } from "@/integrations/supabase/client";
+import { guestPreviewEnabled } from "@/lib/guest-preview.functions";
 import { useT } from "@/lib/i18n";
+import { priceSteps, validateMarketSearch, type MarketSearch } from "@/lib/listing-search";
 import { rupees, useShilp } from "@/lib/shilp-store";
-
-type Sort = "new" | "low" | "high";
-type MarketSearch = { q?: string; craft?: string; place?: string; maxPrice?: number; sort?: Sort };
-const priceSteps = [500, 1500, 3000, 10000];
-
-function validateMarketSearch(search: Record<string, unknown>): MarketSearch {
-  const result: MarketSearch = {};
-  if (typeof search["q"] === "string" && search["q"]) result.q = search["q"].slice(0, 60);
-  if (typeof search["craft"] === "string" && search["craft"])
-    result.craft = search["craft"].slice(0, 120);
-  if (typeof search["place"] === "string" && search["place"])
-    result.place = search["place"].slice(0, 180);
-  const maxPrice = Number(search["maxPrice"]);
-  if (priceSteps.includes(maxPrice)) result.maxPrice = maxPrice;
-  const sort = search["sort"];
-  if (sort === "low" || sort === "high") result.sort = sort;
-  return result;
-}
 
 export const Route = createFileRoute("/market")({
   validateSearch: validateMarketSearch,
   head: () => ({
     meta: [
-      { title: "Marketplace · ShipSeetu Exchange" },
+      { title: "Marketplace · ShilpSetu" },
       { name: "description", content: "Find handmade crafts and contact the maker directly." },
     ],
   }),
@@ -54,8 +40,10 @@ function MarketScreen() {
   const { marketProducts, marketStatus, retryMarket, role, signedIn } = useShilp();
   const t = useT();
   const navigate = Route.useNavigate();
-  const { q = "", craft = "", place = "", maxPrice = 0, sort = "new" } = Route.useSearch();
+  const filters = Route.useSearch();
+  const { q = "", craft = "", place = "", maxPrice = 0, sort = "new" } = filters;
   const [openFilters, setOpenFilters] = useState(false);
+  const filterButton = useRef<HTMLButtonElement>(null);
   const changeSearch = (patch: MarketSearch) =>
     void navigate({
       search: (previous) => validateMarketSearch({ ...previous, ...patch }),
@@ -112,13 +100,18 @@ function MarketScreen() {
   const studioReady = signedIn && role === "artisan";
   const isLoading = marketStatus === "loading" && marketProducts.length === 0;
   const isUnavailable = marketStatus === "unavailable" && marketProducts.length === 0;
+  const configured = isSupabaseConfigured();
 
   return (
-    <main className="min-w-0 bg-ivory px-4 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] text-forest sm:px-6 desktop:px-0 desktop:pt-0 desktop:pb-8">
-      <header className="rounded-[1.55rem] bg-patina px-4 pt-5 pb-4 sm:px-6 sm:py-6 desktop:px-8">
+    <main
+      id="workspace-content"
+      tabIndex={-1}
+      className="min-w-0 bg-ivory px-4 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] text-forest sm:px-6 desktop:px-0 desktop:pt-0 desktop:pb-8"
+    >
+      <header className="market-header rounded-[1.4rem] bg-patina px-4 pt-5 pb-4 sm:px-6 sm:py-6 desktop:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div>
-            <h1 className="text-[clamp(2rem,6.5vw,3.35rem)] leading-[1.05] font-bold">
+            <h1 className="font-brand text-[clamp(2.1rem,5vw,4rem)] leading-none">
               {t("market.name")}
             </h1>
             <p className="mt-1 text-sm text-forest/80 sm:text-base">{t("market.title")}</p>
@@ -131,14 +124,14 @@ function MarketScreen() {
               >
                 <AudioLines size={17} strokeWidth={1.8} aria-hidden="true" /> {t("studio.heading")}
               </Link>
-            ) : !signedIn ? (
+            ) : (
               <Link
-                to="/home"
+                to={signedIn ? "/accounts" : "/onboarding"}
                 className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/35 px-3.5 text-sm font-bold"
               >
                 <AudioLines size={17} strokeWidth={1.8} aria-hidden="true" /> {t("market.sell")}
               </Link>
-            ) : null}
+            )}
             <Link
               to="/language"
               search={{ from: "market" }}
@@ -148,11 +141,12 @@ function MarketScreen() {
             >
               <Languages size={19} strokeWidth={1.75} aria-hidden="true" />
             </Link>
+            <AppearanceControl compact />
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 sm:flex-nowrap">
-          <div className="relative flex min-h-[3.125rem] min-w-0 flex-1 items-center gap-2 rounded-full border border-forest/24 bg-white px-2.5 focus-within:border-forest">
+        <div className="mt-4 flex items-center gap-2 desktop:mt-6 desktop:max-w-2xl">
+          <div className="relative flex min-h-[3.125rem] min-w-0 flex-1 items-center gap-2 rounded-full border border-forest/24 bg-surface px-2.5 focus-within:border-forest">
             <Search size={19} strokeWidth={1.75} aria-hidden="true" className="ml-1 shrink-0" />
             <input
               type="search"
@@ -161,7 +155,7 @@ function MarketScreen() {
               onChange={(event) => changeSearch({ q: event.target.value })}
               placeholder={t("market.searchHint")}
               aria-label={t("market.search")}
-              className="min-h-11 min-w-0 flex-1 rounded-full bg-transparent text-sm placeholder:text-forest/75 focus-visible:outline-offset-0 sm:text-base [&::-webkit-search-cancel-button]:appearance-none"
+              className="min-h-11 min-w-0 flex-1 rounded-full bg-transparent text-base placeholder:text-forest/75 focus-visible:outline-offset-0 [&::-webkit-search-cancel-button]:appearance-none"
             />
             {q ? (
               <button
@@ -177,28 +171,50 @@ function MarketScreen() {
             <MarketplaceVoice onSearch={(text) => changeSearch({ q: text })} />
           </div>
           <button
+            ref={filterButton}
             type="button"
             onClick={() => setOpenFilters((open) => !open)}
             aria-controls="market-filters"
             aria-expanded={openFilters}
-            aria-label={t("market.filters")}
-            title={t("market.filters")}
-            className={`press inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full border px-2.5 font-semibold sm:px-4 desktop:hidden ${openFilters || activeCount ? "border-forest bg-forest text-ivory" : "border-forest/28 bg-white text-forest"}`}
+            className={`press inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full border px-2.5 font-semibold sm:px-4 desktop:hidden ${openFilters || activeCount ? "border-forest bg-forest text-ivory" : "border-forest/28 bg-surface text-forest"}`}
           >
             <SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden="true" />
-            <span className="hidden sm:inline">{t("market.filters")}</span>
-            {activeCount ? <span className="font-bold tabular-nums">{activeCount}</span> : null}
+            <span className="text-sm">{t("market.filters")}</span>
+            {activeCount ? (
+              <span className="text-sm font-bold tabular-nums">({activeCount})</span>
+            ) : null}
           </button>
         </div>
       </header>
-      <div className="desktop:mt-6 desktop:grid desktop:grid-cols-[minmax(12rem,14rem)_minmax(0,1fr)] desktop:items-start desktop:gap-7">
+      <div className="market-layout">
         <aside
           id="market-filters"
-          aria-label={t("market.filters")}
-          className={`${openFilters ? "block" : "hidden"} mt-3 rounded-2xl border border-forest/15 bg-white/55 p-4 desktop:sticky desktop:top-5 desktop:mt-0 desktop:block desktop:p-5`}
+          aria-labelledby="market-filter-title"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !openFilters || !filterButton.current?.offsetWidth)
+              return;
+            event.preventDefault();
+            setOpenFilters(false);
+            filterButton.current.focus();
+          }}
+          className={`market-sidebar ${openFilters ? "block" : "hidden"} mt-3 rounded-2xl border border-forest/18 bg-surface/60 p-4 desktop:block`}
         >
-          <h2 className="mb-4 hidden text-lg font-bold desktop:block">{t("market.filters")}</h2>
-          <div className="grid gap-3 min-[360px]:grid-cols-2 desktop:grid-cols-1">
+          <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-x-2 border-b border-forest/12 pb-2">
+            <h2 id="market-filter-title" className="text-lg leading-tight font-bold">
+              {t("market.filters")}
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeCount) clearFilters();
+              }}
+              aria-disabled={!activeCount}
+              className="press min-h-11 text-sm font-semibold underline underline-offset-4 aria-disabled:no-underline aria-disabled:opacity-60"
+            >
+              {t("market.clear")}
+            </button>
+          </div>
+          <div className="grid gap-x-3 gap-y-4 min-[360px]:grid-cols-2 desktop:grid-cols-1">
             <FilterSelect
               Icon={Shapes}
               label={t("market.byCraft")}
@@ -242,22 +258,15 @@ function MarketScreen() {
               Icon={ArrowDownUp}
               label={t("market.sort")}
               value={sort}
-              onValue={(value) => changeSearch({ sort: value as Sort })}
+              onValue={(value) =>
+                changeSearch({ sort: value === "low" || value === "high" ? value : "new" })
+              }
             >
               <option value="new">{t("market.sortNew")}</option>
               <option value="low">{t("market.sortLow")}</option>
               <option value="high">{t("market.sortHigh")}</option>
             </FilterSelect>
           </div>
-          {activeCount ? (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="press mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline underline-offset-4"
-            >
-              <X size={15} aria-hidden="true" /> {t("market.clear")}
-            </button>
-          ) : null}
         </aside>
 
         <section aria-label={t("market.name")} className="min-w-0">
@@ -265,7 +274,7 @@ function MarketScreen() {
             <div
               aria-label={t("market.byCraft")}
               role="group"
-              className="mt-4 flex gap-2 overflow-x-auto py-1 [scrollbar-width:thin] desktop:mt-0 desktop:flex-wrap"
+              className="mt-4 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:thin] desktop:mt-0 desktop:flex-wrap"
             >
               {[
                 "",
@@ -277,7 +286,7 @@ function MarketScreen() {
                   type="button"
                   aria-pressed={craft === item}
                   onClick={() => chooseCraft(item)}
-                  className={`press min-h-11 max-w-[13rem] shrink-0 truncate rounded-full border px-3.5 text-sm font-semibold ${craft === item ? "border-forest bg-forest text-ivory" : "border-forest/24 bg-white/55"}`}
+                  className={`press min-h-11 max-w-[13rem] shrink-0 truncate rounded-full border px-3.5 text-sm font-semibold ${craft === item ? "border-forest bg-forest text-ivory" : "border-forest/24 bg-surface/55"}`}
                 >
                   {item || t("market.allCrafts")}
                 </button>
@@ -285,7 +294,10 @@ function MarketScreen() {
             </div>
           ) : null}
 
-          <div className="mt-4 mb-2 text-sm font-medium text-forest/75" aria-live="polite">
+          <div
+            className="mt-3 mb-3 border-b border-forest/12 pb-2 text-sm font-medium text-forest/75"
+            aria-live="polite"
+          >
             {isLoading
               ? t("market.loading")
               : isUnavailable
@@ -294,10 +306,7 @@ function MarketScreen() {
           </div>
 
           {isLoading ? (
-            <div
-              aria-hidden="true"
-              className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 desktop:grid-cols-3 desktop:min-[86rem]:grid-cols-4"
-            >
+            <div aria-hidden="true" className="market-grid">
               {[0, 1, 2, 3].map((item) => (
                 <div
                   key={item}
@@ -323,7 +332,7 @@ function MarketScreen() {
                       : "market.emptyBody",
                 )}
               />
-              {isUnavailable ? (
+              {isUnavailable && configured ? (
                 <button
                   type="button"
                   onClick={retryMarket}
@@ -331,18 +340,27 @@ function MarketScreen() {
                 >
                   {t("market.retry")}
                 </button>
+              ) : isUnavailable && guestPreviewEnabled ? (
+                <Link
+                  to={studioReady ? "/home" : "/auth"}
+                  search={studioReady ? {} : { next: "/home" }}
+                  className="press mx-auto flex min-h-11 w-fit items-center px-3 font-bold underline underline-offset-4"
+                >
+                  {t(studioReady ? "guest.sampleTitle" : "guest.tryStudio")}
+                </Link>
               ) : null}
             </div>
           ) : (
-            <ul className="grid grid-cols-1 gap-x-3 gap-y-4 min-[360px]:grid-cols-2 sm:gap-5 desktop:grid-cols-3 desktop:min-[86rem]:grid-cols-4">
+            <ul className="market-grid" role="list">
               {list.map((product, index) => (
                 <li key={product.id} className="min-w-0">
                   <Link
                     to="/product/$id"
                     params={{ id: product.id }}
-                    className="press group flex h-full flex-col overflow-hidden rounded-2xl border border-forest/15 bg-white/62 hover:border-forest/32"
+                    search={{ from: "market", filters }}
+                    className="market-card press group flex h-full flex-col rounded-2xl border border-forest/15 bg-surface/62 hover:border-forest/40"
                   >
-                    <div className="relative grid aspect-square place-items-center overflow-hidden bg-sand desktop:aspect-[4/3]">
+                    <div className="relative grid aspect-square place-items-center overflow-hidden rounded-t-[inherit] bg-sand desktop:aspect-[5/4]">
                       {product.image ? (
                         <img
                           src={product.image}
@@ -358,13 +376,16 @@ function MarketScreen() {
                         </span>
                       )}
                       {product.status === "soldout" ? (
-                        <span className="absolute top-2 left-2 rounded-full bg-ivory px-2.5 py-1 text-xs font-bold">
+                        <span className="absolute top-2 left-2 rounded-md border border-terracotta-deep/25 bg-ivory px-2 py-1 text-xs font-bold text-terracotta-deep">
                           {t("catalog.soldout")}
                         </span>
                       ) : null}
                     </div>
                     <div className="flex flex-1 flex-col p-3 sm:p-4">
-                      <h2 className="line-clamp-2 text-base leading-snug font-bold sm:text-lg">
+                      <h2
+                        title={product.title}
+                        className="line-clamp-2 min-h-[2lh] text-base leading-tight font-bold [overflow-wrap:anywhere] sm:text-lg"
+                      >
                         {product.title}
                       </h2>
                       <p className="mt-1 truncate text-xs text-forest/75 sm:text-sm">
@@ -381,8 +402,8 @@ function MarketScreen() {
                           <span className="truncate">{product.seller.location}</span>
                         </p>
                       ) : null}
-                      <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
-                        <p className="font-bold text-terracotta-deep tabular-nums sm:text-lg">
+                      <div className="mt-auto flex items-center justify-between gap-1.5 pt-3">
+                        <p className="font-bold text-terracotta-deep tabular-nums [overflow-wrap:anywhere] sm:text-lg">
                           {rupees(product.price)}
                         </p>
                         <span
@@ -428,7 +449,7 @@ function FilterSelect({
           value={value}
           aria-label={label}
           onChange={(event) => onValue(event.target.value)}
-          className="min-h-11 w-full appearance-none truncate rounded-xl border border-forest/25 bg-white px-2.5 pr-7 text-sm text-forest"
+          className="min-h-11 w-full appearance-none truncate rounded-xl border border-forest/25 bg-surface px-2.5 pr-7 text-sm text-forest"
         >
           {children}
         </select>

@@ -90,7 +90,7 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Btn({ variant = "primary", icon, className, children, ...rest }: BtnProps) {
   const variants = {
-    primary: "bg-terracotta text-white",
+    primary: "bg-terracotta text-on-clay",
     forest: "bg-forest text-ivory",
     ghost: "bg-transparent text-current underline underline-offset-4",
     outline: "border border-current bg-transparent text-current",
@@ -147,7 +147,7 @@ export function Field({
           onChange?.(e);
         }}
         className={cn(
-          "mt-1.5 min-h-13 w-full rounded-[0.95rem] border bg-white/80 px-3.5 text-base font-medium placeholder:text-forest/65 focus-visible:outline-forest/60",
+          "mt-1.5 min-h-13 w-full rounded-[0.95rem] border bg-surface/80 px-3.5 text-base font-medium placeholder:text-forest/65 focus-visible:outline-forest/60",
           error ? "border-destructive" : "border-forest/28",
         )}
       />
@@ -189,7 +189,7 @@ export function AreaField({
         value={value}
         maxLength={maxLength}
         onChange={(e) => onChange(cleanText(e.target.value, maxLength))}
-        className="mt-1.5 w-full rounded-[0.95rem] border border-forest/28 bg-white/80 p-3.5 text-base leading-relaxed focus-visible:outline-forest/60"
+        className="mt-1.5 w-full rounded-[0.95rem] border border-forest/28 bg-surface/80 p-3.5 text-base leading-relaxed focus-visible:outline-forest/60"
       />
     </label>
   );
@@ -197,7 +197,7 @@ export function AreaField({
 
 export function AiBadge({ children = "AI Generated" }: { children?: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron px-3 py-1.5 text-xs font-extrabold text-charcoal">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-saffron px-3 py-1.5 text-xs font-extrabold text-on-saffron">
       ✦ {children}
     </span>
   );
@@ -223,7 +223,7 @@ export function ErrorNote({
       <div className="mt-3 flex gap-2">
         <button
           onClick={onRetry}
-          className="press rounded-xl bg-charcoal px-4 py-2 text-sm font-bold text-white"
+          className="press rounded-xl bg-charcoal px-4 py-2 text-sm font-bold text-ivory"
         >
           Retry
         </button>
@@ -248,7 +248,7 @@ export function StatusChip({ status }: { status: "published" | "draft" | "soldou
         status === "published"
           ? "bg-forest text-ivory"
           : status === "soldout"
-            ? "bg-terracotta text-white"
+            ? "bg-terracotta text-on-clay"
             : "bg-sand text-charcoal/70 ring-1 ring-charcoal/10",
       )}
     >

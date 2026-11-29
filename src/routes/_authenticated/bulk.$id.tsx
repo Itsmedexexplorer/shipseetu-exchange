@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, Package } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AreaField, Btn, Field, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { rupees, useShilp } from "@/lib/shilp-store";
@@ -9,7 +9,7 @@ import { isContact, LIMITS, toAmount } from "@/lib/validate";
 export const Route = createFileRoute("/_authenticated/bulk/$id")({
   head: () => ({
     meta: [
-      { title: "Place a bulk order — ShipSeetu Exchange" },
+      { title: "Place a bulk order — ShilpSetu" },
       {
         name: "description",
         content:
@@ -44,8 +44,9 @@ function BulkScreen() {
     notes: "",
   });
   const [newId, setNewId] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
 
   const qty = Math.min(toAmount(form.qty, LIMITS.quantity), 99999);
   const unit = toAmount(form.unit) || toAmount(String(product?.price ?? ""));
@@ -54,9 +55,10 @@ function BulkScreen() {
   const valid = Boolean(form.org.trim()) && contactOk && qty > 0;
 
   const send = async () => {
-    if (!valid || sending) return;
-    setSending(true);
-    setSendError("");
+    if (!valid || submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError("");
     try {
       const created = await addInquiry({
         buyer: form.person.trim() || form.org.trim(),
@@ -73,10 +75,11 @@ function BulkScreen() {
         deliverTo: form.deliverTo.trim(),
       });
       setNewId(created);
-    } catch (err) {
-      setSendError(err instanceof Error ? err.message : "Couldn’t send your inquiry.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Couldn’t send this inquiry. Try again.");
     } finally {
-      setSending(false);
+      submitting.current = false;
+      setBusy(false);
     }
   };
 
@@ -124,7 +127,7 @@ function BulkScreen() {
 
       <div className="space-y-4 px-5">
         {product ? (
-          <div className="flex items-center gap-3 rounded-3xl bg-white p-3 ring-1 ring-charcoal/8">
+          <div className="flex items-center gap-3 rounded-3xl bg-surface p-3 ring-1 ring-charcoal/8">
             {product.image ? (
               <img
                 src={product.image}
@@ -233,13 +236,13 @@ function BulkScreen() {
       </div>
 
       <div className="mt-auto px-5 pt-8 pb-8">
-        {sendError ? (
+        {error ? (
           <p role="alert" className="mb-2 text-sm text-terracotta-deep">
-            {sendError}
+            {error}
           </p>
         ) : null}
-        <Btn disabled={!valid || sending} onClick={() => void send()}>
-          {sending ? "Sending…" : t("bulk.send")}
+        <Btn disabled={!valid || busy} aria-busy={busy} onClick={() => void send()}>
+          {busy ? "Sending…" : t("bulk.send")}
         </Btn>
       </div>
     </Screen>

@@ -92,7 +92,7 @@ export function MarketplaceVoice({ onSearch }: { onSearch: (query: string) => vo
         aria-label={label}
         title={label}
         aria-pressed={recording}
-        className={`press grid size-11 shrink-0 place-items-center rounded-full ${recording ? "bg-terracotta text-white" : "bg-patina text-forest"}`}
+        className={`press grid size-11 shrink-0 place-items-center rounded-full ${recording ? "bg-terracotta text-on-clay" : "bg-patina text-forest"}`}
       >
         {recording ? (
           <Square size={16} fill="currentColor" aria-hidden="true" />

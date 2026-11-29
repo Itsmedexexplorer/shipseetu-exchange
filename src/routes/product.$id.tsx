@@ -18,18 +18,21 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Btn, Empty } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
+import { validateListingSearch } from "@/lib/listing-search";
 import { prettyUrl, productUrl, qrUrl } from "@/lib/share";
 import { rupees, useShilp } from "@/lib/shilp-store";
+import { useStockStatus } from "@/lib/use-stock-status";
 
 export const Route = createFileRoute("/product/$id")({
+  validateSearch: validateListingSearch,
   head: () => ({
     meta: [
-      { title: "Handmade craft by a SHILPSETU artisan" },
+      { title: "Handmade craft by a ShilpSetu artisan" },
       {
         name: "description",
         content: "A handmade product listing with artisan story, materials and direct inquiry.",
       },
-      { property: "og:title", content: "Handmade craft — ShipSeetu Exchange" },
+      { property: "og:title", content: "Handmade craft — ShilpSetu" },
       {
         property: "og:description",
         content: "Made by hand. Contact the artisan directly.",
@@ -41,40 +44,48 @@ export const Route = createFileRoute("/product/$id")({
 
 function BuyerView() {
   const { id } = Route.useParams();
+  const { from, filters } = Route.useSearch();
   const {
     marketProducts,
     marketStatus,
     retryMarket,
     role,
     myProducts,
-    setProductStatus,
     deleteProduct,
     guestPreview,
   } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const [qr, setQr] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const updateListing = async (write: () => Promise<void>) => {
-    if (saving) return;
-    setSaving(true);
+  const stock = useStockStatus();
+  const [deleting, setDeleting] = useState(false);
+  const removeListing = async () => {
+    if (deleting || stock.saving || !window.confirm(t("detail.confirmDelete"))) return;
+    setDeleting(true);
     try {
-      await write();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn’t update this listing.");
+      await deleteProduct(id);
+      await navigate({ to: "/catalog" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn’t remove this listing.");
     } finally {
-      setSaving(false);
+      setDeleting(false);
     }
   };
   const product =
     marketProducts.find((item) => item.id === id) ?? myProducts.find((item) => item.id === id);
   const isMine = myProducts.some((item) => item.id === id);
+  const returnTo = from ?? (isMine ? "catalog" : "market");
+  const back = returnTo === "catalog" ? { to: "/catalog" as const } : { to: "/market" as const };
   const canShare = Boolean(product && product.status !== "draft" && !(guestPreview && isMine));
 
   if (!product) {
     const loading = marketStatus === "loading";
     return (
-      <main className="mx-auto flex min-h-[60dvh] w-full max-w-md flex-col justify-center gap-4 px-5 text-forest">
+      <main
+        id="workspace-content"
+        tabIndex={-1}
+        className="mx-auto flex min-h-[60dvh] w-full max-w-md flex-col justify-center gap-4 px-5 text-forest"
+      >
         {loading ? (
           <p role="status" className="text-center text-forest/75">
             {t("market.loading")}
@@ -93,10 +104,11 @@ function BuyerView() {
               </Btn>
             ) : null}
             <Link
-              to="/market"
+              {...back}
+              search={filters ?? {}}
               className="press mx-auto flex min-h-11 items-center justify-center font-bold underline underline-offset-4"
             >
-              {t("journey.browse")}
+              {t(returnTo === "catalog" ? "studio.inventory" : "journey.browse")}
             </Link>
           </>
         )}
@@ -112,13 +124,13 @@ function BuyerView() {
     { key: "market.byCraft", value: product.craft },
     {
       key: "detail.available",
-      value: t(
-        soldOut
-          ? "catalog.soldout"
-          : product.status === "draft"
-            ? "catalog.drafts"
-            : "detail.inStock",
-      ),
+      value: soldOut
+        ? t("catalog.soldout")
+        : product.status === "draft"
+          ? t("catalog.drafts")
+          : product.stockCount == null
+            ? t("detail.inStock")
+            : `${t("detail.inStock")} · ${product.stockCount}`,
     },
   ].filter(({ value }) => value);
 
@@ -148,14 +160,19 @@ function BuyerView() {
   };
 
   return (
-    <main className="min-w-0 px-4 pt-4 pb-6 text-forest sm:px-6 desktop:pt-0">
+    <main
+      id="workspace-content"
+      tabIndex={-1}
+      className="min-w-0 px-4 pt-4 pb-6 text-forest sm:px-6 desktop:pt-0"
+    >
       <div className="mb-4 flex items-center justify-between gap-2">
         <Link
-          to={isMine ? "/catalog" : "/market"}
+          {...back}
+          search={filters ?? {}}
           className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/22 px-3 text-sm font-semibold"
         >
           <ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true" />
-          {t(isMine ? "studio.inventory" : "market.name")}
+          {t(returnTo === "catalog" ? "studio.inventory" : "market.name")}
         </Link>
         {canShare ? (
           <div className="flex gap-2">
@@ -194,13 +211,13 @@ function BuyerView() {
 
       <div className="grid min-w-0 gap-6 desktop:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] desktop:gap-10">
         <div className="self-start">
-          <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-[1.5rem] bg-sand desktop:aspect-square">
+          <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[1.5rem] bg-sand">
             {product.image ? (
               <img
                 src={product.image}
                 alt={product.title}
                 fetchPriority="high"
-                className="h-full w-full object-contain"
+                className="absolute inset-0 size-full object-contain"
               />
             ) : (
               <span className="flex flex-col items-center gap-2 text-sm text-forest/75">
@@ -235,7 +252,7 @@ function BuyerView() {
 
         <div className="min-w-0 space-y-4">
           <header>
-            <h1 className="text-balance text-[clamp(1.85rem,6.5vw,2.85rem)] leading-[1.08] font-bold">
+            <h1 className="font-brand text-[clamp(1.85rem,5vw,3.3rem)] leading-[1.08] [overflow-wrap:anywhere]">
               {product.title}
             </h1>
             <p className="mt-2 text-2xl font-bold text-terracotta-deep tabular-nums">
@@ -244,7 +261,7 @@ function BuyerView() {
           </header>
 
           {product.description ? (
-            <p className="max-w-prose whitespace-pre-line text-base leading-relaxed text-forest/83">
+            <p className="max-w-prose whitespace-pre-line text-base leading-relaxed text-forest/83 [overflow-wrap:anywhere]">
               {product.description}
             </p>
           ) : null}
@@ -295,26 +312,28 @@ function BuyerView() {
                       <PackageX size={19} aria-hidden="true" />
                     )
                   }
-                  disabled={saving}
-                  onClick={() =>
-                    void updateListing(() =>
-                      setProductStatus(id, soldOut ? "published" : "soldout"),
-                    )
-                  }
+                  onClick={() => void stock.save(id, soldOut ? "published" : "soldout")}
+                  disabled={stock.saving || deleting}
+                  aria-busy={stock.saving}
                 >
-                  {t(soldOut ? "detail.backInStock" : "detail.markSoldOut")}
+                  {t(
+                    stock.saving
+                      ? "detail.stockSaving"
+                      : soldOut
+                        ? "detail.backInStock"
+                        : "detail.markSoldOut",
+                  )}
                 </Btn>
+                {stock.failed ? (
+                  <p role="alert" className="text-sm font-semibold text-terracotta-deep">
+                    {t("detail.stockSaveFailed")}
+                  </p>
+                ) : null}
                 <button
                   type="button"
-                  disabled={saving}
+                  disabled={deleting || stock.saving}
                   className="press mx-auto flex min-h-11 items-center gap-2 font-semibold text-terracotta-deep"
-                  onClick={() => {
-                    if (!window.confirm(t("detail.confirmDelete"))) return;
-                    void updateListing(async () => {
-                      await deleteProduct(id);
-                      await navigate({ to: "/catalog" });
-                    });
-                  }}
+                  onClick={() => void removeListing()}
                 >
                   <Trash2 size={17} aria-hidden="true" /> {t("detail.delete")}
                 </button>
