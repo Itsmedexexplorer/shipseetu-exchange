@@ -69,10 +69,13 @@ Keep `.env.local` out of Git. Keep the Supabase server secret, Gemini key and BH
 
 After creating `.env.local`, run `docker compose up --build`. Compose reads that file if present. The app uses the configured Supabase project. Add `http://localhost:3000/auth` to Supabase’s allowed redirects when testing Docker sign-in. On Render, supply the same credentials through the service’s environment settings, set `VITE_PUBLIC_SITE_URL` to the deployed origin, and add that origin’s `/auth` URL to Supabase. Deploy with the root [Dockerfile](Dockerfile) and use `/api/health` as the health-check path.
 
+The GitHub Actions **ShilpSetu Render health check** runs every five minutes from the default branch and can also run manually. It uses the public health endpoint and needs no secrets. GitHub may delay or skip scheduled runs, so free Render instances can still go idle. A continually running free service consumes the workspace’s [free instance hours](https://render.com/docs/free#monthly-usage-limits). Review Actions minutes for private repositories and disable the workflow from the Actions tab when you no longer need it.
+
 ### Speech and AI setup
 
 - Set `BHASHINI_INFERENCE_KEY` and the `BHASHINI_ASR_*` service IDs your project is approved to use. Follow the [BHASHINI streaming ASR guide](https://bhashini-developer-portal.bhashini.co.in/docs/api/websocket-asr-api) to select models for each enabled language. Run the streaming service on one Node instance or use sticky routing so each audio chunk reaches the instance that opened its provider socket.
 - Use localhost or HTTPS and allow microphone access. Languages without configured BHASHINI service IDs can use the browser’s speech recognition when available. Typing and the original voice-note flow remain available. Some browsers send speech to their own recognition service.
+- Signed-in dictation defaults to **Detect automatically**. Gemini identifies the dominant supported language and transcribes after you stop. Mixed-language recordings keep the original words. Choose a specific language for live BHASHINI or browser transcription, or type if audio services are unavailable. The detected language also sets the language of an AI-generated listing.
 - Gemini powers listing extraction, photo cleanup, assistant intent parsing, story drafts and chat translation. The assistant, story and translation share the coach request budget. Provider availability and API quotas depend on your account.
 - Apply all Supabase migrations, including `20261129180000_artisan_draft_sync.sql`, to enable signed-in draft backup and restore. An open studio tab keeps draft edits locally during a connection loss and retries synchronization when connectivity returns. Open the app while connected first.
 

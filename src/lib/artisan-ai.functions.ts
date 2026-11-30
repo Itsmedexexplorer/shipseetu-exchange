@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { takeAiSlot, takeRequestSlot } from "./exchange-usage.server";
 import { generateText, getGeminiKey } from "./gemini.server";
-import { speechLanguages } from "./live-speech.functions";
+import { speechLanguages } from "./voice-assistance";
 
 const intent = z.enum(["inventory", "stock", "orders", "earnings", "listing", "unknown"]);
 const command = z.object({ action: intent, productId: z.string(), quantity: z.string() });

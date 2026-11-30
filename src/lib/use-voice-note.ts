@@ -15,7 +15,7 @@ const blobToBase64 = (blob: Blob) =>
 /** Keep the recording on the device until the user stops and requests a transcript. */
 export function useVoiceNote(
   language: string | null | undefined,
-  onResult: (text: string) => void,
+  onResult: (text: string, recording: VoiceRecording) => void,
   options?: { mode?: VoiceMode; onRecording?: (recording: VoiceRecording) => void },
 ) {
   const transcribe = useServerFn(transcribeAudio);
@@ -68,11 +68,11 @@ export function useVoiceNote(
       const audio = await blobToBase64(blob);
       if (!mounted.current) return;
       const recording = await transcribe({
-        data: { audio, mime: blob.type, language: language ?? "auto", ...(mode ? { mode } : {}) },
+        data: { audio, mime: blob.type, ...(mode ? { mode } : {}) },
       });
       if (!mounted.current) return;
       if (recording.text) {
-        result.current(recording.text);
+        result.current(recording.text, recording);
         onRecording.current?.(recording);
       } else
         setError(
@@ -95,7 +95,7 @@ export function useVoiceNote(
       inProgress.current = false;
       if (mounted.current) setBusy(false);
     }
-  }, [guestPreview, hindi, language, mode, transcribe]);
+  }, [guestPreview, hindi, mode, transcribe]);
 
   const start = useCallback(async () => {
     if (inProgress.current) return;

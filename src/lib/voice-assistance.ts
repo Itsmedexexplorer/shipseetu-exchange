@@ -3,9 +3,11 @@ import { cleanText, LIMITS } from "./validate";
 
 export const voiceModes = ["listing", "stock", "offer"] as const;
 export type VoiceMode = (typeof voiceModes)[number];
+export const speechLanguages = ["en", "hi", "mr", "ta", "te", "kn"] as const;
 
 export const voiceRecordingSchema = z.object({
   text: z.string(),
+  detectedLanguage: z.enum(speechLanguages).nullable().optional().catch(null),
   fields: z
     .object({
       title: z.string().optional(),
@@ -35,7 +37,17 @@ export function confirmedVoiceFields(recording: VoiceRecording) {
 }
 
 const spokenStockNumbers = [
-  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
 ];
 
 export function stockVoiceFields(recording: VoiceRecording) {
@@ -43,7 +55,11 @@ export function stockVoiceFields(recording: VoiceRecording) {
   if (fields.stock !== null || fields.availability) return fields;
 
   // Use only complete commands when the transcript arrives without structured fields.
-  const text = recording.text.trim().toLowerCase().replace(/[.!।]+$/, "").trim();
+  const text = recording.text
+    .trim()
+    .toLowerCase()
+    .replace(/[.!।]+$/, "")
+    .trim();
   if (/^(?:mark (?:as )?)?(?:out of stock|sold out)$/.test(text)) {
     return { ...fields, availability: "soldout" as const };
   }
