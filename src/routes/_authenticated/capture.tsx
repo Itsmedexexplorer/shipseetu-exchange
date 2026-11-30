@@ -54,7 +54,11 @@ function CaptureScreen() {
   useEffect(() => () => active.current?.abort(), []);
 
   useEffect(() => {
-    setHandheld(window.matchMedia("(any-pointer: coarse)").matches);
+    const { userAgent, platform, maxTouchPoints } = navigator;
+    setHandheld(
+      /Android|iPhone|iPad|iPod/i.test(userAgent) ||
+        (platform === "MacIntel" && maxTouchPoints > 1),
+    );
   }, []);
 
   useEffect(() => {
@@ -231,7 +235,6 @@ function CaptureScreen() {
 
   const camera = !review;
   const showVideo = mode === "photo" && !camError;
-  const useNativeShutter = handheld && !showVideo;
   const openCamera = () => {
     haptic();
     setCamError(false);
@@ -316,13 +319,9 @@ function CaptureScreen() {
                     type="button"
                     disabled={preparing}
                     className="press min-h-11 rounded-full bg-[#faf4ea] px-5 font-semibold text-neutral-900 disabled:opacity-45"
-                    onClick={handheld ? () => nativeRef.current?.click() : openCamera}
+                    onClick={openCamera}
                   >
-                    {handheld
-                      ? t("capture.native")
-                      : camError
-                        ? t("capture.retryCamera")
-                        : t("capture.openCamera")}
+                    {camError ? t("capture.retryCamera") : t("capture.openCamera")}
                   </button>
                 </div>
               )}
@@ -340,8 +339,8 @@ function CaptureScreen() {
               <button
                 type="button"
                 aria-label={t("capture.take")}
-                disabled={preparing || (!useNativeShutter && !cameraReady)}
-                onClick={useNativeShutter ? () => nativeRef.current?.click() : shoot}
+                disabled={preparing || !cameraReady}
+                onClick={shoot}
                 className="press grid size-[4.5rem] place-items-center rounded-full border-2 border-white disabled:opacity-40"
               >
                 <span aria-hidden="true" className="size-[3.65rem] rounded-full bg-[#faf4ea]" />
@@ -356,18 +355,9 @@ function CaptureScreen() {
                 >
                   <SwitchCamera size={24} aria-hidden="true" />
                 </button>
-              ) : handheld && !showVideo ? (
-                <button
-                  type="button"
-                  className="press min-h-11 px-2 text-xs underline underline-offset-4"
-                  disabled={preparing}
-                  onClick={openCamera}
-                >
-                  {t("capture.livePreview")}
-                </button>
               ) : null}
             </div>
-            {handheld && showVideo ? (
+            {handheld ? (
               <button
                 type="button"
                 className="press min-h-11 text-sm underline underline-offset-4"
