@@ -47,6 +47,8 @@ describe("Cloudflare product-photo cleanup", () => {
     expect(studioPrompt).toContain("true colour");
     expect(studioPrompt).toContain("every visible product detail");
     expect(studioPrompt).toContain("Improve only the photographic presentation");
+    expect(studioPrompt).toContain("background that fits the visible product");
+    expect(studioPrompt).toContain("never force a wooden table");
     expect(studioPrompt).toContain("not AI-generated");
   });
 

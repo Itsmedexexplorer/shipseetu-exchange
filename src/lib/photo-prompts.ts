@@ -5,10 +5,14 @@ export const studioPrompt =
   "reshape, crop, recolour, smooth, or replace any part of it. Preserve the exact item count, camera " +
   "angle, silhouette, dimensions, proportions, true colour, material texture, weave, grain, glaze, " +
   "stitching, hand-painted marks, writing, wear, imperfections, edges, and every visible product " +
-  "detail. Improve only the photographic presentation: remove the existing background and visual " +
-  "clutter, use a seamless warm off-white matte studio sweep, neutral white balance, clean exposure, " +
-  "natural contrast, high optical sharpness, soft diffused key and fill lighting, and one subtle " +
-  "realistic contact shadow. Keep the complete product visible with comfortable catalog framing. " +
+  "detail. Improve only the photographic presentation: remove distracting clutter, correct neutral " +
+  "white balance and exposure, use natural contrast, high optical sharpness, soft diffused key and " +
+  "fill lighting, and a realistic contact shadow when the item rests on a surface. Choose a restrained, " +
+  "premium marketplace background that fits the visible product, material, scale, original setting, " +
+  "and likely use without copying the original clutter. It may be a seamless studio sweep, subtle " +
+  "textured wall, fabric, plinth, floor or appropriate surface only when visually suitable; never force " +
+  "a wooden table or the same scene onto every item. Keep the complete product dominant and visible " +
+  "with comfortable catalog framing and believable perspective. " +
   "The result must look realistic and professionally photographed, not AI-generated. Do not add " +
   "props, hands, people, labels, text, logos, watermarks, reflections, decorations, or new details.";
 

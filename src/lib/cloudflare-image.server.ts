@@ -12,7 +12,7 @@ export class CloudflareImageError extends Error {
   }
 }
 
-const fallbackModel = "@cf/black-forest-labs/flux-2-klein-4b";
+const fallbackModel = "@cf/black-forest-labs/flux-2-klein-9b";
 
 function configuration() {
   const accountId = process.env["CLOUDFLARE_ACCOUNT_ID"]?.trim();
