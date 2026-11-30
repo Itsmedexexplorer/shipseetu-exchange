@@ -68,8 +68,7 @@ export async function remainingPhotos(userId: string) {
   return Math.max(0, 3 - (count ?? 0));
 }
 
-export async function uploadListingPhoto(request: Request, userId: string, id: string) {
-  const { image } = await photoJson(request, Math.ceil(maxPhotoBytes / 3) * 4 + 100);
+function photoBytes(image: unknown) {
   const match =
     typeof image === "string" && /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(image);
   const base64 = match ? match[1] : undefined;
@@ -87,6 +86,13 @@ export async function uploadListingPhoto(request: Request, userId: string, id: s
   ) {
     throw new ExchangeApiError("Choose a valid JPEG photo.", 400);
   }
+  return bytes;
+}
+
+export async function uploadListingPhoto(request: Request, userId: string, id: string) {
+  const { image, studioImage } = await photoJson(request, Math.ceil(maxPhotoBytes / 3) * 8 + 200);
+  const bytes = photoBytes(image);
+  const studio = studioImage === undefined ? null : photoBytes(studioImage);
   const { data: remaining, error } = await supabaseAdmin.rpc("exchange_reserve_photo", {
     account_id: userId,
     photo_id: id,
@@ -104,9 +110,19 @@ export async function uploadListingPhoto(request: Request, userId: string, id: s
   });
   if (uploadError)
     throw new ExchangeApiError("Couldn’t store your photo. Retry the same upload.", 503);
+  if (studio) {
+    const path = photoPath(userId, id, "studio");
+    const { error: studioError } = await bucket().upload(path, studio, { contentType: "image/jpeg" });
+    if (studioError) {
+      const { data } = await bucket().download(path);
+      if (!data || !Buffer.from(await data.arrayBuffer()).equals(studio)) {
+        throw new ExchangeApiError("Couldn’t store the studio photo. Retry the same photo.", 503);
+      }
+    }
+  }
   const { error: updateError } = await supabaseAdmin
     .from("exchange_listing_photos")
-    .update({ uploaded: true })
+    .update({ uploaded: true, ...(studio ? { cleaned: true } : {}) })
     .eq("id", id)
     .eq("owner", userId);
   if (updateError)

@@ -45,6 +45,7 @@ export type Draft = {
   stockCount?: number | null;
   listingId: string | null;
   photoId: string | null;
+  pendingPhotoId?: string | null;
   photo: string | null;
   originalPhoto: string | null;
   enhanced: boolean;
@@ -132,6 +133,7 @@ export type Inquiry = {
 export const emptyDraft: Draft = {
   listingId: null,
   photoId: null,
+  pendingPhotoId: null,
   photo: null,
   originalPhoto: null,
   enhanced: false,

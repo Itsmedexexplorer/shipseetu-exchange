@@ -47,11 +47,7 @@ function CaptureScreen() {
   const [activeCameraId, setActiveCameraId] = useState("");
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [remaining, setRemaining] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const active = useRef<AbortController | null>(null);
-
-  useEffect(() => () => active.current?.abort(), []);
 
   useEffect(() => {
     const { userAgent, platform, maxTouchPoints } = navigator;
@@ -130,44 +126,16 @@ function CaptureScreen() {
     };
   }, [mode, cameraId, review, cameraAttempt]);
 
-  const use = (src: string, photoId: string | null = null) => {
-    patchDraft({ photo: src, originalPhoto: src, photoId, enhanced: false, reviewNote: "" });
+  const use = (src: string, pendingPhotoId: string = crypto.randomUUID()) => {
+    patchDraft({
+      photo: src,
+      originalPhoto: src,
+      photoId: null,
+      pendingPhotoId,
+      enhanced: false,
+      reviewNote: "",
+    });
     void navigate({ to: "/studio" });
-  };
-
-  const upload = async () => {
-    if (!review || active.current) return;
-    if (guestPreview || !navigator.onLine) {
-      use(review.image);
-      return;
-    }
-    if (remaining === 0) return;
-    const photo = review;
-    const controller = new AbortController();
-    active.current = controller;
-    setBusy(true);
-    setError("");
-    try {
-      const result = await listingPhotoRequest<{ id: string; remaining: number }>(
-        `/api/listing-photos?id=${photo.id}`,
-        { image: photo.image },
-        controller.signal,
-      );
-      if (controller.signal.aborted) return;
-      setRemaining(result.remaining);
-      use(photo.image, result.id);
-    } catch (err) {
-      if (!controller.signal.aborted) {
-        if (!navigator.onLine) {
-          use(photo.image);
-          return;
-        }
-        setError(err instanceof Error ? err.message : t("capture.uploadError"));
-      }
-    } finally {
-      active.current = null;
-      if (!controller.signal.aborted) setBusy(false);
-    }
   };
 
   const shoot = () => {
@@ -187,7 +155,7 @@ function CaptureScreen() {
   };
 
   const onFile = async (file: File | undefined, source: "native" | "gallery") => {
-    if (!file || preparing || busy) return;
+    if (!file || preparing) return;
     setPreparing(true);
     setError("");
     try {
@@ -251,7 +219,7 @@ function CaptureScreen() {
         title={camera ? t("capture.camera") : t("capture.photo")}
         dark={camera}
         onBack={() => {
-          if (!busy && !preparing) goBack();
+          if (!preparing) goBack();
         }}
       />
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
@@ -264,21 +232,17 @@ function CaptureScreen() {
               className="photo-review-enter mx-auto min-h-0 w-full max-h-[58dvh] rounded-3xl object-contain"
             />
             <div className="mt-auto grid grid-cols-2 gap-3 pt-2">
-              <Btn variant="outline" onClick={retake} disabled={busy || preparing}>
+              <Btn variant="outline" onClick={retake} disabled={preparing}>
                 {review.source === "gallery" ? t("capture.another") : t("capture.retake")}
               </Btn>
               <Btn
                 onClick={() => {
                   haptic();
-                  void upload();
+                  use(review.image, review.id);
                 }}
-                disabled={busy || preparing || atLimit}
+                disabled={preparing}
               >
-                {busy
-                  ? t("capture.uploading")
-                  : error
-                    ? t("capture.retryUpload")
-                    : t("capture.use")}
+                {t("capture.use")}
               </Btn>
             </div>
           </>
