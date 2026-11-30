@@ -1,9 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AiBadge, Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
-import { useShilp } from "@/lib/shilp-store";
-import { hasListingDetails } from "@/lib/validate";
+import { rupees, useShilp } from "@/lib/shilp-store";
+import { useT } from "@/lib/i18n";
+import { hasListingDetails, isListingPrice } from "@/lib/validate";
 
 export const Route = createFileRoute("/_authenticated/listing")({
+  validateSearch: (search: Record<string, unknown>): { source?: "transcript" } =>
+    search["source"] === "transcript" ? { source: "transcript" } : {},
   head: () => ({
     meta: [
       { title: "Your product story is ready — ShilpSetu" },
@@ -20,12 +23,15 @@ export const Route = createFileRoute("/_authenticated/listing")({
 
 function ListingScreen() {
   const { draft, guestPreview, ready } = useShilp();
+  const { source } = Route.useSearch();
+  const t = useT();
+  const hasPrice = isListingPrice(draft.price);
   const canSetPrice = ready && hasListingDetails(draft.title, draft.description);
   const navigate = useNavigate();
   return (
     <Screen>
       <TopBar title="Listing" />
-      <Title>{guestPreview ? "Your sample draft" : "Your draft"}</Title>
+      <Title>{guestPreview && source !== "transcript" ? "Your sample draft" : "Your draft"}</Title>
 
       <div className="px-5">
         {draft.photo ? (
@@ -35,7 +41,7 @@ function ListingScreen() {
               alt={draft.title || "Product"}
               className="aspect-[4/3] w-full object-contain"
             />
-            {guestPreview ? null : (
+            {guestPreview || source === "transcript" ? null : (
               <span className="absolute top-3 left-3">
                 <AiBadge />
               </span>
@@ -79,6 +85,20 @@ function ListingScreen() {
             </Block>
           </div>
           {draft.craft ? <Block label="Craft type">{draft.craft}</Block> : null}
+          {hasPrice || draft.stockCount != null ? (
+            <div className="grid grid-cols-2 gap-3">
+              {hasPrice ? (
+                <Block label={t("publishReview.price")}>
+                  <p className="font-bold">{rupees(draft.price)}</p>
+                </Block>
+              ) : null}
+              {draft.stockCount != null ? (
+                <Block label={t("detail.inStock")}>
+                  <p className="font-bold">{draft.stockCount}</p>
+                </Block>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -88,9 +108,18 @@ function ListingScreen() {
             Add a title and description before setting a price.
           </p>
         ) : null}
-        <Btn variant="forest" disabled={!canSetPrice} onClick={() => navigate({ to: "/costs" })}>
-          Set a price
+        <Btn
+          variant="forest"
+          disabled={!canSetPrice}
+          onClick={() => navigate({ to: hasPrice ? "/review" : "/costs" })}
+        >
+          {hasPrice ? t("publishReview.heading") : "Set a price"}
         </Btn>
+        {hasPrice ? (
+          <Btn variant="outline" onClick={() => navigate({ to: "/costs" })}>
+            Check fair price
+          </Btn>
+        ) : null}
         <Btn variant="ghost" onClick={() => navigate({ to: "/edit" })}>
           Edit draft
         </Btn>

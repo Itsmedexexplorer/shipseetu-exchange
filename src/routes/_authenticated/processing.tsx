@@ -6,7 +6,8 @@ import { analyzeProduct, type ListingResult } from "@/lib/ai.functions";
 import { DEMO_TRANSCRIPT, generateListing } from "@/lib/ai-demo";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
-import { LIMITS } from "@/lib/validate";
+import { hasListingDetails } from "@/lib/validate";
+import { listingFromTranscript } from "@/lib/listing-transcript";
 import "./processing.css";
 
 export const Route = createFileRoute("/_authenticated/processing")({
@@ -33,14 +34,33 @@ function ProcessingScreen() {
   const [error, setError] = useState("");
   const running = useRef<{ attempt: number; promise: Promise<ListingResult> } | null>(null);
 
+  const prepareFromWords = () => {
+    const local = listingFromTranscript(draft.transcript);
+    return {
+      title: draft.title || local.title,
+      description: draft.description || local.description,
+      material: draft.material || local.material,
+      price: draft.price || local.price,
+      stockCount: draft.stockCount ?? local.stockCount,
+    };
+  };
+
   useEffect(() => {
     if (!ready) return;
+    const openTranscriptDraft = () => {
+      const local = prepareFromWords();
+      if (!hasListingDetails(local.title, local.description)) return false;
+      patchDraft(local);
+      void navigate({ to: "/listing", search: { source: "transcript" }, replace: true });
+      return true;
+    };
     if (guestPreview && draft.transcript.trim() === DEMO_TRANSCRIPT) {
       patchDraft(generateListing(DEMO_TRANSCRIPT));
       void navigate({ to: "/listing", replace: true });
       return;
     }
     if (guestPreview || !draft.photoId || !draft.transcript.trim()) {
+      if (draft.transcript.trim() && openTranscriptDraft()) return;
       setError(guestPreview ? t("draft.writeHere") : t("draft.needInputs"));
       return;
     }
@@ -63,15 +83,19 @@ function ProcessingScreen() {
       .then((listing) => {
         if (cancelled || running.current !== request) return;
         const { price, quantity, ...details } = listing;
+        if (!hasListingDetails(details.title, details.description) && openTranscriptDraft()) return;
+        const local = prepareFromWords();
         patchDraft({
           ...details,
-          ...(price && !draft.price ? { price } : {}),
-          ...(quantity && draft.stockCount == null ? { stockCount: Number(quantity) } : {}),
+          material: details.material || local.material,
+          price: draft.price || price || local.price,
+          stockCount: draft.stockCount ?? (quantity ? Number(quantity) : local.stockCount),
         });
         void navigate({ to: "/listing", replace: true });
       })
       .catch((err: unknown) => {
         if (cancelled || running.current !== request) return;
+        if (openTranscriptDraft()) return;
         setError(
           err instanceof Error && err.message && err.message !== "Server Error"
             ? err.message
@@ -86,7 +110,7 @@ function ProcessingScreen() {
 
   const editManually = () => {
     running.current = null;
-    patchDraft({ description: draft.description || draft.transcript.slice(0, LIMITS.description) });
+    patchDraft(prepareFromWords());
     void navigate({ to: "/edit", replace: true });
   };
 

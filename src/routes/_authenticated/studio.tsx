@@ -261,8 +261,12 @@ function StudioScreen() {
                     : t("photoStudio.seeCleaned")
                   : t("photoStudio.clean")}
             </Btn>
-            {!cleaned && !guestPreview ? (
-              <Btn variant="ghost" onClick={() => void continueWithPhoto()} disabled={busy}>
+            {!cleaned ? (
+              <Btn
+                variant={guestPreview ? "forest" : "ghost"}
+                onClick={() => void continueWithPhoto()}
+                disabled={busy}
+              >
                 {t("photoStudio.useOriginal")}
               </Btn>
             ) : null}
