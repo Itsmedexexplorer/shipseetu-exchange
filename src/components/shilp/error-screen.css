@@ -201,6 +201,19 @@
   .shilp-error__primary:active { transform: none; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .shilp-error__copy {
+    animation: shilp-error-enter 220ms var(--shilp-ease-out, ease-out) both;
+  }
+}
+
+@keyframes shilp-error-enter {
+  from {
+    opacity: .65;
+    transform: translateY(8px);
+  }
+}
+
 .shilp-error[data-family="access"],
 .shilp-error[data-family="service"] {
   --error-paper: #e4ebdf;
