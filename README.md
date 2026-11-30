@@ -62,7 +62,8 @@ Keep `.env.local` out of Git. Keep the Supabase server secret, Gemini key and BH
 | Docker guest demo | None. Compose enables the demo by default. |
 | Live marketplace and email sign-in | Supabase URL and publishable key, database migrations, and the Email provider for sign-in |
 | Google sign-in | Supabase configuration plus the Google OAuth client ID and secret in Supabase |
-| Signed-in photo processing and AI drafts | Supabase server secret and `GEMINI_API_KEY` |
+| Studio photo cleanup | Supabase server secret and `OPENAI_API_KEY` or `GEMINI_API_KEY` |
+| AI listing drafts and Bargain Coach | `GEMINI_API_KEY` |
 | Optional streaming dictation | `BHASHINI_INFERENCE_KEY` and the service IDs for the languages you enable |
 
 ### Docker with your services
@@ -73,7 +74,8 @@ After creating `.env.local`, run `docker compose up --build`. Compose reads that
 
 - Set `BHASHINI_INFERENCE_KEY` and the `BHASHINI_ASR_*` service IDs your project is approved to use. Follow the [BHASHINI streaming ASR guide](https://bhashini-developer-portal.bhashini.co.in/docs/api/websocket-asr-api) to select models for each enabled language. Run the streaming service on one Node instance or use sticky routing so each audio chunk reaches the instance that opened its provider socket.
 - Use localhost or HTTPS and allow microphone access. Languages without configured BHASHINI service IDs can use the browser’s speech recognition when available. Typing and the original voice-note flow remain available. Some browsers send speech to their own recognition service.
-- Gemini powers listing extraction, photo cleanup, assistant intent parsing, story drafts and chat translation. The assistant, story and translation share the coach request budget. Provider availability and API quotas depend on your account.
+- Photo cleanup uses OpenAI when `OPENAI_API_KEY` is configured. Add it to the server environment and optionally set `OPENAI_IMAGE_MODEL`. The app uses the existing Gemini image provider when only `GEMINI_API_KEY` is configured. Provider rate limits return the reserved cleanup attempt so you can retry the same photo. The daily upload allowance still counts the original upload.
+- Gemini powers listing extraction, assistant intent parsing, story drafts and chat translation. The assistant, story and translation share the coach request budget.
 - Apply all Supabase migrations, including `20261129180000_artisan_draft_sync.sql`, to enable signed-in draft backup and restore. An open studio tab keeps draft edits locally during a connection loss and retries synchronization when connectivity returns. Open the app while connected first.
 
 ### Try the upgraded flows
