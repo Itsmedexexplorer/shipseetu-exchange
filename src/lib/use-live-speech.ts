@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { sendLiveSpeech, startLiveSpeech, speechLanguages } from "./live-speech.functions";
+import { sendLiveSpeech, startLiveSpeech } from "./live-speech.functions";
 import type { LangCode } from "./shilp-store";
 
 type BrowserRecognition = {
@@ -240,6 +240,5 @@ export function useLiveSpeech(
     provider,
     text,
     error,
-    languages: speechLanguages,
   };
 }
