@@ -96,7 +96,7 @@ export function PhoneCanvas({ children }: { children: ReactNode }) {
           <a href="#workspace-content" className="workspace-skip-link">
             {t("workspace.skip")}
           </a>
-          <WorkspaceNav marketplace={marketplace} guestPreview={guestPreview} />
+          <WorkspaceNav marketplace={marketplace} guestPreview={guestPreview} showMenu={detail} />
         </>
       ) : null}
       {!wide && guestPreview && pathname !== "/auth" && pathname !== "/" ? (
@@ -119,9 +119,11 @@ export function PhoneCanvas({ children }: { children: ReactNode }) {
 function WorkspaceNav({
   marketplace,
   guestPreview,
+  showMenu,
 }: {
   marketplace: boolean;
   guestPreview: boolean;
+  showMenu: boolean;
 }) {
   const t = useT();
   const items = useWorkspaceNavigation();
@@ -140,24 +142,26 @@ function WorkspaceNav({
             </Link>
           ))}
         </nav>
-        <div className="workspace-navbar__menu">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" className="press matte-icon" aria-label={t("nav.main")}>
-                <Menu size={22} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-44" aria-label={t("nav.main")}>
-              {items.map(({ to, key, Icon }) => (
-                <DropdownMenuItem key={to} asChild className="min-h-11">
-                  <Link to={to}>
-                    <Icon size={17} aria-hidden="true" /> {t(key)}
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        {showMenu ? (
+          <div className="workspace-navbar__menu">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" className="press matte-icon" aria-label={t("nav.main")}>
+                  <Menu size={22} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-44" aria-label={t("nav.main")}>
+                {items.map(({ to, key, Icon }) => (
+                  <DropdownMenuItem key={to} asChild className="min-h-11">
+                    <Link to={to}>
+                      <Icon size={17} aria-hidden="true" /> {t(key)}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ) : null}
       </div>
       {guestPreview ? <p className="workspace-guest">{t("guest.notice")}</p> : null}
     </header>

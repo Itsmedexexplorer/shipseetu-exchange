@@ -1,3 +1,10 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { createFileRoute, useHydrated, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -86,25 +93,25 @@ function ProfileForm({
             onChange={(event) => update({ name: event.target.value })}
           />
           {add ? (
-            <label className="block space-y-2 font-semibold">
+            <div className="block space-y-2 font-semibold">
               <span>{t("accounts.type")}</span>
-              <select
+              <Select
                 value={role}
-                onChange={(event) => {
-                  const value = event.target.value;
+                required
+                onValueChange={(value) => {
                   setRole(value === "artisan" || value === "buyer" || value === "org" ? value : "");
                 }}
-                required
-                className="block min-h-12 w-full rounded-xl border border-forest/25 bg-ivory px-3"
               >
-                <option value="" disabled>
-                  {t("accounts.chooseType")}
-                </option>
-                <option value="artisan">{t("role.artisan")}</option>
-                <option value="buyer">{t("role.buyer")}</option>
-                <option value="org">{t("role.org")}</option>
-              </select>
-            </label>
+                <SelectTrigger aria-label={t("accounts.type")}>
+                  <SelectValue placeholder={t("accounts.chooseType")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="artisan">{t("role.artisan")}</SelectItem>
+                  <SelectItem value="buyer">{t("role.buyer")}</SelectItem>
+                  <SelectItem value="org">{t("role.org")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           ) : null}
           <Field
             label={t("setup.location")}

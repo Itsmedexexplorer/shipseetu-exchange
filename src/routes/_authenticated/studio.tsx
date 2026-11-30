@@ -117,26 +117,24 @@ function StudioScreen() {
           <h1 className="text-4xl leading-tight font-bold text-forest">
             {t("photoStudio.review")}
           </h1>
-          {selected ? (
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className="press inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-forest/80 hover:bg-surface"
-                >
-                  <Info size={16} aria-hidden="true" />
-                  {t("photoStudio.beta")}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="end"
-                aria-label={t("photoStudio.beta")}
-                className="w-[min(18rem,calc(100vw-2rem))] rounded-2xl border-forest/15 bg-surface text-sm leading-relaxed text-forest motion-reduce:animate-none"
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="press inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-forest/80 hover:bg-surface"
               >
-                {t("photoStudio.betaInfo")}
-              </PopoverContent>
-            </Popover>
-          ) : null}
+                <Info size={16} aria-hidden="true" />
+                {t("photoStudio.beta")}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              aria-label={t("photoStudio.beta")}
+              className="w-[min(18rem,calc(100vw-2rem))] rounded-2xl border-forest/15 bg-surface text-sm leading-relaxed text-forest motion-reduce:animate-none"
+            >
+              {t("photoStudio.betaInfo")}
+            </PopoverContent>
+          </Popover>
         </div>
         {selected ? (
           <>

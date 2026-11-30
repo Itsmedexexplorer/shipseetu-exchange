@@ -341,7 +341,9 @@ function CaptureScreen() {
             {t("capture.limit")}
           </p>
         ) : review && remaining !== null ? (
-          <p className="text-center text-sm opacity-75">{remaining} of 3 photos left today</p>
+          <p className="text-center text-sm opacity-75">
+            {t("capture.remaining").replace("{count}", String(remaining))}
+          </p>
         ) : null}
         {error ? (
           <p role="alert" className="text-center text-sm">

@@ -1,3 +1,10 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { prepareArtisanText } from "@/lib/artisan-ai.functions";
@@ -31,21 +38,25 @@ export function ArtisanStory() {
         />
         {!guestPreview ? (
           <div className="space-y-2">
-            <label className="block text-sm font-semibold">
+            <div className="block text-sm font-semibold">
               Story language
-              <select
-                className="ml-2 min-h-11 rounded-xl border border-forest/20 bg-surface px-2"
+              <Select
                 value={outputLanguage}
                 disabled={busy}
-                onChange={(event) => setTarget(event.target.value as LangCode)}
+                onValueChange={(value) => setTarget(value as LangCode)}
               >
-                {LANGUAGES.map(({ code, native }) => (
-                  <option key={code} lang={code} value={code}>
-                    {native}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <SelectTrigger className="mt-1" aria-label="Story language">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LANGUAGES.map(({ code, native }) => (
+                    <SelectItem key={code} lang={code} value={code}>
+                      {native}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <Btn
               type="button"
               variant="outline"
