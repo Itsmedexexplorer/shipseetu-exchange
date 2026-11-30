@@ -105,6 +105,8 @@ const en: Dict = {
     "Sign in with email or Google to clean photos. You can use the original here.",
   "photoStudio.reupload": "Upload this photo again to use the studio.",
   "photoStudio.error": "Couldn’t clean the photo. You can use the original.",
+  "photoStudio.fallbackUsed":
+    "AI cleanup was unavailable, so we removed the background on this device. You can adjust the frame and brightness before continuing.",
   "appearance.label": "Appearance",
   "appearance.system": "System",
   "appearance.light": "Light",

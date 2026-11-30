@@ -43,6 +43,7 @@ function StudioScreen() {
   const [showCleaned, setShowCleaned] = useState(draft.enhanced);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [fallbackUsed, setFallbackUsed] = useState(false);
   const [backdrop, setBackdrop] = useState("#f6f5f2");
   const [brighten, setBrighten] = useState(false);
   const renderFrame = useRef<((color: string, light: boolean) => string) | null>(null);
@@ -52,18 +53,24 @@ function StudioScreen() {
 
   useEffect(() => () => pending.current?.abort(), []);
 
+  async function browserCleanup(source: string) {
+    const { cutoutPhoto, frameStudioPhoto } = await import("@/lib/browser-photo");
+    const cutout = await cutoutPhoto(source);
+    renderFrame.current = (color, light) => frameStudioPhoto(cutout, color, light);
+    return frameStudioPhoto(cutout, backdrop, brighten);
+  }
+
   async function enhancePhoto() {
     if (!photo || pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
     setError("");
+    setFallbackUsed(false);
+    let photoId = draft.photoId;
     try {
       if (guestPreview) {
-        const { cutoutPhoto, frameStudioPhoto } = await import("@/lib/browser-photo");
-        const cutout = await cutoutPhoto(photo);
-        const preview = frameStudioPhoto(cutout, backdrop, brighten);
-        renderFrame.current = (color, light) => frameStudioPhoto(cutout, color, light);
+        const preview = await browserCleanup(photo);
         if (!controller.signal.aborted) {
           setCleaned(preview);
           setShowCleaned(true);
@@ -71,7 +78,6 @@ function StudioScreen() {
         return;
       }
 
-      let photoId = draft.photoId;
       if (!photoId) {
         const id = draft.pendingPhotoId ?? crypto.randomUUID();
         patchDraft({ pendingPhotoId: id });
@@ -93,9 +99,36 @@ function StudioScreen() {
         setCleaned(result.image);
         setShowCleaned(true);
       }
-    } catch (err) {
-      if (!controller.signal.aborted) {
-        setError(err instanceof Error ? err.message : t("photoStudio.error"));
+    } catch (aiError) {
+      if (controller.signal.aborted) return;
+      try {
+        const preview = await browserCleanup(photo);
+        if (!guestPreview) {
+          const id = photoId ?? draft.pendingPhotoId ?? crypto.randomUUID();
+          patchDraft({ pendingPhotoId: id });
+          const uploaded = await listingPhotoRequest<{ id: string }>(
+            `/api/listing-photos?id=${id}`,
+            { image: photo, studioImage: preview },
+            controller.signal,
+          );
+          photoId = uploaded.id;
+          patchDraft({ photoId, pendingPhotoId: null });
+        }
+        if (!controller.signal.aborted) {
+          setCleaned(preview);
+          setShowCleaned(true);
+          setFallbackUsed(true);
+        }
+      } catch (fallbackError) {
+        if (!controller.signal.aborted) {
+          setError(
+            fallbackError instanceof Error
+              ? fallbackError.message
+              : aiError instanceof Error
+                ? aiError.message
+                : t("photoStudio.error"),
+          );
+        }
       }
     } finally {
       pending.current = null;
@@ -227,6 +260,11 @@ function StudioScreen() {
             {error ? (
               <p role="alert" className="text-sm text-terracotta-deep">
                 {error}
+              </p>
+            ) : null}
+            {fallbackUsed ? (
+              <p role="status" className="text-sm text-forest/75">
+                {t("photoStudio.fallbackUsed")}
               </p>
             ) : null}
             {cleaned ? (
