@@ -34,23 +34,36 @@ function ProcessingScreen() {
   const [error, setError] = useState("");
   const running = useRef<{ attempt: number; promise: Promise<ListingResult> } | null>(null);
 
-  const prepareFromWords = () => {
+  const prepareFromWords = (aiCosts?: ListingResult["costs"]) => {
     const local = listingFromTranscript(draft.transcript);
     return {
       title: draft.title || local.title,
       description: draft.description || local.description,
       material: draft.material || local.material,
+      category: draft.category || local.category,
+      craft: draft.craft || local.craft,
       price: draft.price || local.price,
       stockCount: draft.stockCount ?? local.stockCount,
+      costs: {
+        material: draft.costs.material || aiCosts?.material || local.costs.material,
+        labour: draft.costs.labour || aiCosts?.labour || local.costs.labour,
+        other: draft.costs.other || aiCosts?.other || local.costs.other,
+        days: draft.costs.days || aiCosts?.days || local.costs.days,
+      },
     };
   };
 
   useEffect(() => {
     if (!ready) return;
-    const openTranscriptDraft = () => {
-      const local = prepareFromWords();
+    const openTranscriptDraft = (listing?: ListingResult) => {
+      const local = prepareFromWords(listing?.costs);
       if (!hasListingDetails(local.title, local.description)) return false;
-      patchDraft(local);
+      patchDraft({
+        ...local,
+        price: draft.price || listing?.price || local.price,
+        stockCount:
+          draft.stockCount ?? (listing?.quantity ? Number(listing.quantity) : local.stockCount),
+      });
       void navigate({ to: "/listing", search: { source: "transcript" }, replace: true });
       return true;
     };
@@ -82,14 +95,18 @@ function ProcessingScreen() {
     void request.promise
       .then((listing) => {
         if (cancelled || running.current !== request) return;
-        const { price, quantity, ...details } = listing;
-        if (!hasListingDetails(details.title, details.description) && openTranscriptDraft()) return;
-        const local = prepareFromWords();
+        const { price, quantity, costs, ...details } = listing;
+        if (!hasListingDetails(details.title, details.description) && openTranscriptDraft(listing))
+          return;
+        const local = prepareFromWords(costs);
         patchDraft({
           ...details,
           material: details.material || local.material,
+          category: details.category || local.category,
+          craft: details.craft || local.craft,
           price: draft.price || price || local.price,
           stockCount: draft.stockCount ?? (quantity ? Number(quantity) : local.stockCount),
+          costs: local.costs,
         });
         void navigate({ to: "/listing", replace: true });
       })
