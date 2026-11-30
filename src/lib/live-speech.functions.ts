@@ -3,8 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { bhashiniService, sendBhashini, startBhashini } from "./bhashini.server";
 import { takeAiSlot, takeRequestSlot } from "./exchange-usage.server";
-
-export const speechLanguages = ["en", "hi", "mr", "ta", "te", "kn"] as const;
+import { speechLanguages } from "./voice-assistance";
 
 export const startLiveSpeech = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

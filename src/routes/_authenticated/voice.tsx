@@ -32,9 +32,9 @@ function VoiceScreen() {
   const [showEditor, setShowEditor] = useState(false);
   const [dictating, setDictating] = useState(false);
   const text = editedText ?? draft.transcript;
-  const voice = useVoiceNote(language, (result) => {
+  const voice = useVoiceNote(language, (result, { detectedLanguage }) => {
     setText(result);
-    patchDraft({ transcript: result });
+    patchDraft({ transcript: result, spokenLanguage: detectedLanguage ?? undefined });
     setShowEditor(true);
   });
   const { recording, busy, starting, error, audioUrl, start, stop, retry } = voice;
@@ -74,7 +74,7 @@ function VoiceScreen() {
           onActive={setDictating}
           onText={(result, spokenLanguage) => {
             setText(result);
-            patchDraft({ transcript: result, spokenLanguage });
+            patchDraft({ transcript: result, spokenLanguage: spokenLanguage ?? undefined });
             setShowEditor(true);
           }}
         />

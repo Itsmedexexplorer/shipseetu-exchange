@@ -41,7 +41,7 @@ export type Costs = {
 
 export type Draft = {
   origin?: string;
-  spokenLanguage?: LangCode;
+  spokenLanguage?: LangCode | undefined;
   stockCount?: number | null;
   listingId: string | null;
   photoId: string | null;
