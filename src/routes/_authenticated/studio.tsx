@@ -59,38 +59,22 @@ function StudioScreen() {
     setBusy(true);
     setError("");
     try {
-      if (guestPreview) {
-        const { cutoutPhoto, frameStudioPhoto } = await import("@/lib/browser-photo");
-        const cutout = await cutoutPhoto(photo);
-        const preview = frameStudioPhoto(cutout, backdrop, brighten);
-        renderFrame.current = (color, light) => frameStudioPhoto(cutout, color, light);
-        if (!controller.signal.aborted) {
-          setCleaned(preview);
-          setShowCleaned(true);
-        }
-        return;
-      }
-
-      let photoId = draft.photoId;
-      if (!photoId) {
+      const { cutoutPhoto, frameStudioPhoto } = await import("@/lib/browser-photo");
+      const cutout = await cutoutPhoto(photo);
+      const preview = frameStudioPhoto(cutout, backdrop, brighten);
+      renderFrame.current = (color, light) => frameStudioPhoto(cutout, color, light);
+      if (!guestPreview && !draft.photoId) {
         const id = draft.pendingPhotoId ?? crypto.randomUUID();
         patchDraft({ pendingPhotoId: id });
         const uploaded = await listingPhotoRequest<{ id: string }>(
           `/api/listing-photos?id=${id}`,
-          { image: photo },
+          { image: photo, studioImage: preview },
           controller.signal,
         );
-        photoId = uploaded.id;
-        patchDraft({ photoId, pendingPhotoId: null });
+        patchDraft({ photoId: uploaded.id, pendingPhotoId: null });
       }
-
-      const result = await listingPhotoRequest<{ image: string }>(
-        "/api/enhance-photo",
-        { id: photoId },
-        controller.signal,
-      );
       if (!controller.signal.aborted) {
-        setCleaned(result.image);
+        setCleaned(preview);
         setShowCleaned(true);
       }
     } catch (err) {
