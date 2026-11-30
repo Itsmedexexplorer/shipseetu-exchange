@@ -6,6 +6,8 @@ import { analyzeProduct, type ListingResult } from "@/lib/ai.functions";
 import { DEMO_TRANSCRIPT, generateListing } from "@/lib/ai-demo";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
+import { hasListingDetails } from "@/lib/validate";
+import { listingFromTranscript } from "@/lib/listing-transcript";
 import "./processing.css";
 
 export const Route = createFileRoute("/_authenticated/processing")({
@@ -32,14 +34,46 @@ function ProcessingScreen() {
   const [error, setError] = useState("");
   const running = useRef<{ attempt: number; promise: Promise<ListingResult> } | null>(null);
 
+  const prepareFromWords = (aiCosts?: ListingResult["costs"]) => {
+    const local = listingFromTranscript(draft.transcript);
+    return {
+      title: draft.title || local.title,
+      description: draft.description || local.description,
+      material: draft.material || local.material,
+      category: draft.category || local.category,
+      craft: draft.craft || local.craft,
+      price: draft.price || local.price,
+      stockCount: draft.stockCount ?? local.stockCount,
+      costs: {
+        material: draft.costs.material || aiCosts?.material || local.costs.material,
+        labour: draft.costs.labour || aiCosts?.labour || local.costs.labour,
+        other: draft.costs.other || aiCosts?.other || local.costs.other,
+        days: draft.costs.days || aiCosts?.days || local.costs.days,
+      },
+    };
+  };
+
   useEffect(() => {
     if (!ready) return;
+    const openTranscriptDraft = (listing?: ListingResult) => {
+      const local = prepareFromWords(listing?.costs);
+      if (!hasListingDetails(local.title, local.description)) return false;
+      patchDraft({
+        ...local,
+        price: draft.price || listing?.price || local.price,
+        stockCount:
+          draft.stockCount ?? (listing?.quantity ? Number(listing.quantity) : local.stockCount),
+      });
+      void navigate({ to: "/listing", search: { source: "transcript" }, replace: true });
+      return true;
+    };
     if (guestPreview && draft.transcript.trim() === DEMO_TRANSCRIPT) {
       patchDraft(generateListing(DEMO_TRANSCRIPT));
       void navigate({ to: "/listing", replace: true });
       return;
     }
     if (guestPreview || !draft.photoId || !draft.transcript.trim()) {
+      if (draft.transcript.trim() && openTranscriptDraft()) return;
       setError(guestPreview ? t("draft.writeHere") : t("draft.needInputs"));
       return;
     }
@@ -61,16 +95,24 @@ function ProcessingScreen() {
     void request.promise
       .then((listing) => {
         if (cancelled || running.current !== request) return;
-        const { price, quantity, ...details } = listing;
+        const { price, quantity, costs, ...details } = listing;
+        if (!hasListingDetails(details.title, details.description) && openTranscriptDraft(listing))
+          return;
+        const local = prepareFromWords(costs);
         patchDraft({
           ...details,
-          ...(price && !draft.price ? { price } : {}),
-          ...(quantity && draft.stockCount == null ? { stockCount: Number(quantity) } : {}),
+          material: details.material || local.material,
+          category: details.category || local.category,
+          craft: details.craft || local.craft,
+          price: draft.price || price || local.price,
+          stockCount: draft.stockCount ?? (quantity ? Number(quantity) : local.stockCount),
+          costs: local.costs,
         });
         void navigate({ to: "/listing", replace: true });
       })
       .catch((err: unknown) => {
         if (cancelled || running.current !== request) return;
+        if (openTranscriptDraft()) return;
         setError(
           err instanceof Error && err.message && err.message !== "Server Error"
             ? err.message
@@ -85,7 +127,7 @@ function ProcessingScreen() {
 
   const editManually = () => {
     running.current = null;
-    patchDraft({ description: draft.description || draft.transcript });
+    patchDraft(prepareFromWords());
     void navigate({ to: "/edit", replace: true });
   };
 

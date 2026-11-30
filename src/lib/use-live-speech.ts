@@ -24,6 +24,7 @@ export function useLiveSpeech(
   language: LangCode,
   configured: boolean,
   onResult: (text: string) => void,
+  browserFirst = false,
 ) {
   const open = useServerFn(startLiveSpeech);
   const send = useServerFn(sendLiveSpeech);
@@ -55,30 +56,57 @@ export function useLiveSpeech(
     setPhase("idle");
   }
 
-  function startBrowser() {
+  function startBrowser(onUnavailable?: (failure: string) => void) {
     const browser = window as Window & {
       SpeechRecognition?: new () => BrowserRecognition;
       webkitSpeechRecognition?: new () => BrowserRecognition;
     };
     const Recognition = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
     if (!Recognition) {
-      complete(
-        "",
-        "Live dictation is unavailable in this browser. You can still record audio or type.",
-      );
+      const failure =
+        "Live dictation is unavailable in this browser. You can still record audio or type.";
+      if (onUnavailable) onUnavailable(failure);
+      else complete("", failure);
       return;
     }
     const speech = new Recognition();
     let transcript = "";
     let failure = "";
-    let timer: ReturnType<typeof setTimeout>;
+    let failedService = false;
+    let sessionTimer: ReturnType<typeof setTimeout>;
+    let stopTimer: ReturnType<typeof setTimeout>;
+    let startTimer: ReturnType<typeof setTimeout>;
+    const dispose = () => {
+      clearTimeout(startTimer);
+      clearTimeout(sessionTimer);
+      clearTimeout(stopTimer);
+      speech.onstart = null;
+      speech.onresult = null;
+      speech.onerror = null;
+      speech.onend = null;
+    };
+    const finish = () => {
+      dispose();
+      if (onUnavailable && failedService && !transcript) onUnavailable(failure);
+      else complete(transcript, failure);
+    };
+    const stop = () => {
+      clearTimeout(sessionTimer);
+      setPhase("finishing");
+      stopTimer = setTimeout(() => {
+        finish();
+        speech.abort();
+      }, 1500);
+      speech.stop();
+    };
     setProvider("Browser speech");
     speech.lang = `${language}-IN`;
     speech.continuous = true;
     speech.interimResults = true;
     speech.onstart = () => {
+      clearTimeout(startTimer);
       setPhase("listening");
-      timer = setTimeout(() => speech.stop(), 60_000);
+      sessionTimer = setTimeout(stop, 60_000);
     };
     speech.onresult = ({ results }) => {
       transcript = Array.from(results)
@@ -98,43 +126,57 @@ export function useLiveSpeech(
         network: "The browser couldn’t reach its dictation service. Check your connection.",
       };
       failure = messages[code] ?? "Browser speech stopped. Try again or type instead.";
+      failedService = ["network", "language-not-supported", "service-not-allowed"].includes(code);
+      clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => {
+        finish();
+        speech.abort();
+      }, 250);
     };
-    speech.onend = () => {
-      clearTimeout(timer);
-      complete(transcript, failure);
-    };
+    speech.onend = finish;
     run.current = {
-      stop: () => {
-        setPhase("finishing");
-        speech.stop();
-      },
+      stop,
       cancel: () => {
-        clearTimeout(timer);
-        speech.onend = null;
+        dispose();
         speech.abort();
       },
     };
+    startTimer = setTimeout(() => {
+      failedService = true;
+      failure = "Browser dictation did not start. Try again or type instead.";
+      finish();
+      speech.abort();
+    }, 6500);
     try {
       speech.start();
     } catch {
-      complete("", "The microphone could not start.");
+      failedService = true;
+      failure = "The microphone could not start.";
+      finish();
     }
   }
 
-  async function start() {
+  function start() {
     if (run.current || phase !== "idle") return;
     setText("");
     setError("");
     setPhase("connecting");
-    if (
-      !configured ||
-      forceBrowser.current ||
-      !navigator.mediaDevices?.getUserMedia ||
-      !("AudioWorkletNode" in window)
-    ) {
-      startBrowser();
-      return;
-    }
+    const canStream =
+      configured &&
+      !forceBrowser.current &&
+      typeof navigator.mediaDevices?.getUserMedia === "function" &&
+      "AudioWorkletNode" in window;
+    if (browserFirst || !canStream) {
+      startBrowser(canStream ? (reason) => void startProvider(reason) : undefined);
+    } else void startProvider();
+  }
+
+  async function startProvider(browserFailure?: string) {
+    setPhase("connecting");
+    const fallback = () => {
+      if (browserFailure) complete("", browserFailure);
+      else startBrowser();
+    };
     let cancelled = false;
     run.current = {
       stop: () => {},
@@ -152,7 +194,7 @@ export function useLiveSpeech(
         return;
       }
       if (!id) {
-        startBrowser();
+        fallback();
         return;
       }
       const sessionId = id;
@@ -172,8 +214,11 @@ export function useLiveSpeech(
       let queued = Promise.resolve();
       let transcript = "";
       let closed = false;
+      let finished = false;
+      let flushTimer: ReturnType<typeof setTimeout>;
       const dispose = () => {
         clearTimeout(timer);
+        clearTimeout(flushTimer);
         worklet.port.onmessage = null;
         stream?.getTracks().forEach((track) => track.stop());
         void audio?.close();
@@ -182,22 +227,32 @@ export function useLiveSpeech(
         if (closed) return;
         closed = true;
         dispose();
+        if (!cancelled) setPhase("finishing");
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          if (failure) forceBrowser.current = true;
+          if (!cancelled) complete(transcript, failure);
+        };
+        const deadline = setTimeout(finish, 2500);
         void queued
           .catch(() => {})
           .then(async () => {
             try {
               const final = await send({ data: { id: sessionId, audio: "", finish: true } });
-              transcript = final.text || transcript;
+              if (!finished) transcript = final.text || transcript;
             } catch {
               failure ||= "BHASHINI disconnected. Try browser speech or type instead.";
             }
-            if (failure) forceBrowser.current = true;
-            if (!cancelled) complete(transcript, failure);
+            clearTimeout(deadline);
+            finish();
           });
       };
       const stop = () => {
+        clearTimeout(timer);
         setPhase("finishing");
         worklet.port.postMessage(true);
+        flushTimer = setTimeout(() => close(), 300);
       };
       const timer = setTimeout(stop, 60_000);
       worklet.port.onmessage = ({ data }: MessageEvent<Int16Array | null>) => {
@@ -212,8 +267,9 @@ export function useLiveSpeech(
         const payload = btoa(String.fromCharCode(...new Uint8Array(data.buffer)));
         queued = queued
           .then(async () => {
+            if (finished || cancelled) return;
             const response = await send({ data: { id: sessionId, audio: payload, finish: false } });
-            if (cancelled) return;
+            if (finished || cancelled) return;
             transcript = response.text || transcript;
             setText(transcript);
             if (!response.available) throw new Error("Stream unavailable");
@@ -234,7 +290,7 @@ export function useLiveSpeech(
       stream?.getTracks().forEach((track) => track.stop());
       if (audio) void audio.close();
       if (id) void send({ data: { id, audio: "", finish: true } }).catch(() => {});
-      if (!cancelled) startBrowser();
+      if (!cancelled) fallback();
     }
   }
 

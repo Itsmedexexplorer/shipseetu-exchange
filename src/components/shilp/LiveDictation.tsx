@@ -14,24 +14,37 @@ import { useVoiceNote } from "@/lib/use-voice-note";
 export function LiveDictation({
   onText,
   onActive,
+  onInterim,
+  preferLive = false,
+  preferredLanguage,
   disabled = false,
 }: {
   onText: (text: string, language: LangCode | null) => void;
   onActive?: (active: boolean) => void;
+  onInterim?: (text: string) => void;
+  preferLive?: boolean;
+  preferredLanguage?: LangCode | undefined;
   disabled?: boolean;
 }) {
   const { language, signedIn, guestPreview } = useShilp();
   const canDetect = signedIn && !guestPreview;
   const [selected, setSelected] = useState<LangCode | "auto" | null>(null);
   const [detected, setDetected] = useState<LangCode | null | undefined>(undefined);
+  const defaultLanguage = preferredLanguage ?? language ?? "en";
   const spoken: LangCode | "auto" = canDetect
-    ? (selected ?? "auto")
-    : ((selected === "auto" ? null : selected) ?? language ?? "en");
+    ? (selected ?? (preferLive ? defaultLanguage : "auto"))
+    : ((selected === "auto" ? null : selected) ?? defaultLanguage);
   const auto = spoken === "auto";
-  const liveLanguage = auto ? (language ?? "en") : spoken;
-  const speech = useLiveSpeech(liveLanguage, canDetect, (text) => onText(text, liveLanguage));
+  const liveLanguage = auto ? defaultLanguage : spoken;
+  const speech = useLiveSpeech(
+    liveLanguage,
+    canDetect,
+    (text) => onText(text, liveLanguage),
+    preferLive,
+  );
   const note = useVoiceNote(language, (text, { detectedLanguage }) => {
     setDetected(detectedLanguage ?? null);
+    if (preferLive && detectedLanguage) setSelected(detectedLanguage);
     onText(text, detectedLanguage ?? null);
   });
   const phase = auto
@@ -51,6 +64,9 @@ export function LiveDictation({
   useEffect(() => {
     onActive?.(active);
   }, [active, onActive]);
+  useEffect(() => {
+    if (!auto && listening && speech.text) onInterim?.(speech.text);
+  }, [auto, listening, onInterim, speech.text]);
   return (
     <section
       aria-label={hi ? "आवाज़ से लिखें" : "Live dictation"}
@@ -76,7 +92,7 @@ export function LiveDictation({
             <SelectContent>
               {canDetect ? (
                 <SelectItem value="auto">
-                  {hi ? "अपने आप पहचानें" : "Detect automatically"}
+                  {hi ? "रिकॉर्ड करने के बाद भाषा पहचानें" : "Detect language after recording"}
                 </SelectItem>
               ) : null}
               {LANGUAGES.map(({ code, native }) => (
@@ -125,7 +141,7 @@ export function LiveDictation({
                 : auto
                   ? "Detecting language and transcribing…"
                   : "Finishing transcription…"
-              : auto && detected !== undefined
+              : detected !== undefined
                 ? detectedName
                   ? `${hi ? "पहचानी गई भाषा" : "Detected language"} · ${detectedName}`
                   : hi
@@ -142,7 +158,7 @@ export function LiveDictation({
             : "Auto detects the language after you stop. Choose a language for live text."}
         </p>
       ) : null}
-      {!auto && active && speech.text ? (
+      {!onInterim && !auto && active && speech.text ? (
         <p lang={liveLanguage} className="min-h-12 rounded-xl bg-surface px-3 py-2 wrap-anywhere">
           {speech.text}
         </p>

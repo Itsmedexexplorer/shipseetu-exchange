@@ -30,6 +30,7 @@ async function generate(
   generationConfig: Record<string, unknown>,
   systemInstruction?: string,
   modelOverride?: string,
+  timeoutMs = kind === "image" ? 60_000 : 35_000,
 ): Promise<OutputPart[]> {
   const key = getGeminiKey();
 
@@ -48,7 +49,7 @@ async function generate(
           ? { systemInstruction: { parts: [{ text: systemInstruction }] } }
           : {}),
       }),
-      signal: AbortSignal.timeout(kind === "image" ? 60_000 : 35_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     throw new GeminiError("AI could not be reached. Please try again.", 502);
@@ -71,25 +72,28 @@ export async function generateText(
   parts: InputPart[],
   responseJsonSchema: Record<string, unknown>,
   systemInstruction: string,
-  options?: { model?: string; rateLimitFallback?: string },
+  options?: { model?: string; rateLimitFallback?: string; timeoutMs?: number },
 ) {
   const config = { responseMimeType: "application/json", responseJsonSchema };
-  const output = await generate("text", parts, config, systemInstruction, options?.model).catch(
-    (error: unknown) => {
-      const fallback = options?.rateLimitFallback;
-      if (
-        fallback &&
-        fallback !==
-          (options.model ||
-            process.env["GEMINI_TEXT_MODEL"]?.trim() ||
-            modelConfig.text.fallback) &&
-        error instanceof GeminiError &&
-        error.status === 429
-      )
-        return generate("text", parts, config, systemInstruction, fallback);
-      throw error;
-    },
-  );
+  const output = await generate(
+    "text",
+    parts,
+    config,
+    systemInstruction,
+    options?.model,
+    options?.timeoutMs,
+  ).catch((error: unknown) => {
+    const fallback = options?.rateLimitFallback;
+    if (
+      fallback &&
+      fallback !==
+        (options.model || process.env["GEMINI_TEXT_MODEL"]?.trim() || modelConfig.text.fallback) &&
+      error instanceof GeminiError &&
+      error.status === 429
+    )
+      return generate("text", parts, config, systemInstruction, fallback, options?.timeoutMs);
+    throw error;
+  });
   const text = output
     .map((part) => part.text ?? "")
     .join("")

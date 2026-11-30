@@ -114,6 +114,14 @@ const listingSchema = z.object({
   craft: z.string(),
   price: z.string().default(""),
   quantity: z.string().default(""),
+  costs: z
+    .object({
+      material: z.string().default(""),
+      labour: z.string().default(""),
+      other: z.string().default(""),
+      days: z.string().default(""),
+    })
+    .default({ material: "", labour: "", other: "", days: "" }),
   reviewNote: z.string().default(""),
 });
 
@@ -167,6 +175,16 @@ export const analyzeProduct = createServerFn({ method: "POST" })
           craft: stringSchema,
           price: stringSchema,
           quantity: stringSchema,
+          costs: {
+            type: "object",
+            properties: {
+              material: stringSchema,
+              labour: stringSchema,
+              other: stringSchema,
+              days: stringSchema,
+            },
+            required: ["material", "labour", "other", "days"],
+          },
           reviewNote: stringSchema,
         },
         required: [
@@ -178,12 +196,18 @@ export const analyzeProduct = createServerFn({ method: "POST" })
           "craft",
           "price",
           "quantity",
+          "costs",
           "reviewNote",
         ],
       },
       listingInstruction,
+      {
+        model: process.env["GEMINI_LISTING_MODEL"]?.trim() || fastLanguageModel,
+        timeoutMs: 18_000,
+      },
     );
     const listing = listingSchema.parse(result);
+    const cost = (value: string) => (/^[0-9]{1,7}$/.test(value.trim()) ? value.trim() : "");
     return {
       title: listing.title.trim().slice(0, LIMITS.title),
       description: listing.description.trim().slice(0, LIMITS.description),
@@ -197,6 +221,12 @@ export const analyzeProduct = createServerFn({ method: "POST" })
       craft: listing.craft.trim().slice(0, LIMITS.craft),
       price: /^[1-9][0-9]{0,6}$/.test(listing.price.trim()) ? listing.price.trim() : "",
       quantity: /^[0-9]{1,5}$/.test(listing.quantity.trim()) ? listing.quantity.trim() : "",
+      costs: {
+        material: cost(listing.costs.material),
+        labour: cost(listing.costs.labour),
+        other: cost(listing.costs.other),
+        days: listing.costs.days.trim().slice(0, 40),
+      },
       reviewNote: listing.reviewNote.trim().slice(0, 240),
     };
   });
