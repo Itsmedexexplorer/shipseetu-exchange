@@ -6,7 +6,7 @@ import { MessageTranslation } from "@/components/shilp/MessageTranslation";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { InquiryVoiceReply } from "@/components/shilp/InquiryVoiceReply";
 import { ReadAloud, voiceButtonClass, voiceSummary } from "@/components/shilp/VoiceAssist";
-import { Empty } from "@/components/shilp/ui";
+import { Empty, WorkspaceHeading } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { rupees, useShilp, type Inquiry } from "@/lib/shilp-store";
 
@@ -61,11 +61,8 @@ function OrdersScreen() {
   };
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-ivory">
-      <header className="mx-4 mt-4 rounded-[1.45rem] bg-patina p-4 sm:mx-5">
-        <h1 className="text-[clamp(2rem,7vw,3rem)] font-bold text-forest">
-          {isBuyer ? t("orders.sentTitle") : t("orders.title")}
-        </h1>
+    <main id="workspace-content" tabIndex={-1} className="workspace-content">
+      <WorkspaceHeading title={isBuyer ? t("orders.sentTitle") : t("orders.title")}>
         <div className="mt-2 flex flex-wrap gap-3 text-sm font-semibold">
           <Link
             to="/orders"
@@ -102,9 +99,9 @@ function OrdersScreen() {
             ))}
           </div>
         )}
-      </header>
+      </WorkspaceHeading>
 
-      <div className="mt-5 space-y-3 px-5 pb-[calc(8rem+env(safe-area-inset-bottom))]">
+      <div className="workspace-body space-y-3">
         {list.length === 0 ? (
           <Empty
             title={isBuyer ? t("orders.sentEmptyTitle") : t("orders.emptyTitle")}
@@ -279,6 +276,6 @@ function OrdersScreen() {
       </div>
 
       <BottomNav />
-    </div>
+    </main>
   );
 }

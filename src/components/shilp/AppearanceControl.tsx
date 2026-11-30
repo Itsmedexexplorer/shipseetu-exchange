@@ -40,10 +40,7 @@ export function AppearanceControl({
             aria-label={label}
             title={label}
             disabled={!hydrated}
-            className={cn(
-              "press grid size-11 shrink-0 place-items-center rounded-full border border-current/25",
-              className,
-            )}
+            className={cn("press matte-icon", className)}
           >
             <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -77,7 +74,7 @@ export function AppearanceControl({
         value={preference}
         onValueChange={choose}
         disabled={!hydrated}
-        className="grid-cols-3 gap-1 rounded-[1.15rem] border border-forest/15 bg-surface/65 p-1"
+        className="grid-cols-3 gap-1 rounded-2xl border bg-card p-1"
       >
         {appearances.map((mode) => {
           const Icon = icons[mode];

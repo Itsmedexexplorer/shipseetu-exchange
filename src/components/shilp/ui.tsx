@@ -85,6 +85,31 @@ export function Title({
   );
 }
 
+export function WorkspaceHeading({
+  title,
+  description,
+  actions,
+  children,
+}: {
+  title: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="workspace-heading" data-workspace-heading>
+      <div className="workspace-heading__line">
+        <div className="min-w-0">
+          <h1 className="font-brand workspace-title">{title}</h1>
+          {description ? <p className="workspace-heading__description">{description}</p> : null}
+        </div>
+        {actions ? <div className="workspace-heading__actions">{actions}</div> : null}
+      </div>
+      {children}
+    </header>
+  );
+}
+
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "forest" | "ghost" | "outline";
   icon?: ReactNode;
@@ -103,6 +128,7 @@ export function Btn({ variant = "primary", icon, className, children, ...rest }:
       className={cn(
         "press inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-center text-base font-bold disabled:cursor-default disabled:opacity-55",
         variants[variant],
+        (variant === "primary" || variant === "forest") && "matte-press-primary",
         className,
       )}
     >
@@ -114,7 +140,7 @@ export function Btn({ variant = "primary", icon, className, children, ...rest }:
 
 export function BottomBar({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 mt-auto space-y-2 bg-gradient-to-t from-current/0 px-5 pt-4 pb-6 [background:linear-gradient(to_top,var(--tw-gradient-stops))]">
+    <div className="sticky bottom-0 mt-auto space-y-2 border-t bg-ivory px-5 pt-4 pb-6">
       {children}
     </div>
   );

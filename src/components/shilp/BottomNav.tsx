@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
   AudioLines,
   CircleUserRound,
@@ -7,6 +7,7 @@ import {
   MessagesSquare,
   PackageOpen,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 
@@ -26,27 +27,59 @@ const buyerItems = [
 ] as const;
 const guestItems = [explore, { to: "/auth", key: "market.signIn", Icon: LogIn }] as const;
 
+export function useWorkspaceNavigation() {
+  const { role, signedIn, guestPreview } = useShilp();
+  return signedIn || guestPreview ? (role === "artisan" ? artisanItems : buyerItems) : guestItems;
+}
+
 export function BottomNav() {
   const t = useT();
-  const { role, signedIn } = useShilp();
-  const items = signedIn ? (role === "artisan" ? artisanItems : buyerItems) : guestItems;
+  const items = useWorkspaceNavigation();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const dock = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    setHidden(false);
+    const pane = dock.current?.closest<HTMLElement>("[data-workspace-scroll]");
+    if (!pane) return;
+    let concealed = false;
+    let pivot = Math.max(0, pane.scrollTop);
+    const onScroll = () => {
+      const y = Math.max(0, pane.scrollTop);
+      if (y <= 16) {
+        pivot = y;
+        concealed = false;
+      } else if (concealed) {
+        pivot = Math.max(pivot, y);
+        if (pivot - y < 24) return;
+        pivot = y;
+        concealed = false;
+      } else {
+        pivot = Math.min(pivot, y);
+        if (y - pivot < 48) return;
+        pivot = y;
+        concealed = true;
+      }
+      setHidden(concealed);
+    };
+    pane.addEventListener("scroll", onScroll, { passive: true });
+    return () => pane.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))]"
+      ref={dock}
+      className="mobile-dock"
+      data-dock-hidden={hidden}
       aria-label={t("nav.main")}
       data-mobile-nav
     >
-      <div className="flex w-full max-w-[28rem] items-center justify-between gap-1 rounded-[1.45rem] border border-forest/15 bg-ivory/96 p-1.5 shadow-[0_8px_28px_-20px_rgba(24,55,44,.45)] backdrop-blur-lg">
+      <div className="mobile-dock__capsule">
         {items.map(({ to, key, Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className="press flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1rem] px-1 py-1 text-forest/78"
-            activeProps={{ className: "bg-patina text-forest" }}
-          >
+          <Link key={to} to={to} className="press mobile-dock__link">
             <Icon size={19} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-            <span className="max-w-full truncate text-xs font-semibold">{t(key)}</span>
+            <span>{t(key)}</span>
           </Link>
         ))}
       </div>

@@ -318,7 +318,7 @@ function CaptureScreen() {
                   <button
                     type="button"
                     disabled={preparing}
-                    className="press min-h-11 rounded-full bg-[#faf4ea] px-5 font-semibold text-neutral-900 disabled:opacity-45"
+                    className="press min-h-11 rounded-full bg-neutral-100 px-5 font-semibold text-neutral-900 disabled:opacity-45"
                     onClick={openCamera}
                   >
                     {camError ? t("capture.retryCamera") : t("capture.openCamera")}
@@ -343,7 +343,7 @@ function CaptureScreen() {
                 onClick={shoot}
                 className="press grid size-[4.5rem] place-items-center rounded-full border-2 border-white disabled:opacity-40"
               >
-                <span aria-hidden="true" className="size-[3.65rem] rounded-full bg-[#faf4ea]" />
+                <span aria-hidden="true" className="size-[3.65rem] rounded-full bg-neutral-100" />
               </button>
               {showVideo && cameras.length > 1 ? (
                 <button

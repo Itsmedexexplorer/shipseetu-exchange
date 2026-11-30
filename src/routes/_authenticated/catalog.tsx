@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, AudioLines, ImageOff, Search } from "lucide-react";
+import { AudioLines, ImageOff, Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { StockVoiceDialog } from "@/components/shilp/StockVoiceDialog";
-import { Empty } from "@/components/shilp/ui";
+import { Empty, WorkspaceHeading } from "@/components/shilp/ui";
 import { haptic } from "@/lib/haptics";
 import { useT } from "@/lib/i18n";
 import {
@@ -43,7 +43,7 @@ const stockDetail = {
 } as const;
 
 function CatalogScreen() {
-  const { myProducts: products, resetDraft, language } = useShilp();
+  const { myProducts: products, draft, resetDraft, language } = useShilp();
   const t = useT();
   const navigate = useNavigate();
   const catalogNavigate = Route.useNavigate();
@@ -71,69 +71,58 @@ function CatalogScreen() {
   const searchLabel = language === "hi" ? "सूची में खोजें" : "Search inventory";
 
   return (
-    <main
-      id="workspace-content"
-      tabIndex={-1}
-      className="relative flex min-h-full flex-1 flex-col bg-ivory px-4 pt-3 text-forest sm:px-6 desktop:px-0 desktop:pt-0"
-    >
-      <header className="market-header rounded-[1.4rem] bg-patina px-4 py-4 sm:px-6 desktop:px-8 desktop:py-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-brand text-[clamp(2rem,6vw,3.5rem)] leading-tight">{title}</h1>
-            <p className="text-sm font-medium text-forest/75">
-              {products.length}{" "}
-              {products.length === 1 ? t("catalog.product") : t("catalog.products")}
-            </p>
-          </div>
+    <main id="workspace-content" tabIndex={-1} className="workspace-content">
+      <WorkspaceHeading
+        title={title}
+        actions={
           <button
             type="button"
             onClick={addListing}
-            className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-4 text-sm font-bold text-ivory desktop:min-h-12 desktop:px-5 desktop:text-base"
+            className="press matte-control matte-press-primary bg-primary text-primary-foreground"
           >
             <AudioLines size={18} aria-hidden="true" /> {t("studio.newListing")}
           </button>
-        </div>
-        <label className="mt-4 flex w-full max-w-md items-center gap-2 rounded-full border border-forest/25 bg-surface px-3 focus-within:border-forest">
-          <Search size={18} aria-hidden="true" className="shrink-0" />
-          <input
-            type="search"
-            maxLength={120}
-            className="min-h-11 min-w-0 flex-1 rounded-full bg-transparent px-1 text-base focus-visible:outline-offset-0"
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-            value={q}
-            onChange={(event) => changeSearch({ q: event.target.value })}
-          />
-        </label>
+        }
+      >
+        <div className="inventory-toolbar">
+          <label className="matte-search">
+            <Search size={18} aria-hidden="true" className="shrink-0" />
+            <input
+              type="search"
+              maxLength={120}
+              className="min-h-11 min-w-0 flex-1 rounded-full bg-transparent px-1 text-base focus-visible:outline-offset-0"
+              aria-label={searchLabel}
+              placeholder={searchLabel}
+              value={q}
+              onChange={(event) => changeSearch({ q: event.target.value })}
+            />
+          </label>
 
-        <div className="inventory-filters mt-3">
-          {inventoryStatuses.map((item) => (
-            <button
-              key={item}
-              ref={status === item ? activeFilter : undefined}
-              type="button"
-              onClick={() => {
-                if (item === status) return;
-                haptic();
-                changeSearch({ status: item });
-              }}
-              aria-pressed={status === item}
-              className={`press inline-flex min-h-11 shrink-0 items-center rounded-full border border-transparent px-4 text-sm font-semibold whitespace-nowrap ${
-                status === item
-                  ? "bg-forest text-ivory"
-                  : "border border-forest/20 bg-ivory text-forest"
-              }`}
-            >
-              {t(filterKey[item])}
-            </button>
-          ))}
+          <div className="inventory-filters">
+            {inventoryStatuses.map((item) => (
+              <button
+                key={item}
+                ref={status === item ? activeFilter : undefined}
+                type="button"
+                onClick={() => {
+                  if (item === status) return;
+                  haptic();
+                  changeSearch({ status: item });
+                }}
+                aria-pressed={status === item}
+                className="press matte-control workspace-tab shrink-0 whitespace-nowrap"
+              >
+                {t(filterKey[item])}
+              </button>
+            ))}
+          </div>
         </div>
-      </header>
+      </WorkspaceHeading>
 
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <div className="mt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] desktop:pb-8">
+      <div className="workspace-body">
         {list.length === 0 ? (
           <Empty
             title={t(products.length ? "catalog.noMatches" : "catalog.emptyTitle")}
@@ -142,17 +131,14 @@ function CatalogScreen() {
         ) : (
           <ul role="list" className="inventory-list">
             {list.map((product) => (
-              <li
-                key={product.id}
-                className="inventory-row rounded-2xl border border-forest/15 bg-surface/60 p-3 desktop:px-4"
-              >
+              <li key={product.id} className="inventory-row">
                 <Link
                   to="/product/$id"
                   params={{ id: product.id }}
                   search={{ from: "catalog", filters }}
-                  className="press flex min-w-0 items-center gap-3 rounded-xl desktop:gap-4"
+                  className="inventory-identity"
                 >
-                  <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-sand desktop:size-20">
+                  <span className="inventory-thumbnail">
                     {product.image ? (
                       <img
                         src={product.image}
@@ -164,7 +150,7 @@ function CatalogScreen() {
                       <ImageOff size={20} strokeWidth={1.5} aria-hidden="true" />
                     )}
                   </span>
-                  <span className="min-w-0 flex-1">
+                  <span className="inventory-name">
                     <span className="block text-base leading-tight font-bold [overflow-wrap:anywhere] desktop:text-lg">
                       {product.title}
                     </span>
@@ -172,21 +158,16 @@ function CatalogScreen() {
                       {rupees(product.price)}
                     </span>
                   </span>
-                  <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-forest/75" />
-                </Link>
-                <div className="inventory-stock">
-                  <div className="min-w-0 leading-tight">
-                    <p
-                      className={`font-bold ${product.status === "soldout" ? "text-terracotta-deep" : "text-forest"}`}
-                    >
-                      {t(filterKey[product.status])}
-                    </p>
-                    <p className="mt-1 text-xs text-forest/75">
+                  <span className="inventory-state">
+                    <span className="inventory-status">{t(filterKey[product.status])}</span>
+                    <span className="inventory-stock-note">
                       {product.status === "published" && product.stockCount != null
                         ? `${language === "hi" ? "स्टॉक में" : "In stock"}: ${product.stockCount}`
                         : t(stockDetail[product.status])}
-                    </p>
-                  </div>
+                    </span>
+                  </span>
+                </Link>
+                <div className="inventory-action">
                   {product.status !== "draft" ? (
                     <StockVoiceDialog
                       product={product}
@@ -197,6 +178,10 @@ function CatalogScreen() {
                         setAnnouncement(`${product.title}: ${t(filterKey[nextStatus])}`);
                       }}
                     />
+                  ) : draft.listingId === product.id ? (
+                    <Link to="/edit" className="press matte-control inventory-action__button">
+                      {t("edit.heading")}
+                    </Link>
                   ) : null}
                 </div>
               </li>

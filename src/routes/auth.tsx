@@ -407,7 +407,7 @@ function AuthScreen() {
               {guestPreviewEnabled ? (
                 <button
                   type="button"
-                  className="press shilp-auth__main"
+                  className="press matte-press-primary shilp-auth__main"
                   disabled={!hydrated || busy}
                   aria-busy={busy}
                   onClick={continueAsGuest}
@@ -427,7 +427,7 @@ function AuthScreen() {
               <p className="shilp-auth__intro">{t.checkEmailHelp}</p>
               <button
                 type="button"
-                className="press shilp-auth__main"
+                className="press matte-press-primary shilp-auth__main"
                 onClick={() => {
                   setSent(false);
                   setCreating(false);
@@ -518,7 +518,7 @@ function AuthScreen() {
                 ) : null}
                 <button
                   type="submit"
-                  className="press shilp-auth__main"
+                  className="press matte-press-primary shilp-auth__main"
                   disabled={!hydrated || !authAvailable || busy || !emailValid || !passwordValid}
                   aria-busy={busy}
                 >

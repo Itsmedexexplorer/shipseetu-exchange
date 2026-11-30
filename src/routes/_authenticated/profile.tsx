@@ -14,6 +14,7 @@ import { AvatarPicker } from "@/components/shilp/AvatarPicker";
 import { AppearanceControl } from "@/components/shilp/AppearanceControl";
 import { ArtisanStory } from "@/components/shilp/ArtisanStory";
 import { BottomNav } from "@/components/shilp/BottomNav";
+import { WorkspaceHeading } from "@/components/shilp/ui";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 
@@ -50,59 +51,64 @@ function ProfileScreen() {
     .join(" · ");
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-forest sm:px-6 desktop:pt-0 desktop:pb-8">
-      <h1 className="text-[clamp(2.15rem,7vw,3.2rem)] leading-none font-bold">
-        {t("profile.title")}
-      </h1>
-
-      <div className="mt-5 rounded-[1.45rem] bg-patina p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="break-words text-xl font-bold">{profile.name || t("profile.noName")}</p>
-            <p className="mt-0.5 text-sm text-forest/78">{subtitle}</p>
+    <main className="workspace-content" id="workspace-content" tabIndex={-1}>
+      <WorkspaceHeading title={t("profile.title")} />
+      <div className="workspace-body workspace-profile">
+        <section className="min-w-0">
+          <div className="matte-card rounded-2xl p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="break-words text-xl font-bold">
+                  {profile.name || t("profile.noName")}
+                </p>
+                <p className="mt-0.5 text-sm text-forest/78">{subtitle}</p>
+              </div>
+              <Link
+                to="/setup"
+                search={{ from: "profile" }}
+                aria-label={t("profile.edit")}
+                title={t("profile.edit")}
+                className="press matte-icon"
+              >
+                <PencilLine size={18} strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-4">
+              <AvatarPicker
+                value={profile.avatar}
+                name={profile.name}
+                onChange={(avatar) => setProfile({ avatar })}
+                label={t("profile.changePhoto")}
+                removeLabel={t("profile.removePhoto")}
+                size="sm"
+              />
+            </div>
           </div>
-          <Link
-            to="/setup"
-            search={{ from: "profile" }}
-            aria-label={t("profile.edit")}
-            title={t("profile.edit")}
-            className="press grid size-11 shrink-0 place-items-center rounded-full border border-forest/25 bg-ivory"
+
+          {!isBuyer ? <ArtisanStory /> : null}
+        </section>
+
+        <section className="matte-card min-w-0 rounded-2xl p-4">
+          <AppearanceControl />
+          <nav
+            aria-label={t("profile.title")}
+            className="mt-5 divide-y divide-forest/13 border-y border-forest/13"
           >
-            <PencilLine size={18} strokeWidth={1.75} aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="mt-4">
-          <AvatarPicker
-            value={profile.avatar}
-            name={profile.name}
-            onChange={(avatar) => setProfile({ avatar })}
-            label={t("profile.changePhoto")}
-            removeLabel={t("profile.removePhoto")}
-            size="sm"
-          />
-        </div>
+            {rows.map(({ to, key, Icon }) => (
+              <Link
+                key={key}
+                to={to}
+                search={to === "/language" ? { from: "profile" } : {}}
+                className={`press flex min-h-13 items-center gap-3 px-2 py-2.5 font-semibold ${to === "/logout" ? "text-terracotta-deep" : ""}`}
+              >
+                <Icon size={19} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+                <span className="min-w-0 flex-1">{t(key)}</span>
+                <ChevronRight size={17} aria-hidden="true" />
+              </Link>
+            ))}
+          </nav>
+        </section>
       </div>
-
-      <AppearanceControl className="mt-5" />
-      {!isBuyer ? <ArtisanStory /> : null}
-
-      <nav
-        aria-label={t("profile.title")}
-        className="mt-5 divide-y divide-forest/13 border-y border-forest/13"
-      >
-        {rows.map(({ to, key, Icon }) => (
-          <Link
-            key={key}
-            to={to}
-            search={to === "/language" ? { from: "profile" } : {}}
-            className={`press flex min-h-13 items-center gap-3 px-2 py-2.5 font-semibold ${to === "/logout" ? "text-terracotta-deep" : ""}`}
-          >
-            <Icon size={19} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
-            <span className="min-w-0 flex-1">{t(key)}</span>
-            <ChevronRight size={17} aria-hidden="true" />
-          </Link>
-        ))}
-      </nav>
       <BottomNav />
     </main>
   );
