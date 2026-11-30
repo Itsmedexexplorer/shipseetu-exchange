@@ -1,7 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { useWorkspaceNavigation } from "@/components/shilp/BottomNav";
+import { OrderBadge, useWorkspaceNavigation } from "@/components/shilp/BottomNav";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -139,6 +139,11 @@ function WorkspaceNav({
           {items.map(({ to, key }) => (
             <Link key={to} to={to} className="press workspace-tab">
               {t(key)}
+              {to === "/orders" ? (
+                <span className="ml-1.5">
+                  <OrderBadge />
+                </span>
+              ) : null}
             </Link>
           ))}
         </nav>
@@ -155,6 +160,7 @@ function WorkspaceNav({
                   <DropdownMenuItem key={to} asChild className="min-h-11">
                     <Link to={to}>
                       <Icon size={17} aria-hidden="true" /> {t(key)}
+                      {to === "/orders" ? <OrderBadge /> : null}
                     </Link>
                   </DropdownMenuItem>
                 ))}

@@ -32,6 +32,21 @@ export function useWorkspaceNavigation() {
   return signedIn || guestPreview ? (role === "artisan" ? artisanItems : buyerItems) : guestItems;
 }
 
+export function OrderBadge() {
+  const t = useT();
+  const { unreadOrders } = useShilp();
+  const count = Object.keys(unreadOrders).length;
+  if (!count) return null;
+  return (
+    <span className="inline-grid min-w-5 place-items-center rounded-full bg-sky-700 px-1 text-xs font-bold text-white dark:bg-sky-300 dark:text-sky-950">
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only">
+        {count} {t("orders.updates")}
+      </span>
+    </span>
+  );
+}
+
 export function BottomNav() {
   const t = useT();
   const items = useWorkspaceNavigation();
@@ -77,9 +92,14 @@ export function BottomNav() {
     >
       <div className="mobile-dock__capsule">
         {items.map(({ to, key, Icon }) => (
-          <Link key={to} to={to} className="press mobile-dock__link">
+          <Link key={to} to={to} className="press mobile-dock__link relative">
             <Icon size={19} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>{t(key)}</span>
+            {to === "/orders" ? (
+              <span className="absolute right-1 top-0">
+                <OrderBadge />
+              </span>
+            ) : null}
           </Link>
         ))}
       </div>

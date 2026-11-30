@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { LIMITS } from "./validate";
 import { photoIdPattern } from "./listing-photos";
 import { takeAiSlot, takeRequestSlot } from "./exchange-usage.server";
-import { generateText, getGeminiKey } from "./gemini.server";
+import { fastLanguageModel, generateText, getGeminiKey } from "./gemini.server";
 import { listingPhotoInputs } from "./listing-photos.server";
 import {
   speechLanguages,
@@ -93,6 +93,7 @@ export const transcribeAudio = createServerFn({ method: "POST" })
           ? ` In fields, extract the following data from the transcript. ${commandInstructions[data.mode]} Represent explicit whole numbers using ASCII digits, including spoken numbers in any language. Leave uncertain, contradictory, or unspecified fields blank. Do not invent values.`
           : ""
       }`,
+      { rateLimitFallback: fastLanguageModel },
     );
     const { text, detectedLanguage, fields } = voiceRecordingSchema.parse(result);
     const transcript = text.trim().slice(0, 2000);

@@ -130,12 +130,21 @@ export function voiceSummary(
     .join(". ");
 }
 
-export function ReadAloud({ text, label }: { text: string; label: string }) {
-  const { language } = useShilp();
+export function ReadAloud({
+  text,
+  label,
+  locale: languageOverride,
+}: {
+  text: string;
+  label: string;
+  locale?: LangCode;
+}) {
+  const { language: appLanguage } = useShilp();
+  const language = languageOverride ?? appLanguage;
   const active = useRef<SpeechSynthesisUtterance | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
-  const hindi = language === "hi";
+  const hindi = appLanguage === "hi";
 
   useEffect(
     () => () => {

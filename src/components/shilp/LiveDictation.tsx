@@ -152,6 +152,20 @@ export function LiveDictation({
           {failure}
         </p>
       ) : null}
+      {!auto && failure && canDetect && !active ? (
+        <button
+          type="button"
+          disabled={disabled}
+          className="press min-h-11 text-sm font-semibold underline underline-offset-4"
+          onClick={() => {
+            setSelected("auto");
+            setDetected(undefined);
+            void note.start();
+          }}
+        >
+          {hi ? "रिकॉर्ड करके लिखें" : "Record and transcribe"}
+        </button>
+      ) : null}
       {auto && failure && note.canRetry && !active ? (
         <button
           type="button"

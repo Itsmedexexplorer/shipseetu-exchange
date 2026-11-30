@@ -21,6 +21,7 @@ import { useT } from "@/lib/i18n";
 import { validateListingSearch } from "@/lib/listing-search";
 import { prettyUrl, productUrl } from "@/lib/share";
 import { CraftQr } from "@/components/shilp/CraftQr";
+import { ContentTranslation } from "@/components/shilp/MessageTranslation";
 import { rupees, useShilp } from "@/lib/shilp-store";
 import { useStockStatus } from "@/lib/use-stock-status";
 
@@ -266,6 +267,13 @@ function BuyerView() {
                 </div>
               ))}
             </dl>
+
+            <ContentTranslation
+              listing
+              texts={[product.title, product.description, product.material, product.craft].filter(
+                (value) => value?.trim(),
+              )}
+            />
 
             <div className="flex items-center gap-3 rounded-2xl bg-patina p-3">
               {seller?.avatar ? (
