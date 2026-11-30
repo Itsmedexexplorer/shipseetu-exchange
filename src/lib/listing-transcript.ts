@@ -1,3 +1,4 @@
+import { normalizeNumbers } from "./listing-spoken-numbers";
 import { cleanText, isListingPrice, LIMITS } from "./validate";
 
 const currencies = "rupees?|rs\\.?|inr|रुपये|रुपए|रुपयांना|ರೂಪಾಯಿ(?:ಗಳು)?|ரூபாய்|రూపాయ(?:ి|లు)";
@@ -16,128 +17,8 @@ const units = "pieces?|items?|units?|नग|पीस|ವಸ್ತುಗಳು|�
 const available = "in stock|available(?: for sale)?|उपलब्ध|ಲಭ್ಯ|உள்ளன|అందుబాటులో";
 const number = "(?<![0-9.,+−–—-])([0-9]+)(?![0-9]|[.,][0-9]|\\s*(?:[-–—/]|to\\s+[0-9]))";
 const separator = "\\s*(?:[:=]|is\\b)?\\s*";
-
-const englishDigits = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-  "ten",
-  "eleven",
-  "twelve",
-  "thirteen",
-  "fourteen",
-  "fifteen",
-  "sixteen",
-  "seventeen",
-  "eighteen",
-  "nineteen",
-];
-const tens = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-const groups: Record<string, number> = { thousand: 1000, lakh: 100_000 };
-const components = [...englishDigits, ...tens, "hundred", ...Object.keys(groups)].join("|");
-const englishAmount = new RegExp(
-  `\\b(?:${components})(?:[ -]+(?:and +)?(?:${components}))*\\b`,
-  "giu",
-);
-const tamilAmounts: Record<string, number> = {
-  பூஜ்ஜியம்: 0,
-  ஒன்று: 1,
-  ஒரு: 1,
-  இரண்டு: 2,
-  மூன்று: 3,
-  நான்கு: 4,
-  ஐந்து: 5,
-  ஆறு: 6,
-  ஏழு: 7,
-  எட்டு: 8,
-  ஒன்பது: 9,
-  பத்து: 10,
-  பதினொன்று: 11,
-  பன்னிரண்டு: 12,
-  பதினைந்து: 15,
-  இருபது: 20,
-  இருபத்து: 20,
-  முப்பது: 30,
-  முப்பத்து: 30,
-  நாற்பது: 40,
-  ஐம்பது: 50,
-  அறுபது: 60,
-  எழுபது: 70,
-  எண்பது: 80,
-  தொண்ணூறு: 90,
-  நூறு: 100,
-  நூற்று: 100,
-  இருநூறு: 200,
-  இருநூற்று: 200,
-  முந்நூறு: 300,
-  முந்நூற்று: 300,
-  நானூறு: 400,
-  நானூற்று: 400,
-  ஐந்நூறு: 500,
-  ஐந்நூற்று: 500,
-  அறுநூறு: 600,
-  அறுநூற்று: 600,
-  எழுநூறு: 700,
-  எழுநூற்று: 700,
-  எண்ணூறு: 800,
-  எண்ணூற்று: 800,
-  தொள்ளாயிரம்: 900,
-  தொள்ளாயிரத்து: 900,
-  ஆயிரம்: 1000,
-  ஆயிரத்து: 1000,
-  இரண்டாயிரம்: 2000,
-  மூவாயிரம்: 3000,
-};
-const tamilTokens = Object.keys(tamilAmounts).join("|");
-const tamilAmount = new RegExp(
-  `(?<![\\p{L}\\p{M}])(?:${tamilTokens})(?:[ \\t]+(?:${tamilTokens}))*(?![\\p{L}\\p{M}])`,
-  "gu",
-);
-
-function normalizeNumbers(text: string) {
-  return text
-    .replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x966))
-    .replace(/[௦-௯]/g, (digit) => String(digit.charCodeAt(0) - 0xbe6))
-    .replace(/[౦-౯]/g, (digit) => String(digit.charCodeAt(0) - 0xc66))
-    .replace(/[೦-೯]/g, (digit) => String(digit.charCodeAt(0) - 0xce6))
-    .replace(/\b(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3})\b/g, (group) =>
-      group.replaceAll(",", ""),
-    )
-    .replace(tamilAmount, (phrase) => {
-      let total = 0;
-      let group = 0;
-      for (const word of phrase.split(/\s+/)) {
-        if (word === "ஆயிரம்" || word === "ஆயிரத்து") {
-          total += (group || 1) * 1000;
-          group = 0;
-        } else group += tamilAmounts[word] ?? 0;
-      }
-      return String(total + group);
-    })
-    .replace(englishAmount, (phrase) => {
-      let total = 0;
-      let group = 0;
-      for (const word of phrase.toLowerCase().split(/[ -]+/)) {
-        const digit = englishDigits.indexOf(word);
-        const ten = tens.indexOf(word);
-        if (digit >= 0) group += digit;
-        else if (ten >= 0) group += (ten + 2) * 10;
-        else if (word === "hundred") group = (group || 1) * 100;
-        else if (groups[word]) {
-          total += (group || 1) * groups[word];
-          group = 0;
-        }
-      }
-      return String(total + group);
-    });
-}
+const amountEnd = `(?=\\s*(?:[।.!?,;]|$|${currencies}|${stockWords}|${materialCost}|${labourCost}|${otherCost}))`;
+const quantityEnd = `(?=\\s*(?:[।.!?,;]|$|${units}|${available}|${priceWords}|${materialCost}))`;
 
 function uniqueAmount(text: string, patterns: string[], maxDigits: number) {
   const amounts = new Set<number>();
@@ -150,7 +31,11 @@ function uniqueAmount(text: string, patterns: string[], maxDigits: number) {
 }
 
 const costAmount = (text: string, label: string) => {
-  const amount = uniqueAmount(text, [`(?:${label})${separator}(?:₹\\s*)?${number}`], LIMITS.price);
+  const amount = uniqueAmount(
+    text,
+    [`(?:${label})${separator}(?:₹\\s*)?${number}${amountEnd}`],
+    LIMITS.price,
+  );
   return amount === null ? "" : String(amount);
 };
 
@@ -177,7 +62,7 @@ export function listingFromTranscript(transcript: string) {
     .replace(/[.!?।]+$/, "");
   const material = spoken
     .match(
-      /(?:\bmade (?:of|from|with)|\bmaterial\s*(?:is\b|[:=])|सामग्री\s*[:=]|ವಸ್ತು\s*[:=]|மூலப்பொருள்\s*[:=]|పదార్థం\s*[:=])\s*([^\n;,.!?।]+)/iu,
+      /(?:\bmade (?:of|from|with)|\bmaterial\s*(?:is\b|[:=])|(?:सामग्री|साहित्य|ವಸ್ತು|மூலப்பொருள்|పదార్థం)\s*[:=])\s*([^\n;,.!?।]+)/iu,
     )?.[1]
     ?.split(/\s+(?:priced at|for ₹|with [0-9]+ in stock)\b/iu, 1)[0]
     ?.split(privateCostsPattern, 1)[0];
@@ -196,7 +81,7 @@ export function listingFromTranscript(transcript: string) {
     .join("\n");
   const statedPrice = uniqueAmount(
     retailPhrases,
-    [`(?:${priceWords})${separator}(?:₹\\s*|(?:${currencies})\\s*)?${number}`],
+    [`(?:${priceWords})${separator}(?:₹\\s*|(?:${currencies})\\s*)?${number}${amountEnd}`],
     LIMITS.price,
   );
   const price = new RegExp(priceWords, "iu").test(retailPhrases)
@@ -212,19 +97,24 @@ export function listingFromTranscript(transcript: string) {
   const stockCount = uniqueAmount(
     numeric,
     [
-      `(?:${stockWords})${separator}${number}`,
+      `(?:${stockWords})${separator}${number}${quantityEnd}`,
       `${number}\\s*(?:(?:${units})\\s+)?(?:${available})`,
       `\\b(?:i|we) have\\s+${number}\\s*(?:${units})`,
     ],
     LIMITS.quantity,
   );
   const makingTime =
-    "(?:production time|making time|time to make|takes?|बनाने में|तयार करायला|ತಯಾರಿಸಲು|தயாரிக்க|செய்ய|తయారు చేయడానికి)";
+    "(?:production time|making time|time to make|takes?|बनाने में|बनने में|तयार करायला|बनवायला|ತಯಾರಿಸಲು|ಮಾಡಲು|தயாரிக்க|செய்ய|తయారు చేయడానికి|చేయడానికి)";
   const timeUnit =
-    "(days?|hours?|weeks?|दिन|दिवस|ದಿನಗಳು?|ಗಂಟೆಗಳು?|நாள்|நாட்கள்|மணி நேரம்|రోజులు|గంటలు)";
+    "(days?|hours?|weeks?|दिन|घंटे|दिवस|तास|ದಿನ(?:ಗಳು)?|ಗಂಟೆ(?:ಗಳು)?|நாள்|நாட்கள்|மணி நேரம்|రోజులు|రోజు|గంటలు)";
   const times = new Set<string>();
   for (const part of numeric.split(/[\n;।]|(?<=[.!?])\s+|,(?![0-9])/u)) {
-    if (/\b(?:ship|shipping|deliver|delivery|dispatch)\b|விநியோகம்|அனுப்ப/iu.test(part)) continue;
+    if (
+      /\b(?:ship|shipping|deliver|delivery|dispatch)\b|डिलीवरी|वितरण|पाठव|ವಿತರಣೆ|கொண்டு சேர்க்க|விநியோகம்|அனுப்ப|డెలివరీ|పంప/iu.test(
+        part,
+      )
+    )
+      continue;
     const time = part.match(new RegExp(`${makingTime}${separator}${number}\\s*${timeUnit}`, "iu"));
     if (time?.[1] && time[2]) times.add(`${time[1]} ${time[2]}`);
   }

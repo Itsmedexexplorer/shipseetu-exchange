@@ -59,3 +59,49 @@ test("leaves prices and stock unspecified when a transcript gives a range, a tot
     stockCount: null,
   });
 });
+
+const regionalDrafts = [
+  {
+    language: "Hindi",
+    transcript:
+      "मिट्टी का घड़ा। सामग्री: मिट्टी। कीमत आठ सौ पचास रुपये। स्टॉक बारह। सामग्री की लागत दो सौ रुपये। मज़दूरी सौ रुपये। पैकिंग खर्च पचास रुपये। बनाने में तीन दिन लगते हैं।",
+    material: "मिट्टी",
+    days: "3 दिन",
+  },
+  {
+    language: "Marathi",
+    transcript:
+      "मातीचा घडा. साहित्य: माती. किंमत आठशे पन्नास रुपये. साठा बारा. साहित्य खर्च दोनशे रुपये. मजुरी शंभर रुपये. पॅकिंग खर्च पन्नास रुपये. तयार करायला तीन दिवस लागतात.",
+    material: "माती",
+    days: "3 दिवस",
+  },
+  {
+    language: "Kannada",
+    transcript:
+      "ಮಣ್ಣಿನ ಮಡಕೆ. ವಸ್ತು: ಮಣ್ಣು. ಬೆಲೆ ಎಂಟುನೂರ ಐವತ್ತು ರೂಪಾಯಿ. ದಾಸ್ತಾನು ಹನ್ನೆರಡು. ವಸ್ತು ವೆಚ್ಚ ಇನ್ನೂರು ರೂಪಾಯಿ. ಕಾರ್ಮಿಕ ವೆಚ್ಚ ನೂರು ರೂಪಾಯಿ. ಪ್ಯಾಕಿಂಗ್ ವೆಚ್ಚ ಐವತ್ತು ರೂಪಾಯಿ. ತಯಾರಿಸಲು ಮೂರು ದಿನಗಳು ಬೇಕು.",
+    material: "ಮಣ್ಣು",
+    days: "3 ದಿನಗಳು",
+  },
+  {
+    language: "Telugu",
+    transcript:
+      "మట్టి కుండ. పదార్థం: మట్టి. ధర ఎనిమిది వందల యాభై రూపాయలు. స్టాక్ పన్నెండు. పదార్థ ఖర్చు రెండు వందలు. కూలి వంద రూపాయలు. ప్యాకింగ్ ఖర్చు యాభై రూపాయలు. తయారు చేయడానికి మూడు రోజులు పడుతుంది.",
+    material: "మట్టి",
+    days: "3 రోజులు",
+  },
+] as const;
+
+for (const { language, transcript, material, days } of regionalDrafts) {
+  test(`extracts the draft fields from spoken ${language} amounts`, () => {
+    expect(listingFromTranscript(transcript)).toMatchObject({
+      material,
+      price: "850",
+      stockCount: 12,
+      costs: { material: "200", labour: "100", other: "50", days },
+    });
+  });
+}
+
+test("does not save a partially recognized regional amount", () => {
+  expect(listingFromTranscript("मिट्टी का घड़ा। कीमत आठ सौ छत्तीस रुपये।").price).toBe("");
+});
