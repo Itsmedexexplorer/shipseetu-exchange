@@ -138,16 +138,19 @@
   --color-forest: oklch(0.935 0 0);
   --color-forest-deep: oklch(0.88 0 0);
   --color-forest-soft: oklch(0.72 0 0);
-  --color-terracotta: oklch(0.77 0.11 51);
-  --color-terracotta-deep: oklch(0.81 0.101 52);
-  --color-ivory: oklch(0.186 0 0);
+  --color-terracotta: oklch(0.82 0 0);
+  --color-terracotta-deep: oklch(0.87 0 0);
+  --color-ivory: oklch(0.155 0 0);
   --color-sand: oklch(0.315 0 0);
   --color-patina: oklch(0.265 0 0);
   --color-charcoal: oklch(0.95 0 0);
   --color-sage: oklch(0.76 0 0);
   --color-surface: oklch(0.235 0 0);
-  --color-on-clay: oklch(0.219 0.037 42);
-  --color-splash: oklch(0.16 0 0);
+  --color-on-clay: oklch(0.18 0 0);
+  --color-saffron: oklch(0.79 0 0);
+  --color-on-saffron: oklch(0.18 0 0);
+  --color-splash: oklch(0.13 0 0);
+  --color-splash-ink: oklch(0.95 0 0);
 
   --background: var(--color-ivory);
   --foreground: var(--color-charcoal);
