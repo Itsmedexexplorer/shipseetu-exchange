@@ -4,8 +4,9 @@ import { useShilp, type LangCode } from "@/lib/shilp-store";
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  "photoStudio.beta": "AI beta",
-  "photoStudio.betaInfo": "Photo cleanup is in testing. It removes the background on your device and lets you choose a studio backdrop or brighten the photo. More editing tools are on the way.",
+  "photoStudio.beta": "AI studio",
+  "photoStudio.betaInfo":
+    "For signed-in sellers, AI creates a studio-quality version while using the original product as its reference. Review the cleaned photo against the original before listing. Guest preview runs on your device and does not use the server AI.",
   "photoStudio.frame": "Frame",
   "photoStudio.frameWhite": "Studio white",
   "photoStudio.frameGray": "Soft gray",
@@ -441,7 +442,8 @@ const en: Dict = {
 
 const hi: Dict = {
   "photoStudio.beta": "AI बीटा",
-  "photoStudio.betaInfo": "फ़ोटो सुधार अभी परीक्षण में है। यह आपके डिवाइस पर बैकग्राउंड हटाता है। आप नया बैकग्राउंड चुन सकते हैं या फ़ोटो की चमक बढ़ा सकते हैं। और टूल जल्द आएँगे।",
+  "photoStudio.betaInfo":
+    "फ़ोटो सुधार अभी परीक्षण में है। यह आपके डिवाइस पर बैकग्राउंड हटाता है। आप नया बैकग्राउंड चुन सकते हैं या फ़ोटो की चमक बढ़ा सकते हैं। और टूल जल्द आएँगे।",
   "photoStudio.frame": "फ़्रेम",
   "photoStudio.frameWhite": "स्टूडियो सफ़ेद",
   "photoStudio.frameGray": "हल्का स्लेटी",
@@ -810,7 +812,8 @@ const hi: Dict = {
 
 const kn: Dict = {
   "photoStudio.beta": "AI ಬೀಟಾ",
-  "photoStudio.betaInfo": "ಫೋಟೋ ಸುಧಾರಣೆ ಪರೀಕ್ಷೆಯಲ್ಲಿದೆ. ಇದು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಹಿನ್ನೆಲೆಯನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಹೊಸ ಹಿನ್ನೆಲೆ ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ ಫೋಟೋವನ್ನು ಬೆಳಗಿಸಿ. ಇನ್ನಷ್ಟು ಪರಿಕರಗಳು ಬರಲಿವೆ.",
+  "photoStudio.betaInfo":
+    "ಫೋಟೋ ಸುಧಾರಣೆ ಪರೀಕ್ಷೆಯಲ್ಲಿದೆ. ಇದು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಹಿನ್ನೆಲೆಯನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಹೊಸ ಹಿನ್ನೆಲೆ ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ ಫೋಟೋವನ್ನು ಬೆಳಗಿಸಿ. ಇನ್ನಷ್ಟು ಪರಿಕರಗಳು ಬರಲಿವೆ.",
   "photoStudio.frame": "ಫ್ರೇಮ್",
   "photoStudio.frameWhite": "ಸ್ಟುಡಿಯೋ ಬಿಳಿ",
   "photoStudio.frameGray": "ತಿಳಿ ಬೂದು",
@@ -1134,7 +1137,8 @@ const kn: Dict = {
 
 const ta: Dict = {
   "photoStudio.beta": "AI பீட்டா",
-  "photoStudio.betaInfo": "படச் சீரமைப்பு சோதனையில் உள்ளது. இது உங்கள் சாதனத்திலேயே பின்னணியை நீக்கும். புதிய பின்னணியைத் தேர்ந்தெடுக்கலாம் அல்லது படத்தின் ஒளியை அதிகரிக்கலாம். மேலும் கருவிகள் வரவுள்ளன.",
+  "photoStudio.betaInfo":
+    "படச் சீரமைப்பு சோதனையில் உள்ளது. இது உங்கள் சாதனத்திலேயே பின்னணியை நீக்கும். புதிய பின்னணியைத் தேர்ந்தெடுக்கலாம் அல்லது படத்தின் ஒளியை அதிகரிக்கலாம். மேலும் கருவிகள் வரவுள்ளன.",
   "photoStudio.frame": "சட்டகம்",
   "photoStudio.frameWhite": "ஸ்டுடியோ வெள்ளை",
   "photoStudio.frameGray": "மென் சாம்பல்",
@@ -1425,7 +1429,8 @@ const ta: Dict = {
 
 const te: Dict = {
   "photoStudio.beta": "AI బీటా",
-  "photoStudio.betaInfo": "ఫోటో మెరుగుదల పరీక్షలో ఉంది. ఇది మీ పరికరంలోనే నేపథ్యాన్ని తొలగిస్తుంది. కొత్త నేపథ్యాన్ని ఎంచుకోవచ్చు లేదా ఫోటో వెలుతురును పెంచవచ్చు. మరిన్ని సాధనాలు త్వరలో వస్తాయి.",
+  "photoStudio.betaInfo":
+    "ఫోటో మెరుగుదల పరీక్షలో ఉంది. ఇది మీ పరికరంలోనే నేపథ్యాన్ని తొలగిస్తుంది. కొత్త నేపథ్యాన్ని ఎంచుకోవచ్చు లేదా ఫోటో వెలుతురును పెంచవచ్చు. మరిన్ని సాధనాలు త్వరలో వస్తాయి.",
   "photoStudio.frame": "ఫ్రేమ్",
   "photoStudio.frameWhite": "స్టూడియో తెలుపు",
   "photoStudio.frameGray": "లేత బూడిద",
@@ -1715,7 +1720,8 @@ const te: Dict = {
 
 const mr: Dict = {
   "photoStudio.beta": "AI बीटा",
-  "photoStudio.betaInfo": "फोटो सुधारणा सध्या चाचणीत आहे. हे तुमच्या डिव्हाइसवरच पार्श्वभूमी काढते. नवीन पार्श्वभूमी निवडा किंवा फोटो उजळ करा. आणखी साधने लवकरच येतील.",
+  "photoStudio.betaInfo":
+    "फोटो सुधारणा सध्या चाचणीत आहे. हे तुमच्या डिव्हाइसवरच पार्श्वभूमी काढते. नवीन पार्श्वभूमी निवडा किंवा फोटो उजळ करा. आणखी साधने लवकरच येतील.",
   "photoStudio.frame": "फ्रेम",
   "photoStudio.frameWhite": "स्टुडिओ पांढरा",
   "photoStudio.frameGray": "फिकट करडा",
