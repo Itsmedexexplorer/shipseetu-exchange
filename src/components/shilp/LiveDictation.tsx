@@ -1,3 +1,10 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { AudioLines, Square } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LANGUAGES, useShilp, type LangCode } from "@/lib/shilp-store";
@@ -50,27 +57,36 @@ export function LiveDictation({
       className="space-y-3 rounded-2xl border border-forest/15 bg-patina/65 p-4 text-forest"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <label className="min-w-0 flex-1 text-sm font-semibold">
+        <div className="min-w-0 flex-1 text-sm font-semibold">
           {hi ? "बोलने की भाषा" : "Spoken language"}
-          <select
-            className="mt-1 block min-h-11 w-full rounded-xl border border-forest/25 bg-surface px-2 text-base"
+          <Select
             value={spoken}
             disabled={active || disabled}
-            onChange={(event) => {
-              setSelected(event.target.value as LangCode | "auto");
+            onValueChange={(value) => {
+              setSelected(value as LangCode | "auto");
               setDetected(undefined);
             }}
           >
-            {canDetect ? (
-              <option value="auto">{hi ? "अपने आप पहचानें" : "Detect automatically"}</option>
-            ) : null}
-            {LANGUAGES.map(({ code, native }) => (
-              <option key={code} lang={code} value={code}>
-                {native}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger
+              className="mt-1 text-base"
+              aria-label={hi ? "बोलने की भाषा" : "Spoken language"}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {canDetect ? (
+                <SelectItem value="auto">
+                  {hi ? "अपने आप पहचानें" : "Detect automatically"}
+                </SelectItem>
+              ) : null}
+              {LANGUAGES.map(({ code, native }) => (
+                <SelectItem key={code} lang={code} value={code}>
+                  {native}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <button
           type="button"
           disabled={disabled || (active && !listening)}

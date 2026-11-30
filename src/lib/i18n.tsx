@@ -4,6 +4,13 @@ import { useShilp, type LangCode } from "@/lib/shilp-store";
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  "photoStudio.beta": "AI beta",
+  "photoStudio.betaInfo": "Photo cleanup is in testing. It removes the background on your device and lets you choose a studio backdrop or brighten the photo. More editing tools are on the way.",
+  "photoStudio.frame": "Frame",
+  "photoStudio.frameWhite": "Studio white",
+  "photoStudio.frameGray": "Soft gray",
+  "photoStudio.frameCharcoal": "Charcoal",
+  "photoStudio.brighten": "Brighten",
   "studio.resume": "Resume draft",
   "studio.resumeHint": "Pick up where you left off",
   "edit.heading": "Edit your draft",
@@ -69,7 +76,7 @@ const en: Dict = {
   "capture.take": "Take photo",
   "capture.switch": "Switch camera",
   "capture.limit": "Daily limit reached. Resets at midnight IST.",
-  "capture.remaining": "{count} of 3 photos left today",
+  "capture.remaining": "{count} of 5 photos left today",
   "capture.sample": "Use sample",
   "capture.uploadError": "Couldn’t upload your photo. Try again.",
   "capture.takeError": "Couldn’t take the photo. Try again.",
@@ -413,6 +420,13 @@ const en: Dict = {
 };
 
 const hi: Dict = {
+  "photoStudio.beta": "AI बीटा",
+  "photoStudio.betaInfo": "फ़ोटो सुधार अभी परीक्षण में है। यह आपके डिवाइस पर बैकग्राउंड हटाता है। आप नया बैकग्राउंड चुन सकते हैं या फ़ोटो की चमक बढ़ा सकते हैं। और टूल जल्द आएँगे।",
+  "photoStudio.frame": "फ़्रेम",
+  "photoStudio.frameWhite": "स्टूडियो सफ़ेद",
+  "photoStudio.frameGray": "हल्का स्लेटी",
+  "photoStudio.frameCharcoal": "गहरा स्लेटी",
+  "photoStudio.brighten": "चमक बढ़ाएँ",
   "studio.resume": "मसौदा फिर खोलें",
   "studio.resumeHint": "जहाँ रुके थे वहाँ से शुरू करें",
   "edit.heading": "मसौदा संपादित करें",
@@ -754,6 +768,13 @@ const hi: Dict = {
 };
 
 const kn: Dict = {
+  "photoStudio.beta": "AI ಬೀಟಾ",
+  "photoStudio.betaInfo": "ಫೋಟೋ ಸುಧಾರಣೆ ಪರೀಕ್ಷೆಯಲ್ಲಿದೆ. ಇದು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಹಿನ್ನೆಲೆಯನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಹೊಸ ಹಿನ್ನೆಲೆ ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ ಫೋಟೋವನ್ನು ಬೆಳಗಿಸಿ. ಇನ್ನಷ್ಟು ಪರಿಕರಗಳು ಬರಲಿವೆ.",
+  "photoStudio.frame": "ಫ್ರೇಮ್",
+  "photoStudio.frameWhite": "ಸ್ಟುಡಿಯೋ ಬಿಳಿ",
+  "photoStudio.frameGray": "ತಿಳಿ ಬೂದು",
+  "photoStudio.frameCharcoal": "ಗಾಢ ಬೂದು",
+  "photoStudio.brighten": "ಬೆಳಗಿಸಿ",
   "appearance.label": "ಗೋಚರತೆ",
   "appearance.system": "ಸಾಧನದಂತೆ",
   "appearance.light": "ತಿಳಿ",
@@ -824,7 +845,7 @@ const kn: Dict = {
   "capture.take": "ಫೋಟೋ ತೆಗೆಯಿರಿ",
   "capture.switch": "ಕ್ಯಾಮೆರಾ ಬದಲಿಸಿ",
   "capture.limit": "ಇಂದಿನ ಮಿತಿ ಮುಗಿದಿದೆ. ಭಾರತೀಯ ಸಮಯದ ಪ್ರಕಾರ ಮಧ್ಯರಾತ್ರಿಯಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-  "capture.remaining": "ಇಂದು 3 ಫೋಟೋಗಳಲ್ಲಿ {count} ಬಾಕಿ",
+  "capture.remaining": "ಇಂದು 5 ಫೋಟೋಗಳಲ್ಲಿ {count} ಬಾಕಿ",
   "capture.sample": "ಮಾದರಿ ಬಳಸಿ",
   "capture.uploadError": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "capture.takeError": "ಫೋಟೋ ತೆಗೆಯಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
@@ -1051,6 +1072,13 @@ const kn: Dict = {
 };
 
 const ta: Dict = {
+  "photoStudio.beta": "AI பீட்டா",
+  "photoStudio.betaInfo": "படச் சீரமைப்பு சோதனையில் உள்ளது. இது உங்கள் சாதனத்திலேயே பின்னணியை நீக்கும். புதிய பின்னணியைத் தேர்ந்தெடுக்கலாம் அல்லது படத்தின் ஒளியை அதிகரிக்கலாம். மேலும் கருவிகள் வரவுள்ளன.",
+  "photoStudio.frame": "சட்டகம்",
+  "photoStudio.frameWhite": "ஸ்டுடியோ வெள்ளை",
+  "photoStudio.frameGray": "மென் சாம்பல்",
+  "photoStudio.frameCharcoal": "அடர் சாம்பல்",
+  "photoStudio.brighten": "ஒளியை அதிகரி",
   "appearance.label": "தோற்றம்",
   "appearance.system": "சாதனத்தின்படி",
   "appearance.light": "ஒளிர்",
@@ -1217,7 +1245,7 @@ const ta: Dict = {
   "capture.take": "படம் எடு",
   "capture.switch": "கேமராவை மாற்று",
   "capture.limit": "இன்றைய வரம்பு முடிந்தது. இந்திய நேரப்படி நள்ளிரவில் மீண்டும் முயலுங்கள்.",
-  "capture.remaining": "இன்று 3 படங்களில் {count} மீதம்",
+  "capture.remaining": "இன்று 5 படங்களில் {count} மீதம்",
   "capture.sample": "மாதிரியைப் பயன்படுத்து",
   "capture.uploadError": "படத்தைப் பதிவேற்ற முடியவில்லை. மீண்டும் முயலுங்கள்.",
   "capture.takeError": "படம் எடுக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
@@ -1311,6 +1339,13 @@ const ta: Dict = {
 };
 
 const te: Dict = {
+  "photoStudio.beta": "AI బీటా",
+  "photoStudio.betaInfo": "ఫోటో మెరుగుదల పరీక్షలో ఉంది. ఇది మీ పరికరంలోనే నేపథ్యాన్ని తొలగిస్తుంది. కొత్త నేపథ్యాన్ని ఎంచుకోవచ్చు లేదా ఫోటో వెలుతురును పెంచవచ్చు. మరిన్ని సాధనాలు త్వరలో వస్తాయి.",
+  "photoStudio.frame": "ఫ్రేమ్",
+  "photoStudio.frameWhite": "స్టూడియో తెలుపు",
+  "photoStudio.frameGray": "లేత బూడిద",
+  "photoStudio.frameCharcoal": "ముదురు బూడిద",
+  "photoStudio.brighten": "వెలుతురు పెంచండి",
   "appearance.label": "రూపం",
   "appearance.system": "పరికరం ప్రకారం",
   "appearance.light": "లేత",
@@ -1477,7 +1512,7 @@ const te: Dict = {
   "capture.take": "చిత్రం తీయండి",
   "capture.switch": "కెమెరా మార్చండి",
   "capture.limit": "నేటి పరిమితి ముగిసింది. భారత కాలమానం ప్రకారం అర్ధరాత్రి తర్వాత ప్రయత్నించండి.",
-  "capture.remaining": "ఈ రోజు 3 చిత్రాల్లో {count} మిగిలాయి",
+  "capture.remaining": "ఈ రోజు 5 చిత్రాల్లో {count} మిగిలాయి",
   "capture.sample": "నమూనా వాడండి",
   "capture.uploadError": "చిత్రం అప్‌లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.",
   "capture.takeError": "చిత్రం తీయలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
@@ -1571,6 +1606,13 @@ const te: Dict = {
 };
 
 const mr: Dict = {
+  "photoStudio.beta": "AI बीटा",
+  "photoStudio.betaInfo": "फोटो सुधारणा सध्या चाचणीत आहे. हे तुमच्या डिव्हाइसवरच पार्श्वभूमी काढते. नवीन पार्श्वभूमी निवडा किंवा फोटो उजळ करा. आणखी साधने लवकरच येतील.",
+  "photoStudio.frame": "फ्रेम",
+  "photoStudio.frameWhite": "स्टुडिओ पांढरा",
+  "photoStudio.frameGray": "फिकट करडा",
+  "photoStudio.frameCharcoal": "गडद करडा",
+  "photoStudio.brighten": "उजळ करा",
   "appearance.label": "देखावा",
   "appearance.system": "डिव्हाइसप्रमाणे",
   "appearance.light": "फिकट",
@@ -1727,7 +1769,7 @@ const mr: Dict = {
   "capture.take": "फोटो घ्या",
   "capture.switch": "कॅमेरा बदला",
   "capture.limit": "आजची मर्यादा संपली. भारतीय वेळेनुसार मध्यरात्रीनंतर पुन्हा प्रयत्न करा.",
-  "capture.remaining": "आज ३ पैकी {count} फोटो बाकी",
+  "capture.remaining": "आज ५ पैकी {count} फोटो बाकी",
   "capture.sample": "नमुना वापरा",
   "capture.uploadError": "फोटो अपलोड झाला नाही. पुन्हा प्रयत्न करा.",
   "capture.takeError": "फोटो घेता आला नाही. पुन्हा प्रयत्न करा.",

@@ -131,7 +131,13 @@ export async function fetchMarket(includeInquiries: boolean) {
 
 function checkMarketWrite(error: { code: string; message: string } | null, fallback: string) {
   if (!error) return;
-  if (error.code === "PT429") throw new Error("Too many updates. Wait a minute and try again.");
+  if (error.code === "PT429") {
+    throw new Error(
+      error.message === "You’ve created five products today. Try again after midnight IST."
+        ? error.message
+        : "Too many updates. Wait a minute and try again.",
+    );
+  }
   if (
     error.code === "23514" &&
     error.message === "Add a title, description, and a valid price to publish."

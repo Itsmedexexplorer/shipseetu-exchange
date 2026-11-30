@@ -1,9 +1,15 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDownUp,
   ArrowUpRight,
   AudioLines,
-  ChevronDown,
   ImageOff,
   ImagePlus,
   IndianRupee,
@@ -285,10 +291,14 @@ function MarketScreen() {
                 value={craft}
                 onValue={chooseCraft}
               >
-                <option value="">{t("market.allCrafts")}</option>
-                {craft && !crafts.includes(craft) ? <option>{craft}</option> : null}
+                <SelectItem value="filter:">{t("market.allCrafts")}</SelectItem>
+                {craft && !crafts.includes(craft) ? (
+                  <SelectItem value={`filter:${craft}`}>{craft}</SelectItem>
+                ) : null}
                 {crafts.map((item) => (
-                  <option key={item}>{item}</option>
+                  <SelectItem key={item} value={`filter:${item}`}>
+                    {item}
+                  </SelectItem>
                 ))}
               </FilterSelect>
               <FilterSelect
@@ -297,10 +307,14 @@ function MarketScreen() {
                 value={place}
                 onValue={(value) => changeSearch({ place: value })}
               >
-                <option value="">{t("market.allPlaces")}</option>
-                {place && !places.includes(place) ? <option>{place}</option> : null}
+                <SelectItem value="filter:">{t("market.allPlaces")}</SelectItem>
+                {place && !places.includes(place) ? (
+                  <SelectItem value={`filter:${place}`}>{place}</SelectItem>
+                ) : null}
                 {places.map((item) => (
-                  <option key={item}>{item}</option>
+                  <SelectItem key={item} value={`filter:${item}`}>
+                    {item}
+                  </SelectItem>
                 ))}
               </FilterSelect>
               <FilterSelect
@@ -309,13 +323,13 @@ function MarketScreen() {
                 value={String(maxPrice)}
                 onValue={(value) => changeSearch({ maxPrice: Number(value) })}
               >
-                <option value="0">{t("market.anyPrice")}</option>
+                <SelectItem value="filter:0">{t("market.anyPrice")}</SelectItem>
                 {priceSteps
                   .filter((step) => ceiling === 0 || step < ceiling * 2 || step === maxPrice)
                   .map((step) => (
-                    <option key={step} value={step}>
+                    <SelectItem key={step} value={`filter:${step}`}>
                       {t("market.under")} {rupees(step)}
-                    </option>
+                    </SelectItem>
                   ))}
               </FilterSelect>
               <FilterSelect
@@ -326,9 +340,9 @@ function MarketScreen() {
                   changeSearch({ sort: value === "low" || value === "high" ? value : "new" })
                 }
               >
-                <option value="new">{t("market.sortNew")}</option>
-                <option value="low">{t("market.sortLow")}</option>
-                <option value="high">{t("market.sortHigh")}</option>
+                <SelectItem value="filter:new">{t("market.sortNew")}</SelectItem>
+                <SelectItem value="filter:low">{t("market.sortLow")}</SelectItem>
+                <SelectItem value="filter:high">{t("market.sortHigh")}</SelectItem>
               </FilterSelect>
             </div>
           </aside>
@@ -505,25 +519,19 @@ function FilterSelect({
   children: ReactNode;
 }) {
   return (
-    <label className="min-w-0">
+    <div className="min-w-0">
       <span className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
         <Icon size={16} strokeWidth={1.75} aria-hidden="true" /> {label}
       </span>
-      <span className="relative block">
-        <select
-          value={value}
-          aria-label={label}
-          onChange={(event) => onValue(event.target.value)}
-          className="min-h-11 w-full appearance-none truncate rounded-xl border border-forest/25 bg-surface px-2.5 pr-7 text-sm text-forest"
-        >
-          {children}
-        </select>
-        <ChevronDown
-          size={15}
-          className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2"
-          aria-hidden="true"
-        />
-      </span>
-    </label>
+      <Select
+        value={`filter:${value}`}
+        onValueChange={(selected) => onValue(selected.slice("filter:".length))}
+      >
+        <SelectTrigger aria-label={label}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>{children}</SelectContent>
+      </Select>
+    </div>
   );
 }
