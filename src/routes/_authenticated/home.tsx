@@ -44,7 +44,25 @@ function HomeScreen() {
   const t = useT();
   const navigate = useNavigate();
 
-  if (!ready) return null;
+  if (!ready) {
+    return (
+      <main
+        aria-label={t("studio.heading")}
+        aria-busy="true"
+        className="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-5 sm:px-6 desktop:pt-0"
+      >
+        <div aria-hidden="true" className="studio-skeleton flex flex-col gap-5">
+          <div className="h-10 w-44 rounded-2xl bg-forest/10" />
+          <div className="h-24 rounded-[1.5rem] bg-forest/10" />
+          <div className="grid grid-cols-2 gap-2.5 desktop:grid-cols-4">
+            {shortcuts.map(({ to }) => (
+              <div key={to} className="h-12 rounded-2xl bg-forest/10" />
+            ))}
+          </div>
+        </div>
+      </main>
+    );
+  }
   if (role !== "artisan") return <Navigate to="/market" replace />;
 
   const published = myProducts.some(

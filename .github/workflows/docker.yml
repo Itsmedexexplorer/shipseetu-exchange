@@ -27,6 +27,8 @@ jobs:
           grep -Fq 'Try the studio as a guest' /tmp/shilpsetu-home.html
           curl --fail --silent --show-error http://127.0.0.1:3000/auth -o /tmp/shilpsetu-demo-auth.html
           grep -Fq 'Continue as guest' /tmp/shilpsetu-demo-auth.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/market -o /tmp/shilpsetu-market.html
+          grep -Fq 'Marketplace' /tmp/shilpsetu-market.html
       - name: Verify runtime configuration and health
         run: |
           docker run --detach --name shilpsetu-ci \
