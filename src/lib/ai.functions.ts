@@ -182,6 +182,7 @@ export const analyzeProduct = createServerFn({ method: "POST" })
         ],
       },
       listingInstruction,
+      { model: process.env["GEMINI_LISTING_MODEL"]?.trim() || fastLanguageModel, timeoutMs: 18_000 },
     );
     const listing = listingSchema.parse(result);
     return {

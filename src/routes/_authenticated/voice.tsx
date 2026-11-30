@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AudioLines, Camera, Keyboard, Loader2, Square } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AreaField, Btn, Screen, Title, TopBar } from "@/components/shilp/ui";
 import { LiveDictation } from "@/components/shilp/LiveDictation";
 import { useVoiceNote } from "@/lib/use-voice-note";
@@ -31,6 +31,11 @@ function VoiceScreen() {
   const [editedText, setText] = useState<string | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [dictating, setDictating] = useState(false);
+  const [interim, setInterim] = useState<string | null>(null);
+  const onDictationActive = useCallback((active: boolean) => {
+    setDictating(active);
+    if (!active) setInterim(null);
+  }, []);
   const text = editedText ?? draft.transcript;
   const voice = useVoiceNote(language, (result, { detectedLanguage }) => {
     setText(result);
@@ -71,7 +76,10 @@ function VoiceScreen() {
       <div className="mx-5">
         <LiveDictation
           disabled={busy || recording || starting}
-          onActive={setDictating}
+          preferLive
+          preferredLanguage={draft.spokenLanguage}
+          onActive={onDictationActive}
+          onInterim={setInterim}
           onText={(result, spokenLanguage) => {
             setText(result);
             patchDraft({ transcript: result, spokenLanguage: spokenLanguage ?? undefined });
@@ -144,16 +152,17 @@ function VoiceScreen() {
             {t("voiceFlow.retry")}
           </button>
         ) : null}
-        {showEditor || text || error ? (
+        {dictating || showEditor || text || error ? (
           <div>
             <AreaField
               label={t("voiceFlow.words")}
-              value={text}
+              value={interim ?? text}
               onChange={setText}
               rows={4}
               maxLength={2000}
+              readOnly={dictating}
             />
-            {!text ? (
+            {!text && !dictating ? (
               <p className="mt-1 text-sm text-forest/75">{t("voiceFlow.keyboard")}</p>
             ) : null}
           </div>

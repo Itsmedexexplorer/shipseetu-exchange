@@ -6,6 +6,7 @@ import { analyzeProduct, type ListingResult } from "@/lib/ai.functions";
 import { DEMO_TRANSCRIPT, generateListing } from "@/lib/ai-demo";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
+import { LIMITS } from "@/lib/validate";
 import "./processing.css";
 
 export const Route = createFileRoute("/_authenticated/processing")({
@@ -85,7 +86,7 @@ function ProcessingScreen() {
 
   const editManually = () => {
     running.current = null;
-    patchDraft({ description: draft.description || draft.transcript });
+    patchDraft({ description: draft.description || draft.transcript.slice(0, LIMITS.description) });
     void navigate({ to: "/edit", replace: true });
   };
 
