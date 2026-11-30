@@ -8,6 +8,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Btn, Field } from "@/components/shilp/ui";
+import { LiveDictation } from "@/components/shilp/LiveDictation";
 import {
   ReadAloud,
   VoiceCapture,
@@ -18,7 +19,7 @@ import {
 import { useShilp, type Product } from "@/lib/shilp-store";
 import { haptic } from "@/lib/haptics";
 import { LIMITS } from "@/lib/validate";
-import { stockVoiceFields, wholeNumber } from "@/lib/voice-assistance";
+import { stockVoiceFields, wholeNumber, type VoiceRecording } from "@/lib/voice-assistance";
 
 type StockStatus = "published" | "soldout";
 
@@ -35,6 +36,7 @@ export function StockVoiceDialog({
   const [status, setStatus] = useState<StockStatus>("published");
   const [count, setCount] = useState("");
   const [pending, setPending] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const saving = useRef(false);
@@ -44,8 +46,29 @@ export function StockVoiceDialog({
   const changed =
     snapshot && (snapshot.status !== status || (snapshot.stockCount ?? null) !== stock);
 
+  function applyRecording(recording: VoiceRecording) {
+    const command = stockVoiceFields(recording);
+    const conflicting =
+      (command.availability === "soldout" && (command.stock ?? 0) > 0) ||
+      (command.availability === "available" && command.stock === 0);
+    if (conflicting || (command.stock === null && !command.availability)) {
+      setMessage(
+        hindi
+          ? "स्टॉक स्पष्ट नहीं है। कुल मात्रा डालें।"
+          : "Stock was unclear. Enter the new total or choose availability.",
+      );
+      return;
+    }
+    const available =
+      command.stock === null ? command.availability === "available" : command.stock > 0;
+    setStatus(available ? "published" : "soldout");
+    if (!available) setCount("");
+    else if (command.stock !== null) setCount(String(command.stock));
+    setMessage("");
+  }
+
   async function save() {
-    if (!snapshot || !valid || !changed || pending || saving.current) return;
+    if (!snapshot || !valid || !changed || pending || dictating || saving.current) return;
     saving.current = true;
     setBusy(true);
     setMessage("");
@@ -71,6 +94,7 @@ export function StockVoiceDialog({
           setCount(product.stockCount ? String(product.stockCount) : "");
           setMessage("");
           setPending(false);
+          setDictating(false);
           setSnapshot(product);
         } else setSnapshot(null);
       }}
@@ -90,31 +114,19 @@ export function StockVoiceDialog({
             ? "बोलें, “स्टॉक पाँच करें” या “स्टॉक ख़त्म है।” सहेजने से पहले नीचे जाँचें।"
             : "Say “Set stock to five” or “Mark out of stock.” Check the change before saving."}
         </p>
-        <VoiceCapture
-          label={hindi ? "स्टॉक बदलाव बोलें" : "Speak stock change"}
-          mode="stock"
-          onPending={setPending}
-          onRecording={(recording) => {
-            const command = stockVoiceFields(recording);
-            const conflicting =
-              (command.availability === "soldout" && (command.stock ?? 0) > 0) ||
-              (command.availability === "available" && command.stock === 0);
-            if (conflicting || (command.stock === null && !command.availability)) {
-              setMessage(
-                hindi
-                  ? "स्टॉक स्पष्ट नहीं है। कुल मात्रा डालें।"
-                  : "Stock was unclear. Enter the new total or choose availability.",
-              );
-              return;
-            }
-            const available =
-              command.stock === null ? command.availability === "available" : command.stock > 0;
-            setStatus(available ? "published" : "soldout");
-            if (!available) setCount("");
-            else if (command.stock !== null) setCount(String(command.stock));
-            setMessage("");
-          }}
+        <LiveDictation
+          disabled={pending || busy}
+          onActive={setDictating}
+          onText={(text) => applyRecording({ text })}
         />
+        {!dictating && (
+          <VoiceCapture
+            label={hindi ? "स्टॉक बदलाव रिकॉर्ड करें" : "Record stock change"}
+            mode="stock"
+            onPending={setPending}
+            onRecording={applyRecording}
+          />
+        )}
         <div>
           <label className="block text-sm font-semibold">
             {hindi ? "उपलब्धता" : "Availability"}
@@ -163,7 +175,7 @@ export function StockVoiceDialog({
         <Btn
           type="button"
           variant="forest"
-          disabled={!valid || !changed || pending || busy}
+          disabled={!valid || !changed || pending || dictating || busy}
           onClick={() => {
             haptic();
             void save();

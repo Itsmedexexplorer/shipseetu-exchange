@@ -16,6 +16,8 @@ export default defineConfig(({ command, mode }) => {
       "GEMINI_API_KEY",
       "GEMINI_TEXT_MODEL",
       "GEMINI_IMAGE_MODEL",
+      "OPENAI_API_KEY",
+      "OPENAI_IMAGE_MODEL",
       "BHASHINI_INFERENCE_KEY",
       "BHASHINI_ASR_EN",
       "BHASHINI_ASR_HI",

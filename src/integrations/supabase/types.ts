@@ -224,6 +224,10 @@ export type Database = {
         Args: { account_id: string; photo_id: string };
         Returns: string | null;
       };
+      exchange_refund_photo_edit: {
+        Args: { account_id: string; photo_id: string; claimed_at: string };
+        Returns: undefined;
+      };
       exchange_take_ai_slot: {
         Args: { account_id: string; feature: string };
         Returns: boolean;

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { ExchangeApiError } from "./exchange-usage.server";
 import { editProductImage, GeminiError, getGeminiKey } from "./gemini.server";
+import { editWithOpenAI, openAIImageKey } from "./openai-image.server";
 import type { PhotoVariant } from "./listing-photos";
 
 const maxPhotoBytes = 4_000_000;
@@ -165,7 +166,8 @@ export async function cleanListingPhoto(userId: string, id: string) {
   const { cleaned } = await photoRecord(userId, id);
   if (cleaned) return asDataUrl(await downloadListingPhoto(userId, id, "studio"));
 
-  getGeminiKey();
+  const openAIKey = openAIImageKey();
+  if (!openAIKey) getGeminiKey();
   const { data: claim, error } = await supabaseAdmin.rpc("exchange_claim_photo_edit", {
     account_id: userId,
     photo_id: id,
@@ -185,7 +187,9 @@ export async function cleanListingPhoto(userId: string, id: string) {
 
   try {
     const original = await inlinePhoto(await downloadListingPhoto(userId, id, "original"));
-    const studio = await editProductImage(studioPrompt, original);
+    const studio = openAIKey
+      ? await editWithOpenAI(openAIKey, studioPrompt, original)
+      : await editProductImage(studioPrompt, original);
     const bytes = Buffer.from(studio.data, "base64");
     if (
       bytes.length > maxPhotoBytes ||
@@ -210,12 +214,21 @@ export async function cleanListingPhoto(userId: string, id: string) {
     if (updateError) throw new ExchangeApiError("Couldn’t finish the studio photo.", 503);
     return `data:${studio.mimeType};base64,${studio.data}`;
   } catch (error) {
-    await supabaseAdmin
-      .from("exchange_listing_photos")
-      .update({ edit_started_at: null })
-      .eq("id", id)
-      .eq("owner", userId)
-      .eq("edit_started_at", claim);
+    const busy =
+      (error instanceof GeminiError || error instanceof ExchangeApiError) && error.status === 429;
+    const { error: releaseError } = busy
+      ? await supabaseAdmin.rpc("exchange_refund_photo_edit", {
+          account_id: userId,
+          photo_id: id,
+          claimed_at: claim,
+        })
+      : await supabaseAdmin
+          .from("exchange_listing_photos")
+          .update({ edit_started_at: null })
+          .eq("id", id)
+          .eq("owner", userId)
+          .eq("edit_started_at", claim);
+    if (releaseError) console.warn("Could not release the photo edit claim", releaseError.code);
     throw error;
   }
 }
