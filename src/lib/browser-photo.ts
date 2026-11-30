@@ -74,14 +74,23 @@ export async function cutoutPhoto(source: string) {
 
 export function frameStudioPhoto(cutout: HTMLCanvasElement, backdrop: string, brighten = false) {
   const { image, context } = canvas(1200, 900);
-  context.fillStyle = backdrop;
+  const sweep = context.createRadialGradient(600, 330, 60, 600, 420, 780);
+  sweep.addColorStop(0, "#ffffff");
+  sweep.addColorStop(0.55, backdrop);
+  sweep.addColorStop(1, "#ddd8ce");
+  context.fillStyle = sweep;
   context.fillRect(0, 0, image.width, image.height);
+  const floor = context.createLinearGradient(0, 610, 0, 900);
+  floor.addColorStop(0, "#ffffff00");
+  floor.addColorStop(1, "#cfc8bb55");
+  context.fillStyle = floor;
+  context.fillRect(0, 580, image.width, 320);
   const ratio = Math.min(1070 / cutout.width, 770 / cutout.height);
   const width = cutout.width * ratio;
   const height = cutout.height * ratio;
-  context.shadowColor = "#0003";
-  context.shadowBlur = 20;
-  context.shadowOffsetY = 9;
+  context.shadowColor = "#1d181242";
+  context.shadowBlur = 26;
+  context.shadowOffsetY = 12;
   if (brighten) context.filter = "brightness(1.08) contrast(1.03)";
   context.drawImage(cutout, (image.width - width) / 2, (image.height - height) / 2, width, height);
   return image.toDataURL("image/jpeg", 0.9);

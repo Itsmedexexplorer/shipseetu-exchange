@@ -1,9 +1,14 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  CloudflareImageError,
+  editProductImage,
+  requireCloudflareImage,
+} from "./cloudflare-image.server";
 import { ExchangeApiError } from "./exchange-usage.server";
-import { editProductImage, GeminiError, getGeminiKey } from "./gemini.server";
 import type { PhotoVariant } from "./listing-photos";
+import { studioPrompt } from "./photo-prompts";
 
 const maxPhotoBytes = 4_000_000;
 const bucket = () => supabaseAdmin.storage.from("listing-photos");
@@ -12,7 +17,7 @@ const photoPath = (userId: string, id: string, variant: PhotoVariant) =>
 export const photoLimitMessage = "You’ve used all 5 photos today. Uploads reset at midnight IST.";
 
 export function photoErrorResponse(error: unknown) {
-  if (error instanceof ExchangeApiError || error instanceof GeminiError) {
+  if (error instanceof ExchangeApiError || error instanceof CloudflareImageError) {
     return Response.json(
       { error: error.message },
       {
@@ -112,7 +117,9 @@ export async function uploadListingPhoto(request: Request, userId: string, id: s
     throw new ExchangeApiError("Couldn’t store your photo. Retry the same upload.", 503);
   if (studio) {
     const path = photoPath(userId, id, "studio");
-    const { error: studioError } = await bucket().upload(path, studio, { contentType: "image/jpeg" });
+    const { error: studioError } = await bucket().upload(path, studio, {
+      contentType: "image/jpeg",
+    });
     if (studioError) {
       const { data } = await bucket().download(path);
       if (!data || !Buffer.from(await data.arrayBuffer()).equals(studio)) {
@@ -169,19 +176,11 @@ export async function listingPhotoInputs(userId: string, id: string, useStudio: 
   return { original, studio };
 }
 
-const studioPrompt =
-  "Edit this exact photo for a product marketplace. Replace only the background with a seamless " +
-  "warm off-white matte surface, soft directional studio light, and a faint natural contact shadow. " +
-  "Keep the original camera angle and the entire product visible with breathing room. Preserve its " +
-  "silhouette, proportions, colour, surface texture, hand-painted marks, writing, wear, and every " +
-  "visible detail. Keep the item tack-sharp. Do not redraw, smooth, retouch, or recolour the product. " +
-  "Do not add props, text, watermarks, or reflections.";
-
 export async function cleanListingPhoto(userId: string, id: string) {
   const { cleaned } = await photoRecord(userId, id);
   if (cleaned) return asDataUrl(await downloadListingPhoto(userId, id, "studio"));
 
-  getGeminiKey();
+  requireCloudflareImage();
   const { data: claim, error } = await supabaseAdmin.rpc("exchange_claim_photo_edit", {
     account_id: userId,
     photo_id: id,

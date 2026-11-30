@@ -41,7 +41,6 @@ function StudioScreen() {
   const navigate = useNavigate();
   const [cleaned, setCleaned] = useState(draft.enhanced ? draft.photo : null);
   const [showCleaned, setShowCleaned] = useState(draft.enhanced);
-  const canClean = !draft.photoId || draft.enhanced;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [backdrop, setBackdrop] = useState("#f6f5f2");
@@ -60,12 +59,38 @@ function StudioScreen() {
     setBusy(true);
     setError("");
     try {
-      const { cutoutPhoto, frameStudioPhoto } = await import("@/lib/browser-photo");
-      const cutout = await cutoutPhoto(photo);
-      const preview = frameStudioPhoto(cutout, backdrop, brighten);
-      if (!controller.signal.aborted) {
+      if (guestPreview) {
+        const { cutoutPhoto, frameStudioPhoto } = await import("@/lib/browser-photo");
+        const cutout = await cutoutPhoto(photo);
+        const preview = frameStudioPhoto(cutout, backdrop, brighten);
         renderFrame.current = (color, light) => frameStudioPhoto(cutout, color, light);
-        setCleaned(preview);
+        if (!controller.signal.aborted) {
+          setCleaned(preview);
+          setShowCleaned(true);
+        }
+        return;
+      }
+
+      let photoId = draft.photoId;
+      if (!photoId) {
+        const id = draft.pendingPhotoId ?? crypto.randomUUID();
+        patchDraft({ pendingPhotoId: id });
+        const uploaded = await listingPhotoRequest<{ id: string }>(
+          `/api/listing-photos?id=${id}`,
+          { image: photo },
+          controller.signal,
+        );
+        photoId = uploaded.id;
+        patchDraft({ photoId, pendingPhotoId: null });
+      }
+
+      const result = await listingPhotoRequest<{ image: string }>(
+        "/api/enhance-photo",
+        { id: photoId },
+        controller.signal,
+      );
+      if (!controller.signal.aborted) {
+        setCleaned(result.image);
         setShowCleaned(true);
       }
     } catch (err) {
@@ -204,41 +229,39 @@ function StudioScreen() {
                 {error}
               </p>
             ) : null}
-            {cleaned || !canClean || guestPreview ? (
+            {cleaned ? (
               <Btn onClick={() => void continueWithPhoto()} disabled={busy}>
                 {t("photoStudio.use")}
               </Btn>
             ) : null}
-            {canClean ? (
-              <Btn
-                variant={cleaned || guestPreview ? "outline" : "forest"}
-                disabled={busy}
-                onClick={() => {
-                  if (cleaned) setShowCleaned((previous) => !previous);
-                  else void enhancePhoto();
-                }}
-                icon={
-                  busy ? (
-                    <LoaderCircle
-                      size={18}
-                      className="animate-spin motion-reduce:animate-none"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Sparkles size={18} aria-hidden="true" />
-                  )
-                }
-              >
-                {busy
-                  ? t("photoStudio.cleaning")
-                  : cleaned
-                    ? showCleaned
-                      ? t("photoStudio.seeOriginal")
-                      : t("photoStudio.seeCleaned")
-                    : t("photoStudio.clean")}
-              </Btn>
-            ) : null}
-            {canClean && !cleaned && !guestPreview ? (
+            <Btn
+              variant={cleaned || guestPreview ? "outline" : "forest"}
+              disabled={busy}
+              onClick={() => {
+                if (cleaned) setShowCleaned((previous) => !previous);
+                else void enhancePhoto();
+              }}
+              icon={
+                busy ? (
+                  <LoaderCircle
+                    size={18}
+                    className="animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Sparkles size={18} aria-hidden="true" />
+                )
+              }
+            >
+              {busy
+                ? t("photoStudio.cleaning")
+                : cleaned
+                  ? showCleaned
+                    ? t("photoStudio.seeOriginal")
+                    : t("photoStudio.seeCleaned")
+                  : t("photoStudio.clean")}
+            </Btn>
+            {!cleaned && !guestPreview ? (
               <Btn variant="ghost" onClick={() => void continueWithPhoto()} disabled={busy}>
                 {t("photoStudio.useOriginal")}
               </Btn>
