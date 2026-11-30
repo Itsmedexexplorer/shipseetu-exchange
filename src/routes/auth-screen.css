@@ -68,15 +68,53 @@
 }
 
 .shilp-auth__layout {
+  position: relative;
   display: grid;
   min-height: calc(100dvh - 76px);
-  align-items: center;
-  padding: 40px 24px max(72px, env(safe-area-inset-bottom));
+  align-content: start;
+  padding: clamp(6.5rem, 27vw, 9rem) clamp(1rem, 4vw, 3.5rem)
+    max(2.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.shilp-auth__art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(12rem, 48vw, 17rem);
+  mask-image: linear-gradient(to bottom, #000 14%, transparent 72%);
+  background-image: url("/craft/pottery-workshop.webp");
+  background-position: 62% 57%;
+}
+
+.shilp-auth__art::after {
+  inline-size: clamp(3rem, 7vw, 6rem);
+  inset-block-start: 0.8rem;
+  inset-inline-end: clamp(1.1rem, 4vw, 3.5rem);
 }
 
 .shilp-auth__body {
+  position: relative;
   width: min(100%, 360px);
   margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .shilp-auth__layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(17rem, 1fr);
+    align-items: center;
+    align-content: center;
+    padding-block-start: 2.5rem;
+  }
+
+  .shilp-auth__body {
+    grid-column: 2;
+  }
+
+  .shilp-auth__art {
+    inset: 0 auto 0 0;
+    width: 63%;
+    height: auto;
+    mask-image: linear-gradient(to right, #000 44%, transparent);
+  }
 }
 
 .shilp-auth h1 {

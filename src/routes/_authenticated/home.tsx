@@ -114,6 +114,7 @@ function HomeScreen() {
     <main id="workspace-content" tabIndex={-1} className="workspace-content">
       <WorkspaceHeading
         title={t("studio.heading")}
+        art="studio"
         description={artisanName !== "Friend" ? `${t("home.greet")}, ${artisanName}` : null}
       />
       <div className="workspace-body flex flex-col gap-5">

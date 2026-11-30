@@ -389,6 +389,7 @@ function AuthScreen() {
       </header>
 
       <div className="shilp-auth__layout">
+        <div className="craft-photo shilp-auth__art" aria-hidden="true" />
         <div className="shilp-auth__body">
           <h1>
             {!authAvailable && guestPreviewEnabled

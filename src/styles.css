@@ -526,6 +526,76 @@
   font-size: 0.9rem;
 }
 
+.craft-photo {
+  overflow: hidden;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* A small woven-diamond mark ties the different workshop scenes together. */
+.craft-photo::after {
+  position: absolute;
+  inset-block-end: -0.65rem;
+  inset-inline-end: 0.8rem;
+  inline-size: 2.6rem;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border: 1px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+  box-shadow: inset 0 0 0 5px rgb(248 225 190 / 18%);
+  color: rgb(255 241 217 / 70%);
+  content: "";
+}
+
+.workspace-heading__art {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: clamp(12rem, 68%, 54rem);
+  mask-image: linear-gradient(to right, transparent, #000 68%);
+  opacity: 0.44;
+}
+
+.dark .workspace-heading__art {
+  opacity: 0.34;
+}
+
+.workspace-heading > :not(.workspace-heading__art) {
+  position: relative;
+}
+
+.workspace-heading__art[data-craft="market"] {
+  background-image: url("/craft/market-stall.webp");
+  background-position: 75% 63%;
+}
+
+.workspace-heading__art[data-craft="inventory"] {
+  background-image: url("/craft/pottery-shelf.webp");
+  background-position: 76% 45%;
+}
+
+.workspace-heading__art[data-craft="studio"] {
+  background-image: url("/craft/handloom.webp");
+  background-position: 66% 62%;
+}
+
+.workspace-heading__art[data-craft="profile"] {
+  background-image: url("/craft/embroidered-textile.webp");
+  background-position: 68% 64%;
+}
+
+.workspace-heading__art[data-craft="orders"] {
+  background-image: url("/craft/workbench.webp");
+  background-position: 74% 66%;
+}
+
+.workspace-heading__art[data-craft="product"] {
+  background-image: url("/craft/potter.webp");
+  background-position: 75% 57%;
+}
+
 .workspace-body {
   min-width: 0;
   padding: 1rem var(--workspace-gutter, 1rem) calc(6rem + env(safe-area-inset-bottom, 0px));

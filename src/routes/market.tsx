@@ -140,6 +140,7 @@ function MarketScreen() {
     <main id="workspace-content" tabIndex={-1} className="workspace-content">
       <WorkspaceHeading
         title={t("market.name")}
+        art="market"
         actions={
           <>
             <Link

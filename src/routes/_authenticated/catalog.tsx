@@ -74,6 +74,7 @@ function CatalogScreen() {
     <main id="workspace-content" tabIndex={-1} className="workspace-content">
       <WorkspaceHeading
         title={title}
+        art="inventory"
         actions={
           <button
             type="button"
