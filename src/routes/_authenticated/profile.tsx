@@ -52,7 +52,7 @@ function ProfileScreen() {
 
   return (
     <main className="workspace-content" id="workspace-content" tabIndex={-1}>
-      <WorkspaceHeading title={t("profile.title")} />
+      <WorkspaceHeading title={t("profile.title")} art="profile" />
       <div className="workspace-body workspace-profile">
         <section className="min-w-0">
           <div className="matte-card rounded-2xl p-5">

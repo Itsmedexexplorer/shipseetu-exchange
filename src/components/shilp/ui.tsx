@@ -89,15 +89,20 @@ export function WorkspaceHeading({
   title,
   description,
   actions,
+  art,
   children,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  art?: "market" | "inventory" | "studio" | "profile" | "orders" | "product";
   children?: ReactNode;
 }) {
   return (
     <header className="workspace-heading" data-workspace-heading>
+      {art ? (
+        <div className="craft-photo workspace-heading__art" data-craft={art} aria-hidden="true" />
+      ) : null}
       <div className="workspace-heading__line">
         <div className="min-w-0">
           <h1 className="font-brand workspace-title">{title}</h1>

@@ -162,7 +162,7 @@ function BuyerView() {
 
   return (
     <main id="workspace-content" tabIndex={-1} className="workspace-content">
-      <WorkspaceHeading title={product.title} />
+      <WorkspaceHeading title={product.title} art="product" />
       <div className="workspace-body">
         <div className="mb-4 flex items-center justify-between gap-2">
           <Link

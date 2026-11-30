@@ -62,7 +62,7 @@ function OrdersScreen() {
 
   return (
     <main id="workspace-content" tabIndex={-1} className="workspace-content">
-      <WorkspaceHeading title={isBuyer ? t("orders.sentTitle") : t("orders.title")}>
+      <WorkspaceHeading title={isBuyer ? t("orders.sentTitle") : t("orders.title")} art="orders">
         <div className="mt-2 flex flex-wrap gap-3 text-sm font-semibold">
           <Link
             to="/orders"
