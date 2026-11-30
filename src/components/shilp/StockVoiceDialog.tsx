@@ -1,3 +1,10 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Mic } from "lucide-react";
 import { useRef, useState } from "react";
 import {
@@ -116,20 +123,22 @@ export function StockVoiceDialog({
           }}
         />
         <div>
-          <label className="block text-sm font-semibold">
+          <div className="block text-sm font-semibold">
             {hindi ? "उपलब्धता" : "Availability"}
-            <select
-              className="mt-1 block min-h-12 w-full rounded-xl border border-forest/25 bg-surface px-3"
+            <Select
               value={status}
               disabled={busy}
-              onChange={(event) =>
-                setStatus(event.target.value === "soldout" ? "soldout" : "published")
-              }
+              onValueChange={(value) => setStatus(value === "soldout" ? "soldout" : "published")}
             >
-              <option value="published">{hindi ? "उपलब्ध" : "Available"}</option>
-              <option value="soldout">{hindi ? "स्टॉक ख़त्म" : "Out of stock"}</option>
-            </select>
-          </label>
+              <SelectTrigger className="mt-1" aria-label={hindi ? "उपलब्धता" : "Availability"}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="published">{hindi ? "उपलब्ध" : "Available"}</SelectItem>
+                <SelectItem value="soldout">{hindi ? "स्टॉक ख़त्म" : "Out of stock"}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {status === "published" ? (
             <div className="mt-3">
               <Field

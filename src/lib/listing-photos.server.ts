@@ -9,7 +9,7 @@ const maxPhotoBytes = 4_000_000;
 const bucket = () => supabaseAdmin.storage.from("listing-photos");
 const photoPath = (userId: string, id: string, variant: PhotoVariant) =>
   `${userId}/${id}/${variant}`;
-export const photoLimitMessage = "You’ve used all 3 photos today. Uploads reset at midnight IST.";
+export const photoLimitMessage = "You’ve used all 5 photos today. Uploads reset at midnight IST.";
 
 export function photoErrorResponse(error: unknown) {
   if (error instanceof ExchangeApiError || error instanceof GeminiError) {
@@ -65,7 +65,7 @@ export async function remainingPhotos(userId: string) {
     .eq("owner", userId)
     .eq("upload_day", today);
   if (error) throw new ExchangeApiError("Couldn’t check today’s photo allowance.", 503);
-  return Math.max(0, 3 - (count ?? 0));
+  return Math.max(0, 5 - (count ?? 0));
 }
 
 function photoBytes(image: unknown) {
