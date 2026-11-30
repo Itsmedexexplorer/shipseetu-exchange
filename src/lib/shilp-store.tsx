@@ -270,6 +270,7 @@ const StoreContext = createContext<Ctx | null>(null);
 const projectScope = readPublicConfig().supabaseUrl || "local";
 const SESSION_KEY = `exchange.session.v1:${projectScope}`;
 const MARKET_KEY = `exchange.market.v1:${projectScope}`;
+const orderActivityKey = (account: string) => `${MARKET_KEY}:order-activity:${account}`;
 
 function previewKey(key: string) {
   return `${key}.guest`;
@@ -407,14 +408,16 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       const updates = await fetchMarket(!guest && Boolean(userId));
       if (!alive || request !== currentRequest) return;
       if (userId && updates.inquiries && updates.ownedProductIds) {
-        const key = `${MARKET_KEY}:order-activity:${userId}`;
+        const key = orderActivityKey(userId);
+        // A different tab may have acknowledged an order while the fetch was in flight.
+        const previous = loadOrderActivity(key) ?? activityRef.current;
         const { activity, events } = updateOrderActivity(
-          activityRef.current,
+          previous,
           updates.inquiries,
           updates.ownedProductIds,
         );
         activityRef.current = activity;
-        saveOrderActivity(key, activity);
+        if (JSON.stringify(previous) !== JSON.stringify(activity)) saveOrderActivity(key, activity);
         setOrderActivity(activity);
         if (events.length) setLatestOrderEvents(events);
       }
@@ -449,9 +452,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           }
           userId = nextUserId;
           currentAccount.current = nextUserId;
-          const activity = nextUserId
-            ? loadOrderActivity(`${MARKET_KEY}:order-activity:${nextUserId}`)
-            : null;
+          const activity = nextUserId ? loadOrderActivity(orderActivityKey(nextUserId)) : null;
           activityRef.current = activity;
           setOrderActivity(activity);
           setLatestOrderEvents([]);
@@ -473,12 +474,20 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
     const refreshOrders = () => {
       if (userId && document.visibilityState === "visible") void pull();
     };
+    const syncOrderActivity = (event: StorageEvent) => {
+      if (!userId || event.storageArea !== localStorage || event.key !== orderActivityKey(userId))
+        return;
+      const activity = loadOrderActivity(event.key);
+      activityRef.current = activity;
+      setOrderActivity(activity);
+    };
     refreshMarket.current = () => {
       if (userId === undefined) return;
       setMarketStatus("loading");
       void pull();
     };
     window.addEventListener("focus", onFocus);
+    window.addEventListener("storage", syncOrderActivity);
     document.addEventListener("visibilitychange", refreshOrders);
     const interval = window.setInterval(refreshOrders, 45_000);
     return () => {
@@ -487,6 +496,7 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       authSubscription?.unsubscribe();
       unsubscribeMarket?.();
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("storage", syncOrderActivity);
       document.removeEventListener("visibilitychange", refreshOrders);
       window.clearInterval(interval);
     };
@@ -575,12 +585,19 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       ),
       latestOrderEvents,
       markOrderRead: (id) => {
-        const activity = activityRef.current;
-        if (!accountId || accountId !== currentAccount.current || !activity?.[id]?.unread.length)
+        if (!accountId || accountId !== currentAccount.current) return;
+        const key = orderActivityKey(accountId);
+        const displayed = activityRef.current?.[id];
+        const activity = loadOrderActivity(key) ?? activityRef.current;
+        const latest = activity?.[id];
+        if (!latest?.unread.length || JSON.stringify(latest) !== JSON.stringify(displayed)) {
+          activityRef.current = activity;
+          setOrderActivity(activity);
           return;
-        const next = { ...activity, [id]: { ...activity[id], unread: [] } };
+        }
+        const next = { ...activity, [id]: { ...latest, unread: [] } };
         activityRef.current = next;
-        saveOrderActivity(`${MARKET_KEY}:order-activity:${accountId}`, next);
+        saveOrderActivity(key, next);
         setOrderActivity(next);
       },
       set: (patch) => setSession((s) => ({ ...s, ...patch })),

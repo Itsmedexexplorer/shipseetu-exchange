@@ -144,7 +144,7 @@ export function ReadAloud({
   const active = useRef<SpeechSynthesisUtterance | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
-  const hindi = language === "hi";
+  const hindi = appLanguage === "hi";
 
   useEffect(
     () => () => {

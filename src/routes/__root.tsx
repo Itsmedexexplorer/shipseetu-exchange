@@ -7,7 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { toast, Toaster } from "sonner";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -129,7 +129,10 @@ function OrderActivityToasts() {
   const { latestOrderEvents } = useShilp();
   const router = useRouter();
   const t = useT();
+  const displayed = useRef(latestOrderEvents);
   useEffect(() => {
+    if (displayed.current === latestOrderEvents) return;
+    displayed.current = latestOrderEvents;
     if (!latestOrderEvents.length) {
       toast.dismiss("order-activity");
       return;
