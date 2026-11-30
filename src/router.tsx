@@ -9,10 +9,13 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    scrollToTopSelectors: ["[data-workspace-scroll]"],
     defaultPreloadStaleTime: 0,
-    defaultViewTransition:
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: no-preference)").matches,
+    defaultViewTransition: typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: no-preference)").matches && {
+        types: ({ fromLocation, pathChanged }) =>
+          fromLocation && pathChanged ? ["workspace-page"] : false,
+      },
   });
 
   return router;

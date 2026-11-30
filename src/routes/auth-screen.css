@@ -14,34 +14,21 @@
 }
 
 .shilp-auth {
-  --auth-paper: #e4ebdf;
-  --auth-forest: #193d33;
-  --auth-clay: #843e2a;
-  --auth-muted: #4a5d51;
-  --auth-line: #92a393;
-  --auth-field: #f7faf4;
-  --auth-feedback: #792e21;
-  --auth-action-ink: #fffaf4;
-  --auth-disabled: #cdd8c9;
-  --auth-disabled-ink: #51664f;
+  --auth-paper: var(--background);
+  --auth-forest: var(--foreground);
+  --auth-clay: var(--primary);
+  --auth-muted: var(--muted-foreground);
+  --auth-line: var(--border);
+  --auth-field: var(--card);
+  --auth-feedback: var(--destructive);
+  --auth-action-ink: var(--primary-foreground);
+  --auth-disabled: var(--card);
+  --auth-disabled-ink: var(--muted-foreground);
 
   min-height: 100dvh;
   background: var(--auth-paper);
   color: var(--auth-forest);
   font: 500 1rem/1.5 var(--shilp-sans);
-}
-
-.dark .shilp-auth {
-  --auth-paper: var(--color-ivory);
-  --auth-forest: var(--color-forest);
-  --auth-clay: var(--color-terracotta);
-  --auth-muted: var(--muted-foreground);
-  --auth-line: var(--input);
-  --auth-field: var(--color-surface);
-  --auth-feedback: var(--destructive);
-  --auth-action-ink: var(--color-on-clay);
-  --auth-disabled: var(--color-patina);
-  --auth-disabled-ink: var(--auth-muted);
 }
 
 .shilp-auth[lang="hi"] {
@@ -54,6 +41,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(24px, 6vw, 84px);
+  padding-block-start: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--auth-line);
 }
 
 .shilp-auth__brand {
@@ -242,9 +231,9 @@
 }
 
 .shilp-auth__google {
-  background: #fff;
-  border-color: #747775;
-  color: #1f1f1f;
+  background: var(--auth-field);
+  border-color: var(--auth-line);
+  color: var(--auth-forest);
   font:
     500 0.8rem/1.18 "Google Sans",
     system-ui,

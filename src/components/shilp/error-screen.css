@@ -14,11 +14,11 @@
 }
 
 .shilp-error {
-  --error-paper: #faf3e7;
-  --error-forest: #18372c;
-  --error-clay: #9c4027;
-  --error-muted: #4e5c4b;
-  --error-action-ink: #fff9f2;
+  --error-paper: var(--background, #ffffff);
+  --error-forest: var(--foreground, #171717);
+  --error-clay: var(--primary, #171717);
+  --error-muted: var(--muted-foreground, #525252);
+  --error-action-ink: var(--primary-foreground, #ffffff);
 
   box-sizing: border-box;
   display: grid;
@@ -29,7 +29,9 @@
   font: 500 1rem/1.5 var(--shilp-sans, "Anek Latin Variable", system-ui, sans-serif);
 }
 
-.shilp-error *, .shilp-error *::before, .shilp-error *::after {
+.shilp-error *,
+.shilp-error *::before,
+.shilp-error *::after {
   box-sizing: border-box;
 }
 
@@ -48,7 +50,7 @@
   color: inherit;
   text-decoration: none;
   font: 650 1.75rem/1 var(--shilp-sans, "Anek Latin Variable", system-ui, sans-serif);
-  letter-spacing: -.045em;
+  letter-spacing: -0.045em;
 }
 
 .shilp-error__brand img {
@@ -75,7 +77,7 @@
   padding-bottom: 8px;
   border-bottom: 2px solid var(--error-clay);
   color: var(--error-clay);
-  font-size: .94rem;
+  font-size: 0.94rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -84,8 +86,9 @@
   max-width: 15ch;
   margin: 22px 0 16px;
   color: inherit;
-  font: 590 clamp(2.7rem, 7vw, 5rem)/1.02 var(--shilp-sans, "Anek Latin Variable", system-ui, sans-serif);
-  letter-spacing: -.055em;
+  font: 590 clamp(2.7rem, 7vw, 5rem)/1.02
+    var(--shilp-sans, "Anek Latin Variable", system-ui, sans-serif);
+  letter-spacing: -0.055em;
   text-wrap: balance;
 }
 
@@ -136,10 +139,12 @@
   cursor: pointer;
 }
 
-.shilp-error__primary { transition: transform 160ms var(--shilp-ease-out, ease-out); }
+.shilp-error__primary {
+  transition: transform 160ms var(--shilp-ease-out, ease-out);
+}
 
 .shilp-error__primary:active {
-  transform: scale(.97);
+  transform: scale(0.97);
 }
 
 .shilp-error__secondary {
@@ -158,7 +163,7 @@
   overflow: hidden;
   aspect-ratio: 4 / 3;
   border-radius: 36px;
-  background: #eee0ca;
+  background: var(--card, #f5f5f5);
 }
 
 .shilp-error__photo img {
@@ -175,9 +180,9 @@
   width: 136px;
   aspect-ratio: 1;
   justify-self: center;
-  border: 1px solid #e4cfb8;
+  border: 1px solid var(--border, #e5e5e5);
   border-radius: 50%;
-  background: #f3e6d3;
+  background: var(--card, #f5f5f5);
   color: var(--error-clay);
 }
 
@@ -198,7 +203,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shilp-error__primary:active { transform: none; }
+  .shilp-error__primary:active {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -209,25 +216,9 @@
 
 @keyframes shilp-error-enter {
   from {
-    opacity: .65;
+    opacity: 0.65;
     transform: translateY(8px);
   }
-}
-
-.shilp-error[data-family="access"],
-.shilp-error[data-family="service"] {
-  --error-paper: #e4ebdf;
-}
-
-.shilp-error[data-family="wait"] {
-  --error-paper: #f4ebd6;
-}
-
-.shilp-error[data-family="access"] .shilp-error__symbol,
-.shilp-error[data-family="service"] .shilp-error__symbol {
-  background: #d5e0d3;
-  border-color: #b7c6b5;
-  color: var(--error-forest);
 }
 
 .dark .shilp-error {

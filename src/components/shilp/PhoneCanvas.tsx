@@ -1,13 +1,13 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { Menu } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useWorkspaceNavigation } from "@/components/shilp/BottomNav";
 import {
-  AudioLines,
-  CircleUserRound,
-  Compass,
-  LogIn,
-  MessagesSquare,
-  PackageOpen,
-} from "lucide-react";
-import type { ReactNode } from "react";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 
@@ -19,8 +19,63 @@ export function PhoneCanvas({ children }: { children: ReactNode }) {
   const t = useT();
   const detail = pathname.startsWith("/product/");
   const marketplace = pathname === "/market" || detail;
-  const inventory = pathname === "/catalog";
-  const wide = wideRoutes.has(pathname) || marketplace;
+  const wide = wideRoutes.has(pathname) || detail;
+  const paneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const pane = paneRef.current;
+    if (!wide || !pane) return;
+
+    let heading: HTMLElement | null = null;
+    const measure = () => {
+      pane.style.setProperty("--workspace-heading-height", `${heading?.offsetHeight ?? 0}px`);
+    };
+    const sizes = new ResizeObserver(measure);
+    const findHeading = () => {
+      const next = pane.querySelector<HTMLElement>("[data-workspace-heading]");
+      if (next === heading) return;
+      if (heading) sizes.unobserve(heading);
+      heading = next;
+      if (heading) sizes.observe(heading);
+      measure();
+    };
+    const contents = new MutationObserver(findHeading);
+    contents.observe(pane, { childList: true, subtree: true });
+    findHeading();
+
+    let reveal = 0;
+    const keepFocusVisible = (event: FocusEvent) => {
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        target.closest("[data-workspace-heading], [data-mobile-nav]") ||
+        target.id === "workspace-content"
+      )
+        return;
+      cancelAnimationFrame(reveal);
+      reveal = requestAnimationFrame(() => {
+        if (document.activeElement !== target) return;
+        const viewport = pane.getBoundingClientRect();
+        const top = Math.max(viewport.top, heading?.getBoundingClientRect().bottom ?? 0) + 8;
+        const dock = pane.querySelector<HTMLElement>("[data-mobile-nav]");
+        const dockTop = dock?.getBoundingClientRect().top;
+        const bottom = Math.min(viewport.bottom, dockTop || viewport.bottom) - 8;
+        const focused = target.getBoundingClientRect();
+        if (focused.top < top) pane.scrollBy({ top: focused.top - top });
+        else if (focused.bottom > bottom && focused.height < bottom - top) {
+          pane.scrollBy({ top: focused.bottom - bottom });
+        }
+      });
+    };
+    pane.addEventListener("focusin", keepFocusVisible);
+    return () => {
+      cancelAnimationFrame(reveal);
+      pane.removeEventListener("focusin", keepFocusVisible);
+      sizes.disconnect();
+      contents.disconnect();
+      pane.style.removeProperty("--workspace-heading-height");
+    };
+  }, [wide, pathname]);
 
   return (
     <div
@@ -36,18 +91,23 @@ export function PhoneCanvas({ children }: { children: ReactNode }) {
               : undefined
       }
     >
-      {marketplace || inventory ? (
-        <a href="#workspace-content" className="workspace-skip-link">
-          {t("workspace.skip")}
-        </a>
+      {wide ? (
+        <>
+          <a href="#workspace-content" className="workspace-skip-link">
+            {t("workspace.skip")}
+          </a>
+          <WorkspaceNav marketplace={marketplace} guestPreview={guestPreview} />
+        </>
       ) : null}
-      {wide ? <WorkspaceNav marketplace={marketplace} /> : null}
-      {guestPreview && pathname !== "/auth" && pathname !== "/" ? (
-        <p className="border-b border-forest/10 bg-patina px-5 py-1.5 text-center text-xs font-semibold text-forest">
-          {t("guest.notice")}
-        </p>
+      {!wide && guestPreview && pathname !== "/auth" && pathname !== "/" ? (
+        <p className="workspace-guest">{t("guest.notice")}</p>
       ) : null}
-      <div data-phone-frame>
+      <div
+        ref={paneRef}
+        data-phone-frame
+        data-workspace-scroll={wide ? "" : undefined}
+        data-scroll-restoration-id={wide ? "shilpsetu-workspace" : undefined}
+      >
         <div>
           <div className="flex min-h-dvh flex-col">{children}</div>
         </div>
@@ -56,73 +116,50 @@ export function PhoneCanvas({ children }: { children: ReactNode }) {
   );
 }
 
-function WorkspaceNav({ marketplace }: { marketplace: boolean }) {
+function WorkspaceNav({
+  marketplace,
+  guestPreview,
+}: {
+  marketplace: boolean;
+  guestPreview: boolean;
+}) {
   const t = useT();
-  const { role, signedIn } = useShilp();
+  const items = useWorkspaceNavigation();
   return (
-    <header className="hidden items-center border-b border-forest/12 px-8 desktop:flex">
+    <header className="workspace-navbar" data-workspace-nav>
       <div
-        className={`mx-auto flex min-h-18 w-full flex-wrap items-center justify-between gap-4 ${marketplace ? "max-w-[98.5rem]" : "max-w-6xl"}`}
+        className={`workspace-navbar__inner ${marketplace ? "workspace-navbar__inner--wide" : ""}`}
       >
-        <Link to="/" className="flex min-h-12 items-center gap-2 font-brand text-2xl text-forest">
+        <Link to="/" className="workspace-brand font-brand">
           <img src="/favicon.png" alt="" width="34" height="34" /> ShilpSetu
         </Link>
-        <nav aria-label="Workspace" className="flex items-center gap-2 font-semibold text-forest">
-          <Link
-            to="/market"
-            className="press flex min-h-11 items-center gap-1.5 rounded-full px-3.5"
-            activeProps={{ className: "bg-patina" }}
-          >
-            <Compass size={17} strokeWidth={1.75} aria-hidden="true" /> {t("market.name")}
-          </Link>
-          {signedIn && role === "artisan" ? (
-            <>
-              <Link
-                to="/home"
-                className="press flex min-h-11 items-center gap-1.5 rounded-full px-3.5"
-                activeProps={{ className: "bg-patina" }}
-              >
-                <AudioLines size={17} strokeWidth={1.75} aria-hidden="true" /> {t("studio.nav")}
-              </Link>
-              <Link
-                to="/catalog"
-                className="press flex min-h-11 items-center gap-1.5 rounded-full px-3.5"
-                activeProps={{ className: "bg-patina" }}
-              >
-                <PackageOpen size={17} strokeWidth={1.75} aria-hidden="true" />{" "}
-                {t("studio.inventory")}
-              </Link>
-            </>
-          ) : null}
-          {signedIn ? (
-            <>
-              <Link
-                to="/orders"
-                className="press flex min-h-11 items-center gap-1.5 rounded-full px-3.5"
-                activeProps={{ className: "bg-patina" }}
-              >
-                <MessagesSquare size={17} strokeWidth={1.75} aria-hidden="true" />{" "}
-                {t(role === "artisan" ? "nav.orders" : "nav.inquiries")}
-              </Link>
-              <Link
-                to="/profile"
-                className="press flex min-h-11 items-center gap-1.5 rounded-full px-3.5"
-                activeProps={{ className: "bg-patina" }}
-              >
-                <CircleUserRound size={17} strokeWidth={1.75} aria-hidden="true" />{" "}
-                {t("nav.profile")}
-              </Link>
-            </>
-          ) : (
-            <Link
-              to="/auth"
-              className="press flex min-h-11 items-center gap-1.5 rounded-full border border-forest/30 px-4"
-            >
-              <LogIn size={17} strokeWidth={1.75} aria-hidden="true" /> {t("market.signIn")}
+        <nav aria-label={t("nav.main")} className="workspace-navbar__links">
+          {items.map(({ to, key }) => (
+            <Link key={to} to={to} className="press workspace-tab">
+              {t(key)}
             </Link>
-          )}
+          ))}
         </nav>
+        <div className="workspace-navbar__menu">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="press matte-icon" aria-label={t("nav.main")}>
+                <Menu size={22} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-44" aria-label={t("nav.main")}>
+              {items.map(({ to, key, Icon }) => (
+                <DropdownMenuItem key={to} asChild className="min-h-11">
+                  <Link to={to}>
+                    <Icon size={17} aria-hidden="true" /> {t(key)}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
+      {guestPreview ? <p className="workspace-guest">{t("guest.notice")}</p> : null}
     </header>
   );
 }

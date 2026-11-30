@@ -18,7 +18,7 @@ export function useAppearance() {
 
 export const appearanceStorageKey = "shilpsetu.appearance";
 export const systemAppearanceQuery = "(prefers-color-scheme: dark)";
-export const browserThemeColors = { light: "#f8f3e9", dark: "#0d0d0d" };
+export const browserThemeColors = { light: "#FFFFFF", dark: "#101010" };
 
 export function isAppearance(value: unknown): value is Appearance {
   return value === "system" || value === "light" || value === "dark";
@@ -31,4 +31,11 @@ export const appearanceScript = `(() => {
   const dark = preference === "dark" ||
     (preference !== "light" && matchMedia(${JSON.stringify(systemAppearanceQuery)}).matches);
   document.documentElement.classList.toggle("dark", dark);
+  let themeColor = document.querySelector('meta[name="theme-color"]');
+  if (!themeColor) {
+    themeColor = document.createElement("meta");
+    themeColor.name = "theme-color";
+    document.head.appendChild(themeColor);
+  }
+  themeColor.content = dark ? ${JSON.stringify(browserThemeColors.dark)} : ${JSON.stringify(browserThemeColors.light)};
 })();`;
