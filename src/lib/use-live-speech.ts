@@ -89,10 +89,15 @@ export function useLiveSpeech(
       setText(transcript);
     };
     speech.onerror = ({ error: code }) => {
-      failure =
-        code === "not-allowed"
-          ? "Microphone permission was denied."
-          : "Browser speech could not continue. Try again or type instead.";
+      const messages: Record<string, string> = {
+        "not-allowed": "Allow microphone access in this browser, then try again.",
+        "audio-capture": "The browser couldn’t access a microphone. Check your input device.",
+        "no-speech": "No speech was detected. Check your microphone and try again.",
+        "language-not-supported": "Browser dictation doesn’t support this spoken language here.",
+        "service-not-allowed": "This browser has blocked its dictation service.",
+        network: "The browser couldn’t reach its dictation service. Check your connection.",
+      };
+      failure = messages[code] ?? "Browser speech stopped. Try again or type instead.";
     };
     speech.onend = () => {
       clearTimeout(timer);

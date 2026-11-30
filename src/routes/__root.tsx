@@ -9,18 +9,19 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { publicConfigScript } from "@/integrations/supabase/public-config";
 
 import appCss from "../styles.css?url";
-import { ShilpProvider, useShilpLanguage } from "../lib/shilp-store";
+import { ShilpProvider, useShilp, useShilpLanguage } from "../lib/shilp-store";
 import { PhoneCanvas } from "../components/shilp/PhoneCanvas";
 
 import { ErrorScreen } from "@/components/shilp/ErrorScreen";
 import { AppearanceProvider } from "@/components/shilp/AppearanceProvider";
 import { appearanceScript, useAppearance } from "@/lib/appearance";
 import { httpErrorStatus } from "@/lib/http-errors";
+import { useT } from "@/lib/i18n";
 
 function NotFoundComponent() {
   const language = useShilpLanguage();
@@ -116,11 +117,33 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </PhoneCanvas>
+          <OrderActivityToasts />
           <ThemedToaster />
         </ShilpProvider>
       </AppearanceProvider>
     </QueryClientProvider>
   );
+}
+
+function OrderActivityToasts() {
+  const { latestOrderEvents } = useShilp();
+  const router = useRouter();
+  const t = useT();
+  useEffect(() => {
+    if (!latestOrderEvents.length) {
+      toast.dismiss("order-activity");
+      return;
+    }
+    toast(t("orders.updates"), {
+      id: "order-activity",
+      description: latestOrderEvents.map((event) => t(`activity.${event}`)).join(" · "),
+      action: {
+        label: t("orders.open"),
+        onClick: () => void router.navigate({ to: "/orders", search: {} }),
+      },
+    });
+  }, [latestOrderEvents, router, t]);
+  return null;
 }
 
 function ThemedToaster() {

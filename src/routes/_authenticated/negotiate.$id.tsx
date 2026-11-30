@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Handshake, Loader2, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
+import { MessageTranslation } from "@/components/shilp/MessageTranslation";
 import {
   AiBadge,
   AreaField,
@@ -284,7 +285,11 @@ function NegotiateScreen() {
                 {o.by === "buyer" ? t("coach.buyerSaid") : t("coach.artisanSaid")}
               </p>
               <p className="text-base font-extrabold">{rupees(o.price)}</p>
-              {o.note ? <p className="mt-1 opacity-75">{o.note}</p> : null}
+              {o.note ? (
+                <div className="mt-2">
+                  <MessageTranslation text={o.note} />
+                </div>
+              ) : null}
             </div>
           ))}
         </div>

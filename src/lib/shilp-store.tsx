@@ -15,6 +15,13 @@ import { guestPreviewEnabled, readGuestPreview } from "@/lib/guest-preview.funct
 import { listingPhotoUrl } from "@/lib/listing-photos";
 import { hasListingDetails, isListingPrice } from "@/lib/validate";
 import {
+  loadOrderActivity,
+  saveOrderActivity,
+  updateOrderActivity,
+  type OrderActivity,
+  type OrderEvent,
+} from "@/lib/order-activity";
+import {
   acceptExchangeOffer,
   deleteProductRemote,
   fetchMarket,
@@ -206,6 +213,9 @@ type Ctx = Omit<Session, "otherProfiles"> &
     receivedInquiries: Inquiry[];
     /** Inquiries the signed-in buyer has sent. */
     sentInquiries: Inquiry[];
+    unreadOrders: Record<string, OrderEvent[]>;
+    latestOrderEvents: OrderEvent[];
+    markOrderRead: (id: string) => void;
     set: (patch: Pick<Session, "language">) => void;
     setProfile: (patch: Partial<Profile>) => void;
     patchDraft: (patch: Partial<Draft>) => void;
@@ -276,6 +286,9 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
   const [guest, setGuest] = useState<boolean | null>(guestPreviewEnabled ? null : false);
   const [auth, setAuth] = useState<{ id: string | null; restoreLegacy: boolean }>();
   const currentAccount = useRef<string | null>(null);
+  const activityRef = useRef<OrderActivity | null>(null);
+  const [orderActivity, setOrderActivity] = useState<OrderActivity | null>(null);
+  const [latestOrderEvents, setLatestOrderEvents] = useState<OrderEvent[]>([]);
   const [loadedSessionKey, setLoadedSessionKey] = useState<string | null>(null);
   const accountId = auth?.id;
   const signedIn = guest === false && Boolean(accountId);
@@ -393,6 +406,18 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       const currentRequest = ++request;
       const updates = await fetchMarket(!guest && Boolean(userId));
       if (!alive || request !== currentRequest) return;
+      if (userId && updates.inquiries && updates.ownedProductIds) {
+        const key = `${MARKET_KEY}:order-activity:${userId}`;
+        const { activity, events } = updateOrderActivity(
+          activityRef.current,
+          updates.inquiries,
+          updates.ownedProductIds,
+        );
+        activityRef.current = activity;
+        saveOrderActivity(key, activity);
+        setOrderActivity(activity);
+        if (events.length) setLatestOrderEvents(events);
+      }
       setMarket((previous) => {
         if (!guest || updates.products === undefined) return { ...previous, ...updates };
         const previewIds = new Set(previous.ownedProductIds);
@@ -424,6 +449,12 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
           }
           userId = nextUserId;
           currentAccount.current = nextUserId;
+          const activity = nextUserId
+            ? loadOrderActivity(`${MARKET_KEY}:order-activity:${nextUserId}`)
+            : null;
+          activityRef.current = activity;
+          setOrderActivity(activity);
+          setLatestOrderEvents([]);
           setAuth({ id: nextUserId, restoreLegacy: event === "INITIAL_SESSION" });
           ++request;
           setMarket((previous) => ({
@@ -439,18 +470,25 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
     const onFocus = () => {
       if (userId !== undefined) void pull();
     };
+    const refreshOrders = () => {
+      if (userId && document.visibilityState === "visible") void pull();
+    };
     refreshMarket.current = () => {
       if (userId === undefined) return;
       setMarketStatus("loading");
       void pull();
     };
     window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", refreshOrders);
+    const interval = window.setInterval(refreshOrders, 45_000);
     return () => {
       alive = false;
       refreshMarket.current = null;
       authSubscription?.unsubscribe();
       unsubscribeMarket?.();
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", refreshOrders);
+      window.clearInterval(interval);
     };
   }, [guest]);
 
@@ -529,6 +567,22 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
       ),
       receivedInquiries: visibleInquiries.filter((i) => owned.has(i.productId)),
       sentInquiries: visibleInquiries.filter((i) => !owned.has(i.productId)),
+      unreadOrders: Object.fromEntries(
+        visibleInquiries.flatMap(({ id }) => {
+          const events = orderActivity?.[id]?.unread;
+          return events?.length ? [[id, events]] : [];
+        }),
+      ),
+      latestOrderEvents,
+      markOrderRead: (id) => {
+        const activity = activityRef.current;
+        if (!accountId || accountId !== currentAccount.current || !activity?.[id]?.unread.length)
+          return;
+        const next = { ...activity, [id]: { ...activity[id], unread: [] } };
+        activityRef.current = next;
+        saveOrderActivity(`${MARKET_KEY}:order-activity:${accountId}`, next);
+        setOrderActivity(next);
+      },
       set: (patch) => setSession((s) => ({ ...s, ...patch })),
       setProfile: (patch) => setSession((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
       patchDraft: (patch) => setSession((s) => ({ ...s, draft: { ...s.draft, ...patch } })),
@@ -804,7 +858,18 @@ export function ShilpProvider({ children }: { children: ReactNode }) {
         }));
       },
     };
-  }, [session, market, ready, signedIn, marketStatus, guest, accountId, draftSync]);
+  }, [
+    session,
+    market,
+    ready,
+    signedIn,
+    marketStatus,
+    guest,
+    accountId,
+    draftSync,
+    orderActivity,
+    latestOrderEvents,
+  ]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

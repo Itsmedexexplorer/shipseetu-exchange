@@ -16,6 +16,7 @@ const modelConfig = {
   text: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.6-flash" },
   image: { env: "GEMINI_IMAGE_MODEL", fallback: "gemini-3.1-flash-image" },
 };
+export const fastLanguageModel = "gemini-3.5-flash-lite";
 
 export function getGeminiKey() {
   const key = process.env["GEMINI_API_KEY"]?.trim();
@@ -28,11 +29,12 @@ async function generate(
   parts: InputPart[],
   generationConfig: Record<string, unknown>,
   systemInstruction?: string,
+  modelOverride?: string,
 ): Promise<OutputPart[]> {
   const key = getGeminiKey();
 
   const { env, fallback } = modelConfig[kind];
-  const model = process.env[env]?.trim() || fallback;
+  const model = modelOverride || process.env[env]?.trim() || fallback;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   let response: Response;
   try {
@@ -69,15 +71,24 @@ export async function generateText(
   parts: InputPart[],
   responseJsonSchema: Record<string, unknown>,
   systemInstruction: string,
+  options?: { model?: string; rateLimitFallback?: string },
 ) {
-  const output = await generate(
-    "text",
-    parts,
-    {
-      responseMimeType: "application/json",
-      responseJsonSchema,
+  const config = { responseMimeType: "application/json", responseJsonSchema };
+  const output = await generate("text", parts, config, systemInstruction, options?.model).catch(
+    (error: unknown) => {
+      const fallback = options?.rateLimitFallback;
+      if (
+        fallback &&
+        fallback !==
+          (options.model ||
+            process.env["GEMINI_TEXT_MODEL"]?.trim() ||
+            modelConfig.text.fallback) &&
+        error instanceof GeminiError &&
+        error.status === 429
+      )
+        return generate("text", parts, config, systemInstruction, fallback);
+      throw error;
     },
-    systemInstruction,
   );
   const text = output
     .map((part) => part.text ?? "")
