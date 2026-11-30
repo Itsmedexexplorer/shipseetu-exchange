@@ -1,7 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LoaderCircle, Sparkles } from "lucide-react";
+import { Info, LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Btn, Screen, TopBar } from "@/components/shilp/ui";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useT } from "@/lib/i18n";
 import { useShilp } from "@/lib/shilp-store";
 import { listingPhotoRequest } from "@/lib/listing-photos";
@@ -20,6 +28,12 @@ export const Route = createFileRoute("/_authenticated/studio")({
   }),
   component: StudioScreen,
 });
+
+const frames = [
+  { color: "#f6f5f2", label: "photoStudio.frameWhite" },
+  { color: "#e6e6e6", label: "photoStudio.frameGray" },
+  { color: "#222222", label: "photoStudio.frameCharcoal" },
+] as const;
 
 function StudioScreen() {
   const t = useT();
@@ -99,7 +113,31 @@ function StudioScreen() {
     <Screen>
       <TopBar title={t("capture.photo")} />
       <div className="flex flex-1 flex-col gap-4 px-6 pt-6 pb-9">
-        <h1 className="text-4xl leading-tight font-bold text-forest">{t("photoStudio.review")}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <h1 className="text-4xl leading-tight font-bold text-forest">
+            {t("photoStudio.review")}
+          </h1>
+          {selected ? (
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="press inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-forest/80 hover:bg-surface"
+                >
+                  <Info size={16} aria-hidden="true" />
+                  {t("photoStudio.beta")}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                aria-label={t("photoStudio.beta")}
+                className="w-[min(18rem,calc(100vw-2rem))] rounded-2xl border-forest/15 bg-surface text-sm leading-relaxed text-forest motion-reduce:animate-none"
+              >
+                {t("photoStudio.betaInfo")}
+              </PopoverContent>
+            </Popover>
+          ) : null}
+        </div>
         {selected ? (
           <>
             <img
@@ -109,23 +147,45 @@ function StudioScreen() {
             />
             {showCleaned && renderFrame.current ? (
               <div className="flex flex-wrap items-center gap-3 text-sm">
-                <label>
-                  Frame{" "}
-                  <select
-                    className="rounded-full border px-3 py-2"
+                <div className="flex items-center gap-2">
+                  <span id="studio-frame-label">{t("photoStudio.frame")}</span>
+                  <Select
                     value={backdrop}
                     disabled={busy}
-                    onChange={(event) => {
-                      const color = event.currentTarget.value;
+                    onValueChange={(color) => {
                       setBackdrop(color);
                       setCleaned(renderFrame.current?.(color, brighten) ?? null);
                     }}
                   >
-                    <option value="#f6f5f2">Studio white</option>
-                    <option value="#e6e6e6">Soft gray</option>
-                    <option value="#222222">Charcoal</option>
-                  </select>
-                </label>
+                    <SelectTrigger
+                      aria-labelledby="studio-frame-label"
+                      className="press h-11 w-auto min-w-36 gap-3 rounded-full border-forest/20 bg-surface px-4 text-forest"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent
+                      align="start"
+                      className="rounded-2xl border-forest/15 bg-surface text-forest motion-reduce:animate-none"
+                    >
+                      {frames.map(({ color, label }) => (
+                        <SelectItem
+                          key={color}
+                          value={color}
+                          className="min-h-11 cursor-pointer rounded-xl pl-3 focus:bg-patina focus:text-forest"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="size-3.5 shrink-0 rounded-full border border-black/15"
+                              style={{ backgroundColor: color }}
+                            />
+                            {t(label)}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -137,7 +197,7 @@ function StudioScreen() {
                       setCleaned(renderFrame.current?.(backdrop, light) ?? null);
                     }}
                   />
-                  Brighten
+                  {t("photoStudio.brighten")}
                 </label>
               </div>
             ) : null}
