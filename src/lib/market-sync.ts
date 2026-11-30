@@ -194,6 +194,12 @@ export async function saveProductStock(
     next_status: status,
     next_count: count,
   });
+  if (error?.code === "PGRST202") {
+    throw new Error("Stock updates are unavailable until the inventory database migration is applied.");
+  }
+  if (error?.message === "stock changed") {
+    throw new Error("Stock changed. Reopen this listing’s stock controls and try again.");
+  }
   checkMarketWrite(error, "Couldn’t save stock. Refresh the listing and try again.");
 }
 

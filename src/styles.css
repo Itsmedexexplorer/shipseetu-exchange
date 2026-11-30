@@ -135,19 +135,19 @@
 
 .dark {
   color-scheme: dark;
-  --color-forest: oklch(0.925 0.018 73);
-  --color-forest-deep: oklch(0.868 0.028 69);
-  --color-forest-soft: oklch(0.69 0.027 66);
+  --color-forest: oklch(0.935 0 0);
+  --color-forest-deep: oklch(0.88 0 0);
+  --color-forest-soft: oklch(0.72 0 0);
   --color-terracotta: oklch(0.77 0.11 51);
   --color-terracotta-deep: oklch(0.81 0.101 52);
-  --color-ivory: oklch(0.234 0.01 56);
-  --color-sand: oklch(0.315 0.018 58);
-  --color-patina: oklch(0.296 0.014 54);
-  --color-charcoal: oklch(0.936 0.014 87);
-  --color-sage: oklch(0.726 0.032 64);
-  --color-surface: oklch(0.281 0.01 57);
+  --color-ivory: oklch(0.186 0 0);
+  --color-sand: oklch(0.315 0 0);
+  --color-patina: oklch(0.265 0 0);
+  --color-charcoal: oklch(0.95 0 0);
+  --color-sage: oklch(0.76 0 0);
+  --color-surface: oklch(0.235 0 0);
   --color-on-clay: oklch(0.219 0.037 42);
-  --color-splash: oklch(0.193 0.009 52);
+  --color-splash: oklch(0.16 0 0);
 
   --background: var(--color-ivory);
   --foreground: var(--color-charcoal);
@@ -160,13 +160,13 @@
   --secondary: var(--color-patina);
   --secondary-foreground: var(--color-forest);
   --muted: var(--color-sand);
-  --muted-foreground: oklch(0.78 0.02 68);
-  --accent: oklch(0.376 0.021 56);
+  --muted-foreground: oklch(0.78 0 0);
+  --accent: oklch(0.36 0 0);
   --accent-foreground: var(--color-forest);
   --destructive: oklch(0.766 0.139 28);
   --destructive-foreground: var(--background);
-  --border: oklch(0.432 0.016 61);
-  --input: oklch(0.49 0.018 61);
+  --border: oklch(0.43 0 0);
+  --input: oklch(0.49 0 0);
   --ring: var(--color-forest-deep);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -284,9 +284,10 @@
   animation: bar-dance 0.9s ease-in-out infinite;
 }
 @utility press {
-  transition: transform 160ms var(--shilp-ease-out);
+  transition: transform 160ms var(--shilp-ease-out), filter 160ms var(--shilp-ease-out);
   &:active:not(:disabled) {
     transform: scale(0.97);
+    filter: brightness(0.9);
     transition-duration: 100ms;
   }
 
@@ -425,7 +426,18 @@
 
 .inventory-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+}
+
+.inventory-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0.25rem;
+  scroll-padding-inline: 0.25rem;
 }
 
 .inventory-stock {

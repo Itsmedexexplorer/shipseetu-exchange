@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { BottomNav } from "@/components/shilp/BottomNav";
 import { StockVoiceDialog } from "@/components/shilp/StockVoiceDialog";
 import { Empty } from "@/components/shilp/ui";
+import { haptic } from "@/lib/haptics";
 import { useT } from "@/lib/i18n";
 import {
   inventoryStatuses,
@@ -105,15 +106,19 @@ function CatalogScreen() {
           />
         </label>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="inventory-filters mt-3">
           {inventoryStatuses.map((item) => (
             <button
               key={item}
               ref={status === item ? activeFilter : undefined}
               type="button"
-              onClick={() => changeSearch({ status: item })}
+              onClick={() => {
+                if (item === status) return;
+                haptic();
+                changeSearch({ status: item });
+              }}
               aria-pressed={status === item}
-              className={`press min-h-11 rounded-full px-3 text-sm font-semibold ${
+              className={`press inline-flex min-h-11 shrink-0 items-center rounded-full border border-transparent px-4 text-sm font-semibold whitespace-nowrap ${
                 status === item
                   ? "bg-forest text-ivory"
                   : "border border-forest/20 bg-ivory text-forest"

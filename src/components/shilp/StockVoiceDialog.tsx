@@ -16,8 +16,9 @@ import {
   voiceSummary,
 } from "@/components/shilp/VoiceAssist";
 import { useShilp, type Product } from "@/lib/shilp-store";
+import { haptic } from "@/lib/haptics";
 import { LIMITS } from "@/lib/validate";
-import { confirmedVoiceFields, wholeNumber } from "@/lib/voice-assistance";
+import { stockVoiceFields, wholeNumber } from "@/lib/voice-assistance";
 
 type StockStatus = "published" | "soldout";
 
@@ -75,7 +76,7 @@ export function StockVoiceDialog({
       }}
     >
       <DialogTrigger asChild>
-        <button type="button" className={voiceButtonClass}>
+        <button type="button" className={voiceButtonClass} onClick={() => haptic()}>
           <Mic size={16} aria-hidden="true" /> {hindi ? "स्टॉक बदलें" : "Update stock"}
         </button>
       </DialogTrigger>
@@ -94,7 +95,7 @@ export function StockVoiceDialog({
           mode="stock"
           onPending={setPending}
           onRecording={(recording) => {
-            const command = confirmedVoiceFields(recording);
+            const command = stockVoiceFields(recording);
             const conflicting =
               (command.availability === "soldout" && (command.stock ?? 0) > 0) ||
               (command.availability === "available" && command.stock === 0);
@@ -109,7 +110,8 @@ export function StockVoiceDialog({
             const available =
               command.stock === null ? command.availability === "available" : command.stock > 0;
             setStatus(available ? "published" : "soldout");
-            setCount(available ? (command.stock?.toString() ?? "") : "");
+            if (!available) setCount("");
+            else if (command.stock !== null) setCount(String(command.stock));
             setMessage("");
           }}
         />
@@ -162,7 +164,10 @@ export function StockVoiceDialog({
           type="button"
           variant="forest"
           disabled={!valid || !changed || pending || busy}
-          onClick={() => void save()}
+          onClick={() => {
+            haptic();
+            void save();
+          }}
         >
           {busy
             ? hindi

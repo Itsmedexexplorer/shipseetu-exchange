@@ -33,3 +33,25 @@ export function confirmedVoiceFields(recording: VoiceRecording) {
     availability: fields?.availability ?? "",
   };
 }
+
+const spokenStockNumbers = [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+];
+
+export function stockVoiceFields(recording: VoiceRecording) {
+  const fields = confirmedVoiceFields(recording);
+  if (fields.stock !== null || fields.availability) return fields;
+
+  // Use only complete commands when the transcript arrives without structured fields.
+  const text = recording.text.trim().toLowerCase().replace(/[.!।]+$/, "").trim();
+  if (/^(?:mark (?:as )?)?(?:out of stock|sold out)$/.test(text)) {
+    return { ...fields, availability: "soldout" as const };
+  }
+  if (/^(?:mark (?:as )?)?(?:back in stock|available)$/.test(text)) {
+    return { ...fields, availability: "available" as const };
+  }
+  const quantity = /^set (?:the )?stock to (\w+)(?: (?:items|units|pieces))?$/.exec(text)?.[1];
+  if (!quantity) return fields;
+  const spoken = spokenStockNumbers.indexOf(quantity);
+  return { ...fields, stock: spoken >= 0 ? spoken : wholeNumber(quantity, LIMITS.quantity) };
+}
